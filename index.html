@@ -219,7 +219,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "llama3-70b-8192", // Modèle ultra puissant et rapide
+        model: "llama-3.3-70b-versatile", // Modèle ultra puissant et rapide
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userContent }
@@ -341,7 +341,7 @@ Note globale /20 et détails (Empathie, Clarté, Gestion objection, Solution). F
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "llama3-70b-8192",
+        model: "llama-3.3-70b-versatile",
         messages: [{ role: "system", content: promptSimu }, ...chatHistory],
         temperature: 0.7
       })
@@ -388,7 +388,7 @@ Structure ta réponse EXACTEMENT ainsi :
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "llama3-70b-8192",
+        model: "llama-3.3-70b-versatile",
         messages: [...chatHistory, { role: "user", content: promptEval }]
       })
     });
