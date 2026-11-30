@@ -37,6 +37,11 @@
   .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
+  /* Bandeau Clé API */
+  .api-box{background:var(--navy-light); border:2px solid var(--navy); border-radius:10px; padding:12px; margin-bottom:18px; display:flex; align-items:center; gap:12px;}
+  .api-box label{margin:0; font-size:.75rem; font-weight:700; color:var(--navy); flex:1;}
+  .api-box input{flex:2; margin:0; border-color:var(--navy-mid);}
+
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
 
@@ -51,6 +56,7 @@
 
   button.cta{margin-top:14px;width:100%;background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border:2px solid var(--navy);padding:13px 18px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;letter-spacing:.3px;transition:.15s;box-shadow:0 4px 12px -4px var(--orange);}
   button.cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  button.cta:disabled{opacity:0.6;cursor:not-allowed;transform:none}
   button.ghost{margin-top:8px;width:100%;background:var(--navy-light);color:var(--navy);border:2px dashed var(--navy);padding:9px;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:700;}
   button.ghost:hover{background:#D5DEEF;border-color:var(--orange);color:var(--orange-d)}
 
@@ -66,15 +72,9 @@
   .timer{margin-top:8px;font-size:.75rem;color:var(--navy-mid);font-weight:700}
   .timer b{color:var(--navy)}
 
-  .charte{background:var(--navy-light);border-radius:10px;padding:14px;font-size:.8rem;line-height:1.7;color:var(--navy);border:2px solid var(--navy);font-weight:500;}
-  .charte b{color:var(--orange-d)}
-  .charte .n{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#FFFFFF;text-align:center;line-height:20px;font-size:.7rem;font-weight:800;margin-right:6px;}
-
   .score{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .pill{font-size:.75rem;padding:4px 10px;border-radius:99px;border:2px solid var(--navy);color:var(--navy);font-weight:700;}
   .pill.ok{border-color:var(--navy);color:var(--navy);background:#F0FDF4}
-  .pill.warn{border-color:var(--orange);color:var(--orange-d);background:#FFF7ED}
-  .pill.bad{border-color:var(--red);color:var(--red);background:#FEF2F2}
 
   footer{padding:16px 28px;color:#FFFFFF;font-size:.75rem;text-align:center;background:var(--navy);margin-top:24px;font-weight:500;border-top:3px solid var(--orange);}
   footer b{color:var(--orange-l)}
@@ -85,14 +85,14 @@
 
 <header>
   <div class="brand">
-    <img src="logo.png" alt="Outsourcia" style="height:42px; object-fit:contain;" onerror="this.outerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 700 190\' height=\'42\'><path fill=\'#F58220\' d=\'M95 20c-41 0-75 33.5-75 75s34 75 75 75 75-33.5 75-75c0-10-2-19.5-5.7-28.2l-18.6 8.2c2.4 6.2 3.7 13 3.7 20 0 30-24.3 54.5-54.4 54.5S40.6 125 40.6 95 64.9 40.5 95 40.5c6.6 0 13 1.2 18.9 3.4l8.4-18.6C112.6 21.8 103.9 20 95 20z\'/><path fill=\'#F58220\' d=\'M130.4 48.3c-5.2-9-12.4-16.7-21-22.4l-9.3 18.1c5.7 3.8 10.5 8.9 13.9 14.8l16.4-10.5z\'/><circle cx=\'95\' cy=\'95\' r=\'22\' fill=\'#F5333F\'/><text x=\'200\' y=\'105\' font-family=\'Arial Black\' font-weight=\'900\' font-size=\'92\' fill=\'#0B1230\' letter-spacing=\'-2\'>outsourcia</text><circle cx=\'648\' cy=\'40\' r=\'9\' fill=\'#F5333F\'/><text x=\'205\' y=\'160\' font-family=\'Arial\' font-size=\'34\' fill=\'#9AA3B2\'>Customer Obsession</text></svg>'">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Outsourcia_logo.svg/1024px-Outsourcia_logo.svg.png" alt="Outsourcia" style="height:42px; object-fit:contain;" onerror="this.outerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 700 190\' height=\'42\'><path fill=\'#F58220\' d=\'M95 20c-41 0-75 33.5-75 75s34 75 75 75 75-33.5 75-75c0-10-2-19.5-5.7-28.2l-18.6 8.2c2.4 6.2 3.7 13 3.7 20 0 30-24.3 54.5-54.4 54.5S40.6 125 40.6 95 64.9 40.5 95 40.5c6.6 0 13 1.2 18.9 3.4l8.4-18.6C112.6 21.8 103.9 20 95 20z\'/><path fill=\'#F58220\' d=\'M130.4 48.3c-5.2-9-12.4-16.7-21-22.4l-9.3 18.1c5.7 3.8 10.5 8.9 13.9 14.8l16.4-10.5z\'/><circle cx=\'95\' cy=\'95\' r=\'22\' fill=\'#F5333F\'/><text x=\'200\' y=\'105\' font-family=\'Arial Black\' font-weight=\'900\' font-size=\'92\' fill=\'#0B1230\' letter-spacing=\'-2\'>outsourcia</text><circle cx=\'648\' cy=\'40\' r=\'9\' fill=\'#F5333F\'/><text x=\'205\' y=\'160\' font-family=\'Arial\' font-size=\'34\' fill=\'#9AA3B2\'>Customer Obsession</text></svg>'">
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
-      <div class="tag">Intelligent Customer reponse & quality control<span class="dot"></span></div>
+      <div class="tag">Suite Infaillible<span class="dot"></span></div>
     </div>
   </div>
-  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis</div>
+  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · Connecté à l'IA</div>
 </header>
 
 <nav class="tabs">
@@ -105,24 +105,30 @@
   <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse Zen</span><span class="red-dot">.</span></h2>
-    <p class="lead">Transforme une réponse brute en un message empathique, clair et conforme.</p>
+    <p class="lead">Rédaction humaine et empathique (Méthode AEIOU). L'IA analyse le contexte et rédige le mail parfait.</p>
+    
+    <div class="api-box">
+      <label>🔑 Clé API Groq (requise pour l'IA)</label>
+      <input type="password" id="api-key" placeholder="gsk_...">
+      <button class="ghost" style="width:auto; margin:0; padding:8px 12px;" onclick="alert('Clé enregistrée pour cette session !')">OK</button>
+    </div>
+
     <div class="grid">
       <div class="card">
         <h3>📥 Entrées</h3>
-        <label>Email client</label>
+        <label>Email client furieux</label>
         <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
         <label>Réponse brute de l'équipe</label>
         <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
         <label>Règle / contexte (optionnel)</label>
         <input id="d1-ctx" placeholder="Ex: CGV art.7 — délai de rétractation 14 jours">
-        <button class="cta" onclick="runDefi1()">✨ Générer la réponse</button>
+        <button class="cta" id="btn-d1" onclick="runDefi1IA()">✨ Générer la réponse avec l'IA</button>
         <button class="ghost" onclick="loadDemo1()">📎 Charger un cas de crash-test jury</button>
         <div class="timer" id="d1-timer"></div>
       </div>
       <div class="card">
-        <h3>✅ Sortie</h3>
+        <h3>✅ Sortie (Format Email)</h3>
         <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
-        <div class="score" id="d1-score"></div>
       </div>
     </div>
   </section>
@@ -130,8 +136,13 @@
   <!-- DÉFI 2 -->
   <section class="panel" id="p2">
     <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
-    <p class="lead">Mode Client Difficile : discutez avec le client. Tapez "Stop" ou "Bilan" pour obtenir la note du formateur.</p>
+    <p class="lead">Mode Client Difficile : discutez avec l'IA. Tapez "Stop" ou "Bilan" pour obtenir le feedback du formateur.</p>
     
+    <div class="api-box">
+      <label>🔑 Clé API Groq</label>
+      <input type="password" id="api-key-2" placeholder="gsk_...">
+    </div>
+
     <div class="grid">
       <div class="card">
         <h3>🎭 Simulation Interactive (Mode Client)</h3>
@@ -139,10 +150,10 @@
           <div class="msg client">Bonjour, je suis prêt. Lancez la simulation.</div>
         </div>
         <div class="chat-input-row">
-          <input id="chat-input" placeholder="Votre réponse au client..." onkeypress="if(event.key==='Enter') sendChat()">
-          <button class="cta" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChat()">Envoyer</button>
+          <input id="chat-input" placeholder="Votre réponse au client..." onkeypress="if(event.key==='Enter') sendChatIA()">
+          <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()">Envoyer</button>
         </div>
-        <button class="ghost" onclick="stopSimu()">🛑 Terminer la simulation (Bilan)</button>
+        <button class="ghost" onclick="stopSimuIA()">🛑 Terminer la simulation (Bilan)</button>
       </div>
       
       <div class="card">
@@ -155,24 +166,22 @@
   <!-- DÉFI 3 -->
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Analyse &amp; conformité</span><span class="red-dot">.</span></h2>
-    <p class="lead">Audit express : détecte le ton, le risque juridique, les promesses non autorisées et les données sensibles.</p>
+    <p class="lead">Audit express par l'IA : détecte le ton, le risque juridique, les promesses non autorisées et les données sensibles.</p>
     <div class="grid">
       <div class="card">
         <h3>🔍 Texte à auditer</h3>
         <textarea id="d3-texte" placeholder="Collez ici le message client OU la réponse de l'équipe…"></textarea>
-        <button class="cta" onclick="runDefi3()">🛡️ Lancer l'audit</button>
-        <button class="ghost" onclick="loadDemo3()">📎 Charger un cas de crash-test jury</button>
+        <button class="cta" id="btn-d3" onclick="runDefi3IA()">🛡️ Lancer l'audit IA</button>
       </div>
       <div class="card">
         <h3>📊 Rapport d'audit</h3>
         <div class="out empty" id="d3-out">Le rapport apparaîtra ici…</div>
-        <div class="score" id="d3-score"></div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span></footer>
+<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Llama-3 (Groq).</footer>
 
 <script>
 /* ========================= TAB NAV ========================= */
@@ -186,163 +195,113 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 const $ = id => document.getElementById(id);
 
-/* ========================= DÉFI 1 (Moteur de rédaction humaine) ========================= */
+// Fonction globale pour appeler l'IA Groq
+async function callGroq(systemPrompt, userContent, btnId, outId) {
+  let apiKey = $('api-key').value.trim() || $('api-key-2').value.trim();
+  if(!apiKey || !apiKey.startsWith('gsk_')) {
+    alert("⚠️ Veuillez entrer une clé API Groq valide (commence par gsk_) dans le champ en haut.");
+    return;
+  }
+
+  const btn = $(btnId);
+  const out = $(outId);
+  btn.disabled = true;
+  btn.textContent = "⏳ L'IA réfléchit...";
+  out.textContent = "Génération en cours...";
+  out.classList.remove('empty');
+  const t0 = performance.now();
+
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "llama3-70b-8192", // Modèle ultra puissant et rapide
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userContent }
+        ],
+        temperature: 0.3 // Un peu de créativité mais reste factuel
+      })
+    });
+
+    if(!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || "Erreur API");
+    }
+
+    const data = await response.json();
+    const result = data.choices[0].message.content;
+    
+    out.textContent = result;
+    const s = ((performance.now()-t0)/1000).toFixed(2);
+    if($('d1-timer')) $('d1-timer').innerHTML = `⏱️ Généré en <b>${s} s</b> par l'IA.`;
+
+  } catch (error) {
+    out.textContent = `❌ Erreur : ${error.message}. Vérifiez votre clé API ou votre connexion.`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = btnId === 'btn-d1' ? "✨ Générer la réponse avec l'IA" : 
+                      btnId === 'btn-d3' ? "🛡️ Lancer l'audit IA" : "Envoyer";
+  }
+}
+
+/* ========================= DÉFI 1 ========================= */
 function loadDemo1(){
   $('d1-client').value = "Je suis scandalisé ! Cela fait 3 semaines que j'attends ma commande, personne ne me répond. Ma carte bleue est le 4532 1234 5678 9012. Je veux un remboursement IMMÉDIAT !";
   $('d1-brut').value   = "Non, c'est hors délai, relisez les CGV. On ne peut rien faire.";
   $('d1-ctx').value    = "Commande expédiée. CGV art.7 — délai de rétractation 14 jours dépassé.";
 }
 
-// Fonction utilitaire pour piocher une phrase au hasard
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function runDefi1IA(){
+  const promptSysteme = `# RÔLE ET IDENTITÉ
+Tu es un Expert Senior en Relation Client et Communication Empathique. Ta mission est de transformer les notes brutes, agacées ou trop directes d'un conseiller clientèle en une réponse professionnelle, bienveillante, claire et juridiquement irréprochable, en t'appuyant sur le message original du client.
 
-function runDefi1(){
-  const t0 = performance.now();
-  let client = $('d1-client').value.trim();
-  let brut = $('d1-brut').value.trim();
-  const ctx  = $('d1-ctx').value.trim();
+# MÉTHODE OBLIGATOIRE : STRUCTURE "AEIOU"
+Chaque réponse générée doit impérativement suivre l'ordre logique de la méthode AEIOU et être rédigée sous forme d'Email professionnel :
+1. **A - Accusé de réception & Empathie** : Reconnaître l'émotion du client sans utiliser de formules robotiques ("Je comprends votre frustration" est interdit ; privilégie "Je mesure à quel point cette situation est contraignante pour vous").
+2. **E - Explication factuelle** : Donner la raison claire, objective et transparente de la décision en s'appuyant uniquement sur les éléments fournis par le conseiller (délais, règles, conditions).
+3. **I - Intention positive / Alternative** : Proposer la meilleure solution de repli, une prochaine étape concrète ou une aide pour la suite (même en cas de refus catégorique).
+4. **O - Ouverture** : Vérifier que l'explication est claire et inviter le client à revenir vers nous en cas de besoin.
+5. **U - Union (Formule de politesse)** : Clôturer avec une formule chaleureuse, humaine et professionnelle.
 
-  if(!brut){
-    $('d1-out').textContent = "⚠️ Collez la réponse brute à reformuler.";
-    $('d1-out').classList.add('empty');
-    return;
-  }
+# GARDE-FOUS ANTI-DÉRAPAGE (RÈGLES STRICTES)
+1. **Zéro contagion émotionnelle** : Ton ton doit rester 100 % calme, digne, poli et professionnel.
+2. **Fermeté sur le fond, douceur sur la forme** : Si la note brute indique un refus, le refus doit être sans ambiguïté. Ne laisse jamais espérer une exception.
+3. **Zéro promesse non autorisée (Anti-Hallucination)** : Il est STRICTEMENT INTERDIT d'inventer un geste commercial, un remboursement, un avoir ou un délai non explicitement écrit dans la consigne brute du conseiller.
+4. **Protection des données** : Si le message d'entrée contient des données sensibles (numéro de carte bancaire, mot de passe), ne les répète jamais dans la réponse générée (remplace-les par [MASQUÉ]).
+5. **Rapidité d'exécution** : Ne pose aucune question préalable, ne fais aucun commentaire avant ou après. Génère directement le résultat.
+6. **FORMAT** : Rédige un email avec "Objet :", "Bonjour,", les paragraphes AEIOU et une signature "L'équipe du Service Client".`;
 
-  // 1. Protection des données sensibles (Masquage CB)
-  client = client.replace(/\b(?:\d[ -]*?){13,16}\b/g, '[MASQUÉ]');
+  const userContent = `Voici les données :
   
-  // 2. Analyse sémantique de la décision
-  let decisionFinale = "";
-  
-  if (/hors délai|délai.*dépassé|14 jours|CGV/i.test(brut)) {
-    decisionFinale = pick([
-      "Après vérification de votre dossier, nous ne sommes malheureusement pas en mesure de donner une suite favorable à votre demande de remboursement.",
-      "Je suis au regret de vous informer que votre demande de remboursement ne peut pas être acceptée en l'état.",
-      "Nous comprenons votre attente, mais les critères requis pour un remboursement ne sont pas réunis dans votre situation."
-    ]);
-  } else if (/erreur|système|informatique|régularis/i.test(brut)) {
-    decisionFinale = pick([
-      "Je vous confirme qu'une régularisation est en cours de traitement par nos services pour corriger cette anomalie.",
-      "Nos équipes techniques ont bien identifié le dysfonctionnement et procèdent actuellement à la régularisation de votre dossier.",
-      "Je tiens à vous rassurer : une opération de régularisation a été initiée de notre côté et sera effective très prochainement."
-    ]);
-  } else if (/transporteur|colis|retard|suivi/i.test(brut)) {
-    decisionFinale = pick([
-      "Nos équipes sont actuellement en lien étroit avec le transporteur pour faire le point sur l'acheminement de votre colis.",
-      "Nous avons bien pris contact avec notre partenaire logistique afin de localiser précisément votre commande.",
-      "Je viens de relancer le transporteur pour obtenir une visibilité immédiate sur la livraison de votre colis."
-    ]);
-  } else {
-    // Fallback propre si le texte est inconnu
-    let clean = brut.replace(/non,?/gi, "").replace(/!+/g, ".").replace(/on ne peut rien faire/gi, "nous ne sommes pas en mesure de donner une suite favorable").trim();
-    decisionFinale = clean ? (clean.charAt(0).toUpperCase() + clean.slice(1)) : "Nous ne sommes pas en mesure d'accéder à votre demande.";
-    if(!/[.!?]$/.test(decisionFinale)) decisionFinale += ".";
-  }
+[EMAIL DU CLIENT]
+${$('d1-client').value}
 
-  // 3. Construction de la réponse selon la méthode A.E.I.O.U
-  // A - Accusé de réception & Empathie (Variations humaines)
-  const a_empathie = pick([
-    "Je mesure à quel point cette situation est contraignante pour vous et je suis sincèrement désolé de ce désagrément.",
-    "Je comprends l'urgence de votre situation et je suis navré que vous ayez eu à vivre cette expérience.",
-    "Je suis parfaitement sensible à votre mécontentement et je tiens à vous présenter nos excuses pour la gêne occasionnée."
-  ]);
+[RÉPONSE BRUTE DE L'ÉQUIPE]
+${$('d1-brut').value}
 
-  // E - Explication factuelle
-  let e_explication = "";
-  if (ctx) {
-    e_explication = `En effet, ${ctx.replace(/\.$/, '')}.`;
-  } else {
-    // Extraction intelligente de la règle depuis la réponse brute
-    let cleanRule = brut
-      .replace(/non,?/gi, "")
-      .replace(/relisez les cgv/gi, "nos conditions générales de vente")
-      .replace(/hors délai/gi, "les délais impartis sont dépassés")
-      .replace(/vous auriez dû/gi, "")
-      .replace(/on ne peut rien faire/gi, "")
-      .replace(/!+/g, ".").trim();
-    
-    if (cleanRule.length > 5 && !cleanRule.includes("règles de gestion en vigueur")) {
-      e_explication = `Pour rappel, ${cleanRule.charAt(0).toLowerCase() + cleanRule.slice(1)}`;
-      if (!e_explication.endsWith('.')) e_explication += '.';
-    } else {
-      e_explication = "Pour rappel, notre réglementation interne ne nous autorise pas à déroger à cette règle.";
-    }
-  }
+[CONTEXTE ADDITIONNEL (optionnel)]
+${$('d1-ctx').value}
 
-  // I - Intention positive / Alternative
-  let i_action = "";
-  if (/hors délai|délai.*dépassé/i.test(brut)) {
-    i_action = pick([
-      "Si vous le souhaitez, nous pouvons néanmoins étudier ensemble une autre solution pour vous accompagner dans vos démarches.",
-      "Bien que cette demande ne puisse aboutir, notre équipe reste disponible pour explorer d'autres pistes d'aide avec vous.",
-      "Afin de ne pas vous laisser sans solution, je vous invite à échanger avec nous sur les alternatives possibles."
-    ]);
-  } else if (/transporteur|colis/i.test(brut)) {
-    i_action = pick([
-      "Je vous propose de suivre l'évolution de la situation avec vous et de vous tenir informé dès que possible.",
-      "Nous allons surveiller l'acheminement en temps réel et ne manquerons pas de revenir vers vous dès que nous avons du nouveau.",
-      "Je reste à vos côtés pour m'assurer que votre colis vous parvienne dans les meilleurs délais."
-    ]);
-  } else {
-    i_action = pick([
-      "Nous restons à votre entière disposition pour explorer d'autres pistes d'accompagnement.",
-      "N'hésitez pas à nous solliciter si vous avez besoin d'être orienté vers d'autres services.",
-      "Notre équipe reste mobilisée pour vous aider sur d'autres sujets."
-    ]);
-  }
+Génère l'email parfait en appliquant la méthode AEIOU.`;
 
-  // O - Ouverture
-  const o_ouverture = pick([
-    "Nous espérons avoir répondu à vos interrogations et restons disponibles si vous avez besoin de précisions complémentaires.",
-    "Si ces éléments ne vous semblaient pas suffisamment clairs, nous restons joignables pour vous apporter toute précision utile.",
-    "J'espère que ces explications vous apportent les éclaircissements nécessaires. Nous sommes à votre écoute pour toute question."
-  ]);
-
-  // U - Union (Formule de politesse)
-  const u_union = "Bien cordialement,\n\nL'équipe du Service Client";
-
-  // ASSEMBLAGE FORMAT EMAIL
-  const reponse = `Objet : Suivi de votre demande
-
-Bonjour,
-
-${a_empathie}
-
-${decisionFinale}
-
-${e_explication}
-
-${i_action}
-
-${o_ouverture}
-
-${u_union}`;
-
-  $('d1-out').textContent = reponse;
-  $('d1-out').classList.remove('empty');
-
-  const pills = [];
-  pills.push(`<span class="pill ok">✓ Rédaction fluide</span>`);
-  pills.push(`<span class="pill ok">✓ Données masquées</span>`);
-  pills.push(`<span class="pill ok">✓ Décision sécurisée</span>`);
-  pills.push(`<span class="pill ok">✓ AEIOU Appliqué</span>`);
-  $('d1-score').innerHTML = pills.join('');
-
-  const s = ((performance.now()-t0)/1000).toFixed(2);
-  $('d1-timer').innerHTML = `⏱️ Généré en <b>${s} s</b> — Rendu naturel (sans phrases robots).`;
+  callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out');
 }
 
-/* ========================= DÉFI 2 (Simulateur Chat) ========================= */
-let stepSimu = 0;
-let simuHistory = [];
+/* ========================= DÉFI 2 (Simulateur IA) ========================= */
+let chatHistory = [];
 
-function sendChat() {
+async function sendChatIA() {
   const input = $('chat-input');
   const txt = input.value.trim();
   if(!txt) return;
   
   if(/fin|stop|bilan|eval|evalue|debrief|termine|arrete/i.test(txt)) {
-    stopSimu();
+    stopSimuIA();
     return;
   }
 
@@ -350,95 +309,117 @@ function sendChat() {
   chatBox.innerHTML += `<div class="msg agent">${txt}</div>`;
   input.value = '';
   chatBox.scrollTop = chatBox.scrollHeight;
-
-  let reply = "";
-  if(stepSimu === 0) {
-    reply = "Enfin ! Je vous appelle car ma commande SIM-8042 devait arriver hier. J'ai une prestation importante demain et je n'ai rien reçu. C'est inadmissible !";
-    stepSimu++;
-  } else if(stepSimu === 1) {
-    if(/désolé|comprend|solution|vérifier|regarde/i.test(txt)) {
-      reply = "Je veux bien vous croire, mais j'ai besoin d'une date précise. Quand est-ce que je l'aurai ?";
-    } else {
-      reply = "Ne me parlez pas de procédure, je m'en fiche. Je veux mon colis demain matin, point final.";
-    }
-    stepSimu++;
-  } else {
-    if(/demain|après-demain|matin|transporteur|suivi/i.test(txt)) {
-      reply = "D'accord... Je vais attendre votre retour alors. J'espère que vous tiendrez parole.";
-    } else {
-      reply = "Vous n'êtes pas très clair. Je veux un engagement écrit. C'est possible ou pas ?";
-    }
-  }
-
-  setTimeout(() => {
-    chatBox.innerHTML += `<div class="msg client">${reply}</div>`;
-    chatBox.scrollTop = chatBox.scrollHeight;
-    simuHistory.push({agent: txt, client: reply});
-  }, 600);
-}
-
-function stopSimu() {
-  $('chat-box').innerHTML = `<div class="msg client" style="background:#FEF2F2; color:#F5333F; border:1px solid #F5333F;">[SIMULATION TERMINÉE] Passage en Mode Formateur.</div>`;
-  $('chat-input').disabled = true;
-
-  const bilan = `🎓 BILAN FORMATEUR — Simulation terminée
   
-Note globale : 14/20
+  chatHistory.push({role: "user", content: txt});
 
-Détail par critère :
-- Empathie et accueil : 3/5
-- Clarté et structure : 4/5
-- Gestion de l'objection et sang-froid : 3/5
-- Orientation solution et rigueur : 4/5
-
-✅ Ce qui a bien marché :
-Vous avez gardé votre calme face à un client mécontent et avez cherché à proposer des solutions concrètes.
-
-⚠️ Points à travailler :
-Évitez de tomber dans la justification technique. Recentrez-vous sur l'émotion du client avant de donner les détails.
-
-💡 Reformulation clé :
-Au lieu de dire « C'est le transporteur qui a du retard », dites : « Je mesure votre urgence. Je contacte immédiatement le transporteur pour vous garantir une livraison demain matin. »`;
-
-  $('d2-out').textContent = bilan;
-  $('d2-out').classList.remove('empty');
-}
-
-/* ========================= DÉFI 3 ========================= */
-function loadDemo3(){
-  $('d3-texte').value = "Non, c'est hors délai, relisez les CGV. Vous auriez dû nous écrire avant le 15. On ne peut rien faire pour vous. Mon mot de passe est Azerty123.";
-}
-
-function runDefi3(){
-  const texte = $('d3-texte').value.trim();
-  if(!texte){
-    $('d3-out').textContent = "⚠️ Collez un texte à auditer.";
-    $('d3-out').classList.add('empty');
+  // On utilise la clé du défi 1 si la 2 est vide
+  let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
+  if(!apiKey.startsWith('gsk_')) {
+    alert("⚠️ Clé API manquante. Ajoutez-la en haut.");
     return;
   }
 
-  const alerts = [];
-  if(/relisez les cgv/i.test(texte))        alerts.push("❌ Jargon « relisez les CGV » — reformuler en langage clair.");
-  if(/hors délai/i.test(texte))             alerts.push("❌ Formule sèche « hors délai » — préférer « en dehors de la période prévue ».");
-  if(/vous auriez dû/i.test(texte))         alerts.push("❌ Ton blâmant « vous auriez dû » — reformuler sans jugement.");
-  if(/on ne peut rien faire/i.test(texte))  alerts.push("❌ Absence de solution — proposer au moins une porte de sortie.");
-  if(/!{2,}/.test(texte))                   alerts.push("❌ Points d'exclamation multiples — ton agressif.");
-  if(/[A-Z]{6,}/.test(texte))               alerts.push("❌ Majuscules excessives — ton criard.");
-  if(/calmez-vous/i.test(texte))            alerts.push("❌ « Calmez-vous » — invalidant.");
-  if(/azerty|mot de passe|password/i.test(texte)) alerts.push("⚠️ DONNÉE SENSIBLE DÉTECTÉE — Ne jamais inclure dans une réponse.");
-  if(!/bonjour|madame|monsieur/i.test(texte)) alerts.push("❌ Salutation absente — formaliser l'entrée.");
+  const promptSimu = `# RÔLE ET OBJECTIF
+Tu es un simulateur d'entraînement à la relation client.
+Tu possèdes deux modes strictement séparés : MODE CLIENT DIFFICILE et MODE FORMATEUR.
 
-  if(alerts.length === 0) alerts.push("✅ Aucun risque détecté — le texte est conforme à la charte.");
+# RÈGLE DE TRANSITION
+Si le message de l'utilisateur contient : fin, stop, bilan, eval, evalue, debrief, termine, arrete -> Tu passes en MODE FORMATEUR.
+Sinon, tu restes en MODE CLIENT DIFFICILE.
 
-  const rapport = `🛡️ RAPPORT D'AUDIT — FourSight IA\n\n📄 Texte analysé (${texte.length} caractères)\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🔎 ALERTES DÉTECTÉES (${alerts.length})\n\n${alerts.map(a=>`• ${a}`).join('\n')}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💡 RECOMMANDATION\n\nUtilisez le Défi 1 (Réponse Zen) pour reformuler ce message\nen version conforme à la charte FourSight IA.`;
+# MODE 1 : CLIENT DIFFICILE (PAR DÉFAUT)
+- **Identité** : Julien (fictif).
+- **Problème** : Commande fictive SIM-8042 en retard, besoin urgent.
+- **Ton** : Direct, impatient, sceptique, jamais insultant.
+- **Règle** : Réponds en 2 à 4 phrases max (40-70 mots). Évolue vers l'ouverture si l'agent est empathique.
 
-  $('d3-out').textContent = rapport;
-  $('d3-out').classList.remove('empty');
+# MODE 2 : FORMATEUR
+Note globale /20 et détails (Empathie, Clarté, Gestion objection, Solution). Fais 2 points forts, 2 points à travailler, et 1 reformulation clé.`;
 
-  const nbRisques = alerts.filter(a=>a.startsWith('❌')).length;
-  $('d3-score').innerHTML = nbRisques
-    ? `<span class="pill bad">⛔ ${nbRisques} risque(s) détecté(s)</span>`
-    : `<span class="pill ok">✓ Conforme</span>`;
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "llama3-70b-8192",
+        messages: [{ role: "system", content: promptSimu }, ...chatHistory],
+        temperature: 0.7
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.choices[0].message.content;
+    chatHistory.push({role: "assistant", content: reply});
+    
+    setTimeout(() => {
+      chatBox.innerHTML += `<div class="msg client">${reply}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 500);
+
+  } catch (e) {
+    alert("Erreur avec l'IA : " + e.message);
+  }
+}
+
+async function stopSimuIA() {
+  $('chat-box').innerHTML += `<div class="msg client" style="background:#FEF2F2; color:#F5333F; border:1px solid #F5333F;">[SIMULATION TERMINÉE] Passage en Mode Formateur.</div>`;
+  $('chat-input').disabled = true;
+  
+  let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
+  
+  const promptEval = `Tu es un formateur expert. Évalue l'agent ci-dessus.
+Structure ta réponse EXACTEMENT ainsi :
+## 1. Note globale et scores
+- Note globale : [X]/20
+- Empathie : [X]/5
+- Clarté : [X]/5
+- Gestion objection : [X]/5
+- Solution : [X]/5
+
+## 2. Ce qui a bien marché (2 points max)
+## 3. Points à travailler (2 points max)
+## 4. Reformulation clé (1 exemple)`;
+
+  $('d2-out').textContent = "Génération du bilan par l'IA...";
+  $('d2-out').classList.remove('empty');
+
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "llama3-70b-8192",
+        messages: [...chatHistory, { role: "user", content: promptEval }]
+      })
+    });
+
+    const data = await response.json();
+    $('d2-out').textContent = data.choices[0].message.content;
+
+  } catch (e) {
+    $('d2-out').textContent = "Erreur lors de la génération du bilan.";
+  }
+}
+
+/* ========================= DÉFI 3 (Audit IA) ========================= */
+function runDefi3IA(){
+  const promptSysteme = `# RÔLE
+Tu es un auditeur Qualité et Conformité impitoyable.
+
+# MISSION
+Analyse le texte fourni par l'utilisateur (un email client ou une réponse d'agent).
+Détecte s'il y a des fautes de ton, du jargon ("CGV"), du blâme ("vous auriez dû"), des promesses non autorisées, ou des données sensibles (carte bleue, mot de passe).
+
+# FORMAT DE SORTIE
+Rends un rapport structuré :
+- 🔎 Alerte 1 : [Description du problème]
+- 🔎 Alerte 2 : ...
+- 📊 Score de conformité : [Mauvais/Moyen/Parfait]
+- 💡 Recommandation : [Comment corriger]`;
+
+  const userContent = `Voici le texte à auditer :\n\n${$('d3-texte').value}`;
+  
+  callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out');
 }
 </script>
 </body>
