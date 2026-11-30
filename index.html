@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FourSight IA × Outsourcia</title>
+<title>FourSight IA — Suite Infaillible × Outsourcia</title>
 <style>
   :root{
     --navy:#0B1230; --navy-deep:#060B1F; --navy-mid:#1E2A55; --navy-light:#E8EDF7;
@@ -54,7 +54,7 @@
   button.ghost{margin-top:8px;width:100%;background:var(--navy-light);color:var(--navy);border:2px dashed var(--navy);padding:9px;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:700;}
   button.ghost:hover{background:#D5DEEF;border-color:var(--orange);color:var(--orange-d)}
 
-  .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.88rem;line-height:1.55;color:var(--navy);font-weight:500;}
+  .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--navy);font-weight:500;}
   .out.empty{color:var(--gray);font-style:italic;font-weight:400}
   
   .chat-container{display:flex;flex-direction:column;height:400px;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
@@ -186,12 +186,15 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 const $ = id => document.getElementById(id);
 
-/* ========================= DÉFI 1 (Méthode AEIOU) ========================= */
+/* ========================= DÉFI 1 (Moteur de rédaction humaine) ========================= */
 function loadDemo1(){
   $('d1-client').value = "Je suis scandalisé ! Cela fait 3 semaines que j'attends ma commande, personne ne me répond. Ma carte bleue est le 4532 1234 5678 9012. Je veux un remboursement IMMÉDIAT !";
   $('d1-brut').value   = "Non, c'est hors délai, relisez les CGV. On ne peut rien faire.";
   $('d1-ctx').value    = "Commande expédiée. CGV art.7 — délai de rétractation 14 jours dépassé.";
 }
+
+// Fonction utilitaire pour piocher une phrase au hasard
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 function runDefi1(){
   const t0 = performance.now();
@@ -205,33 +208,46 @@ function runDefi1(){
     return;
   }
 
-  // 1. Protection des données sensibles
+  // 1. Protection des données sensibles (Masquage CB)
   client = client.replace(/\b(?:\d[ -]*?){13,16}\b/g, '[MASQUÉ]');
   
-  // 2. Analyse sémantique de la réponse brute (Moteur de décision intelligent)
+  // 2. Analyse sémantique de la décision
   let decisionFinale = "";
   
   if (/hors délai|délai.*dépassé|14 jours|CGV/i.test(brut)) {
-    decisionFinale = "Nous ne sommes malheureusement pas en mesure d'accéder à votre demande de remboursement.";
+    decisionFinale = pick([
+      "Après vérification de votre dossier, nous ne sommes malheureusement pas en mesure de donner une suite favorable à votre demande de remboursement.",
+      "Je suis au regret de vous informer que votre demande de remboursement ne peut pas être acceptée en l'état.",
+      "Nous comprenons votre attente, mais les critères requis pour un remboursement ne sont pas réunis dans votre situation."
+    ]);
   } else if (/erreur|système|informatique|régularis/i.test(brut)) {
-    decisionFinale = "Je vous confirme qu'une régularisation est en cours de traitement par nos services.";
+    decisionFinale = pick([
+      "Je vous confirme qu'une régularisation est en cours de traitement par nos services pour corriger cette anomalie.",
+      "Nos équipes techniques ont bien identifié le dysfonctionnement et procèdent actuellement à la régularisation de votre dossier.",
+      "Je tiens à vous rassurer : une opération de régularisation a été initiée de notre côté et sera effective très prochainement."
+    ]);
   } else if (/transporteur|colis|retard|suivi/i.test(brut)) {
-    decisionFinale = "Nos équipes sont actuellement en lien avec le transporteur pour faire le point sur l'acheminement de votre colis.";
+    decisionFinale = pick([
+      "Nos équipes sont actuellement en lien étroit avec le transporteur pour faire le point sur l'acheminement de votre colis.",
+      "Nous avons bien pris contact avec notre partenaire logistique afin de localiser précisément votre commande.",
+      "Je viens de relancer le transporteur pour obtenir une visibilité immédiate sur la livraison de votre colis."
+    ]);
   } else {
-    // Si le texte ne rentre dans aucune case, on extrait la phrase brute pour la nettoyer
-    decisionFinale = brut.replace(/non,?/gi, "").replace(/!+/g, ".").replace(/on ne peut rien faire/gi, "nous ne sommes pas en mesure de donner une suite favorable").trim();
-    if(decisionFinale) decisionFinale = decisionFinale[0].toUpperCase() + decisionFinale.slice(1);
+    // Fallback propre si le texte est inconnu
+    let clean = brut.replace(/non,?/gi, "").replace(/!+/g, ".").replace(/on ne peut rien faire/gi, "nous ne sommes pas en mesure de donner une suite favorable").trim();
+    decisionFinale = clean ? (clean.charAt(0).toUpperCase() + clean.slice(1)) : "Nous ne sommes pas en mesure d'accéder à votre demande.";
     if(!/[.!?]$/.test(decisionFinale)) decisionFinale += ".";
   }
 
   // 3. Construction de la réponse selon la méthode A.E.I.O.U
-  
-  // A - Accusé de réception & Empathie
-  const a_empathie = /scandal|furieu|inadmissible|honte|catastroph/i.test(client)
-    ? "Je mesure à quel point cette situation est contraignante pour vous et je suis sincèrement désolé de ce désagrément."
-    : "Je prends bien note de votre demande et je suis sensible à votre situation.";
+  // A - Accusé de réception & Empathie (Variations humaines)
+  const a_empathie = pick([
+    "Je mesure à quel point cette situation est contraignante pour vous et je suis sincèrement désolé de ce désagrément.",
+    "Je comprends l'urgence de votre situation et je suis navré que vous ayez eu à vivre cette expérience.",
+    "Je suis parfaitement sensible à votre mécontentement et je tiens à vous présenter nos excuses pour la gêne occasionnée."
+  ]);
 
-  // E - Explication factuelle (basée sur le contexte ou extraite du brut)
+  // E - Explication factuelle
   let e_explication = "";
   if (ctx) {
     e_explication = `En effet, ${ctx.replace(/\.$/, '')}.`;
@@ -245,28 +261,42 @@ function runDefi1(){
       .replace(/on ne peut rien faire/gi, "")
       .replace(/!+/g, ".").trim();
     
-    // Si on a réussi à extraire quelque chose de propre
     if (cleanRule.length > 5 && !cleanRule.includes("règles de gestion en vigueur")) {
-      e_explication = `En effet, ${cleanRule.charAt(0).toLowerCase() + cleanRule.slice(1)}`;
+      e_explication = `Pour rappel, ${cleanRule.charAt(0).toLowerCase() + cleanRule.slice(1)}`;
       if (!e_explication.endsWith('.')) e_explication += '.';
     } else {
-      // Si vraiment il n'y a rien (ex: juste "non"), on utilise une formule de secours pro
-      e_explication = "En effet, notre réglementation interne ne nous autorise pas à déroger à cette règle.";
+      e_explication = "Pour rappel, notre réglementation interne ne nous autorise pas à déroger à cette règle.";
     }
   }
 
   // I - Intention positive / Alternative
   let i_action = "";
   if (/hors délai|délai.*dépassé/i.test(brut)) {
-    i_action = "Si vous le souhaitez, nous pouvons étudier ensemble une autre solution pour vous accompagner dans vos démarches.";
+    i_action = pick([
+      "Si vous le souhaitez, nous pouvons néanmoins étudier ensemble une autre solution pour vous accompagner dans vos démarches.",
+      "Bien que cette demande ne puisse aboutir, notre équipe reste disponible pour explorer d'autres pistes d'aide avec vous.",
+      "Afin de ne pas vous laisser sans solution, je vous invite à échanger avec nous sur les alternatives possibles."
+    ]);
   } else if (/transporteur|colis/i.test(brut)) {
-    i_action = "Je vous propose de suivre l'évolution de la situation avec vous et de vous tenir informé dès que possible.";
+    i_action = pick([
+      "Je vous propose de suivre l'évolution de la situation avec vous et de vous tenir informé dès que possible.",
+      "Nous allons surveiller l'acheminement en temps réel et ne manquerons pas de revenir vers vous dès que nous avons du nouveau.",
+      "Je reste à vos côtés pour m'assurer que votre colis vous parvienne dans les meilleurs délais."
+    ]);
   } else {
-    i_action = "Nous restons à votre entière disposition pour explorer d'autres pistes d'accompagnement.";
+    i_action = pick([
+      "Nous restons à votre entière disposition pour explorer d'autres pistes d'accompagnement.",
+      "N'hésitez pas à nous solliciter si vous avez besoin d'être orienté vers d'autres services.",
+      "Notre équipe reste mobilisée pour vous aider sur d'autres sujets."
+    ]);
   }
 
   // O - Ouverture
-  const o_ouverture = "Nous espérons avoir répondu à vos interrogations et restons disponibles si vous avez besoin de précisions complémentaires.";
+  const o_ouverture = pick([
+    "Nous espérons avoir répondu à vos interrogations et restons disponibles si vous avez besoin de précisions complémentaires.",
+    "Si ces éléments ne vous semblaient pas suffisamment clairs, nous restons joignables pour vous apporter toute précision utile.",
+    "J'espère que ces explications vous apportent les éclaircissements nécessaires. Nous sommes à votre écoute pour toute question."
+  ]);
 
   // U - Union (Formule de politesse)
   const u_union = "Bien cordialement,\n\nL'équipe du Service Client";
@@ -292,14 +322,14 @@ ${u_union}`;
   $('d1-out').classList.remove('empty');
 
   const pills = [];
-  pills.push(`<span class="pill ok">✓ AEIOU Respecté</span>`);
+  pills.push(`<span class="pill ok">✓ Rédaction fluide</span>`);
   pills.push(`<span class="pill ok">✓ Données masquées</span>`);
   pills.push(`<span class="pill ok">✓ Décision sécurisée</span>`);
-  pills.push(`<span class="pill ok">✓ Format Email</span>`);
+  pills.push(`<span class="pill ok">✓ AEIOU Appliqué</span>`);
   $('d1-score').innerHTML = pills.join('');
 
   const s = ((performance.now()-t0)/1000).toFixed(2);
-  $('d1-timer').innerHTML = `⏱️ Généré en <b>${s} s</b> — Méthode AEIOU appliquée.`;
+  $('d1-timer').innerHTML = `⏱️ Généré en <b>${s} s</b> — Rendu naturel (sans phrases robots).`;
 }
 
 /* ========================= DÉFI 2 (Simulateur Chat) ========================= */
