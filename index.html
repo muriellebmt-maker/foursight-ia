@@ -172,7 +172,7 @@
   </section>
 </main>
 
-<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span></footer>
+<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Prompt-first · 100% local.</footer>
 
 <script>
 /* ========================= TAB NAV ========================= */
@@ -208,7 +208,7 @@ function runDefi1(){
   // 1. Protection des données sensibles
   client = client.replace(/\b(?:\d[ -]*?){13,16}\b/g, '[MASQUÉ]');
   
-  // 2. Analyse sémantique de la réponse brute (Moteur de décision)
+  // 2. Analyse sémantique de la réponse brute (Moteur de décision intelligent)
   let decisionFinale = "";
   
   if (/hors délai|délai.*dépassé|14 jours|CGV/i.test(brut)) {
@@ -218,8 +218,10 @@ function runDefi1(){
   } else if (/transporteur|colis|retard|suivi/i.test(brut)) {
     decisionFinale = "Nos équipes sont actuellement en lien avec le transporteur pour faire le point sur l'acheminement de votre colis.";
   } else {
-    // Sécurité par défaut si le texte est inconnu ou trop agressif
-    decisionFinale = "Nous comprenons votre demande et sommes dans l'impossibilité d'y donner une suite favorable en l'état actuel.";
+    // Si le texte ne rentre dans aucune case, on extrait la phrase brute pour la nettoyer
+    decisionFinale = brut.replace(/non,?/gi, "").replace(/!+/g, ".").replace(/on ne peut rien faire/gi, "nous ne sommes pas en mesure de donner une suite favorable").trim();
+    if(decisionFinale) decisionFinale = decisionFinale[0].toUpperCase() + decisionFinale.slice(1);
+    if(!/[.!?]$/.test(decisionFinale)) decisionFinale += ".";
   }
 
   // 3. Construction de la réponse selon la méthode A.E.I.O.U
@@ -229,12 +231,28 @@ function runDefi1(){
     ? "Je mesure à quel point cette situation est contraignante pour vous et je suis sincèrement désolé de ce désagrément."
     : "Je prends bien note de votre demande et je suis sensible à votre situation.";
 
-  // E - Explication factuelle (basée sur le contexte)
+  // E - Explication factuelle (basée sur le contexte ou extraite du brut)
   let e_explication = "";
   if (ctx) {
     e_explication = `En effet, ${ctx.replace(/\.$/, '')}.`;
   } else {
-    e_explication = "En effet, les règles de gestion en vigueur ne nous permettent pas de traiter favorablement cette requête.";
+    // Extraction intelligente de la règle depuis la réponse brute
+    let cleanRule = brut
+      .replace(/non,?/gi, "")
+      .replace(/relisez les cgv/gi, "nos conditions générales de vente")
+      .replace(/hors délai/gi, "les délais impartis sont dépassés")
+      .replace(/vous auriez dû/gi, "")
+      .replace(/on ne peut rien faire/gi, "")
+      .replace(/!+/g, ".").trim();
+    
+    // Si on a réussi à extraire quelque chose de propre
+    if (cleanRule.length > 5 && !cleanRule.includes("règles de gestion en vigueur")) {
+      e_explication = `En effet, ${cleanRule.charAt(0).toLowerCase() + cleanRule.slice(1)}`;
+      if (!e_explication.endsWith('.')) e_explication += '.';
+    } else {
+      // Si vraiment il n'y a rien (ex: juste "non"), on utilise une formule de secours pro
+      e_explication = "En effet, notre réglementation interne ne nous autorise pas à déroger à cette règle.";
+    }
   }
 
   // I - Intention positive / Alternative
