@@ -105,22 +105,22 @@
   <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse Zen</span><span class="red-dot">.</span></h2>
-    <p class="lead">Transforme une réponse brute en un message empathique, clair et conforme (Méthode AEIOU + Format Email).</p>
+    <p class="lead">Transforme une réponse brute en un message empathique, clair et conforme.</p>
     <div class="grid">
       <div class="card">
         <h3>📥 Entrées</h3>
-        <label>Email client furieux</label>
+        <label>Email client</label>
         <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
-        <label>Réponse brute de l'équipe (La décision est stricte)</label>
+        <label>Réponse brute de l'équipe</label>
         <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
         <label>Règle / contexte (optionnel)</label>
         <input id="d1-ctx" placeholder="Ex: CGV art.7 — délai de rétractation 14 jours">
-        <button class="cta" onclick="runDefi1()">✨ Générer la réponse Zen</button>
+        <button class="cta" onclick="runDefi1()">✨ Générer la réponse</button>
         <button class="ghost" onclick="loadDemo1()">📎 Charger un cas de crash-test jury</button>
         <div class="timer" id="d1-timer"></div>
       </div>
       <div class="card">
-        <h3>✅ Sortie (Format Email + AEIOU)</h3>
+        <h3>✅ Sortie</h3>
         <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
         <div class="score" id="d1-score"></div>
       </div>
