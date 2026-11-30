@@ -105,11 +105,11 @@
   <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse Zen</span><span class="red-dot">.</span></h2>
-    <p class="lead">Transforme une réponse brute / agressive en message empathique, clair et conforme (max 80 mots, 0 invention).</p>
+    <p class="lead">Transforme une réponse brute / agressive en message empathique et conforme (Format Email Pro).</p>
     <div class="grid">
       <div class="card">
         <h3>📥 Entrées</h3>
-        <label>Email client furieux (Langue détectée automatiquement)</label>
+        <label>Email client furieux</label>
         <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
         <label>Réponse brute de l'équipe (La décision est stricte)</label>
         <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
@@ -120,7 +120,7 @@
         <div class="timer" id="d1-timer"></div>
       </div>
       <div class="card">
-        <h3>✅ Sortie (Format 4 phrases)</h3>
+        <h3>✅ Sortie (Format Email)</h3>
         <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
         <div class="score" id="d1-score"></div>
       </div>
@@ -210,10 +210,10 @@ function runDefi1(){
   
   // 2. Empathie
   const emotion = /scandal|furieu|inadmissible|honte|catastroph/i.test(client)
-    ? "Je mesure à quel point cette situation est contraignante pour vous, et je suis désolé de ce désagrément."
+    ? "Je mesure à quel point cette situation est contraignante pour vous et je suis sincèrement désolé de ce désagrément."
     : "Je prends bien note de votre demande et je suis sensible à votre situation.";
 
-  // 3. Décision (Fermeté)
+  // 3. Décision (Fermeté sans agressivité)
   let decision = brut
     .replace(/relisez les cgv/gi, "nos conditions de vente")
     .replace(/hors délai/gi, "la période prévue est dépassée")
@@ -223,29 +223,47 @@ function runDefi1(){
     .trim();
   if(decision) decision = decision[0].toUpperCase() + decision.slice(1);
   if(!/[.!?]$/.test(decision)) decision += ".";
-  // Simplification de la phrase si trop longue
-  decision = "Nous ne sommes malheureusement pas en mesure de donner une suite favorable à votre demande.";
+  
+  // Reformulation pour adoucir
+  if (decision.includes("On ne peut rien faire")) {
+      decision = "Nous ne sommes malheureusement pas en mesure de donner une suite favorable à votre demande.";
+  }
 
   // 4. Explication
-  const regle = ctx ? `En effet, ${ctx}.` : "En effet, nos règles de gestion actuelles ne nous le permettent pas.";
+  const regle = ctx ? `En effet, ${ctx}` : "En effet, nos règles de gestion actuelles ne nous le permettent pas.";
+  const regleFinal = regle.endsWith('.') ? regle : regle + '.';
 
-  // 5. Suivi
+  // 5. Action / Suivi
   const action = "Si vous le souhaitez, nous pouvons étudier ensemble une autre solution pour vous accompagner.";
 
-  const reponse = `${emotion} ${decision} ${regle} ${action}`;
+  // ASSEMBLAGE FORMAT EMAIL
+  const reponse = `Objet : Suivi de votre demande
+
+Bonjour,
+
+${emotion}
+
+${decision}
+
+${regleFinal}
+
+${action}
+
+Cordialement,
+L'équipe du Service Client`;
 
   $('d1-out').textContent = reponse;
   $('d1-out').classList.remove('empty');
 
   const pills = [];
   pills.push(`<span class="pill ok">✓ Empathie</span>`);
-  pills.push(`<span class="pill ok">✓ Données masquées (si présentes)</span>`);
+  pills.push(`<span class="pill ok">✓ Données masquées</span>`);
   pills.push(`<span class="pill ok">✓ Décision préservée</span>`);
-  pills.push(`<span class="pill ok">✓ Zéro invention</span>`);
+  pills.push(`<span class="pill ok">✓ Format Email</span>`);
   $('d1-score').innerHTML = pills.join('');
 
   const s = ((performance.now()-t0)/1000).toFixed(2);
-  $('d1-timer').innerHTML = `⏱️ Généré en <b>${s} s</b> — Structure en 4 phrases respectée.`;
+  $('d1-timer').innerHTML = `⏱️ Généré en <b>${s} s</b> — Structure Email respectée.`;
 }
 
 /* ========================= DÉFI 2 (Simulateur Chat) ========================= */
@@ -267,7 +285,6 @@ function sendChat() {
   input.value = '';
   chatBox.scrollTop = chatBox.scrollHeight;
 
-  // Logique basique du client fictif (Julien)
   let reply = "";
   if(stepSimu === 0) {
     reply = "Enfin ! Je vous appelle car ma commande SIM-8042 devait arriver hier. J'ai une prestation importante demain et je n'ai rien reçu. C'est inadmissible !";
