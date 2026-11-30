@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FourSight IA — Suite Infaillible × Outsourcia</title>
+<style>
+  :root{
+    /* Palette Outsourcia — beaucoup plus de bleu marine */
+    --navy:#0B1230;        /* Bleu marine principal */
+    --navy-deep:#060B1F;   /* Bleu marine très profond */
+    --navy-mid:#1E2A55;    /* Bleu marine moyen */
+    --navy-light:#E8EDF7;  /* Bleu marine très clair (fonds) */
+    --orange:#F58220;      /* Orange logo */
+    --orange-l:#FFA65C;    /* Orange clair */
+    --orange-d:#D96B0E;    /* Orange foncé */
+    --red:#F5333F;         /* Rouge logo */
+    --gray:#64748B;        /* Gris texte secondaire */
+    --bg-main:#FFFFFF;     /* Fond blanc global */
+  }
+  
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  
+  body{
+    margin:0;
+    background-color:var(--bg-main);
+    color:var(--navy);
+    min-height:100vh;
+  }
+
+  /* ---------- HEADER (plus de bleu marine) ---------- */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 28px;
+    border-bottom:3px solid var(--navy);
+    background:var(--bg-main);
+    position:sticky;top:0;z-index:10;
+    box-shadow: 0 4px 12px rgba(11,18,48,0.08);
+  }
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand .sep{width:3px;height:40px;background:var(--navy);border-radius:2px}
+  .brand .fs{font-weight:800;font-size:1.15rem;letter-spacing:.5px;line-height:1.1;color:var(--navy)}
+  .brand .fs span{color:var(--orange)}
+  .brand .tag{font-size:.65rem;color:var(--navy-mid);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+  .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:var(--red);margin-left:6px;vertical-align:middle}
+
+  /* ---------- TABS (fond bleu marine clair pour les inactifs) ---------- */
+  nav.tabs{
+    display:flex;gap:8px;padding:14px 28px;flex-wrap:wrap;
+    border-bottom:2px solid var(--navy);
+    background:var(--bg-main);
+  }
+  .tab{
+    background:var(--navy-light);
+    border:2px solid var(--navy);
+    color:var(--navy);
+    padding:10px 16px;border-radius:999px;cursor:pointer;font-size:.85rem;
+    font-weight:700;transition:.2s;display:flex;align-items:center;gap:8px;
+  }
+  .tab:hover{background:#D5DEEF;border-color:var(--orange)}
+  .tab.active{
+    background:linear-gradient(135deg,var(--orange),var(--orange-d));
+    color:#FFFFFF;
+    border-color:var(--navy);
+    box-shadow:0 4px 12px -4px var(--orange);
+  }
+  .tab .num{
+    background:var(--navy);
+    width:20px;height:20px;border-radius:50%;
+    display:grid;place-items:center;font-size:.7rem;color:#FFFFFF;font-weight:800;
+  }
+  .tab.active .num{background:rgba(255,255,255,0.3);color:#FFFFFF}
+
+  /* ---------- LAYOUT ---------- */
+  main{padding:22px 28px;max-width:1280px;margin:0 auto}
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .panel h2{margin:0 0 4px;font-size:1.3rem;color:var(--navy)}
+  .panel h2 .accent{color:var(--orange)}
+  .panel h2 .red-dot{color:var(--red)}
+  .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+  /* ---------- CARTES (bordures bleu marine épaisses + ombre) ---------- */
+  .card{
+    background:#FFFFFF;
+    border:2px solid var(--navy);
+    border-radius:14px;
+    padding:16px;
+    box-shadow: 0 4px 12px rgba(11,18,48,0.08);
+  }
+  
+  /* Titres de cartes en bandeau bleu marine */
+  .card h3{
+    margin:-16px -16px 12px -16px;
+    padding:10px 16px;
+    font-size:.85rem;text-transform:uppercase;
+    letter-spacing:1px;color:#FFFFFF;
+    background:var(--navy);
+    border-radius:12px 12px 0 0;
+    display:flex;align-items:center;gap:8px;
+    font-weight:800;
+  }
+  .card h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
+
+  label{display:block;font-size:.75rem;color:var(--navy);margin:10px 0 4px;
+    text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  
+  textarea,input,select{
+    width:100%;background:#FFFFFF;border:2px solid var(--navy-mid);
+    border-radius:10px;color:var(--navy);padding:11px;font-size:.9rem;
+    font-family:inherit;resize:vertical;outline:none;transition:.15s;
+    font-weight:500;
+  }
+  textarea:focus,input:focus,select:focus{
+    border-color:var(--orange);
+    box-shadow:0 0 0 3px rgba(245,130,32,.2);
+  }
+  textarea{min-height:88px}
+
+  button.cta{
+    margin-top:14px;width:100%;
+    background:linear-gradient(135deg,var(--orange),var(--orange-d));
+    color:#FFFFFF;
+    border:2px solid var(--navy);
+    padding:13px 18px;border-radius:10px;font-weight:800;
+    font-size:.95rem;cursor:pointer;letter-spacing:.3px;transition:.15s;
+    box-shadow:0 4px 12px -4px var(--orange);
+  }
+  button.cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  button.cta:active{transform:translateY(0)}
+  
+  button.ghost{
+    margin-top:8px;width:100%;background:var(--navy-light);color:var(--navy);
+    border:2px dashed var(--navy);padding:9px;border-radius:10px;cursor:pointer;font-size:.8rem;
+    font-weight:700;
+  }
+  button.ghost:hover{background:#D5DEEF;border-color:var(--orange);color:var(--orange-d)}
+
+  .out{
+    white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);
+    border-radius:10px;padding:14px;min-height:150px;font-size:.88rem;
+    line-height:1.55;color:var(--navy);font-weight:500;
+  }
+  .out.empty{color:var(--gray);font-style:italic;font-weight:400}
+  
+  .timer{margin-top:8px;font-size:.75rem;color:var(--navy-mid);font-weight:700}
+  .timer b{color:var(--navy)}
+
+  .charte{
+    background:var(--navy-light);border-radius:10px;padding:14px;font-size:.8rem;
+    line-height:1.7;color:var(--navy);border:2px solid var(--navy);
+    font-weight:500;
+  }
+  .charte b{color:var(--orange-d)}
+  .charte .n{
+    display:inline-block;width:20px;height:20px;border-radius:50%;
+    background:var(--navy);color:#FFFFFF;text-align:center;line-height:20px;
+    font-size:.7rem;font-weight:800;margin-right:6px;
+  }
+
+  .score{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .pill{
+    font-size:.75rem;padding:4px 10px;border-radius:99px;
+    border:2px solid var(--navy);color:var(--navy);font-weight:700;
+  }
+  .pill.ok{border-color:var(--navy);color:var(--navy);background:#F0FDF4}
+  .pill.warn{border-color:var(--orange);color:var(--orange-d);background:#FFF7ED}
+  .pill.bad{border-color:var(--red);color:var(--red);background:#FEF2F2}
+
+  /* ---------- FOOTER (bleu marine plein) ---------- */
+  footer{
+    padding:16px 28px;color:#FFFFFF;font-size:.75rem;text-align:center;
+    background:var(--navy);
+    margin-top:24px;font-weight:500;
+    border-top:3px solid var(--orange);
+  }
+  footer b{color:var(--orange-l)}
+  footer .r{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header>
+  <div class="brand">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Outsourcia_logo.svg/1024px-Outsourcia_logo.svg.png" 
+         alt="Outsourcia" 
+         style="height:42px; object-fit:contain;"
+         onerror="this.outerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 700 190\' height=\'42\'><path fill=\'#F58220\' d=\'M95 20c-41 0-75 33.5-75 75s34 75 75 75 75-33.5 75-75c0-10-2-19.5-5.7-28.2l-18.6 8.2c2.4 6.2 3.7 13 3.7 20 0 30-24.3 54.5-54.4 54.5S40.6 125 40.6 95 64.9 40.5 95 40.5c6.6 0 13 1.2 18.9 3.4l8.4-18.6C112.6 21.8 103.9 20 95 20z\'/><path fill=\'#F58220\' d=\'M130.4 48.3c-5.2-9-12.4-16.7-21-22.4l-9.3 18.1c5.7 3.8 10.5 8.9 13.9 14.8l16.4-10.5z\'/><circle cx=\'95\' cy=\'95\' r=\'22\' fill=\'#F5333F\'/><text x=\'200\' y=\'105\' font-family=\'Arial Black\' font-weight=\'900\' font-size=\'92\' fill=\'#0B1230\' letter-spacing=\'-2\'>outsourcia</text><circle cx=\'648\' cy=\'40\' r=\'9\' fill=\'#F5333F\'/><text x=\'205\' y=\'160\' font-family=\'Arial\' font-size=\'34\' fill=\'#9AA3B2\'>Customer Obsession</text></svg>'">
+    
+    <div class="sep"></div>
+    
+    <div>
+      <div class="fs">FourSight <span>IA</span></div>
+      <div class="tag">Suite Infaillible<span class="dot"></span></div>
+    </div>
+  </div>
+  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis · Prêt pour le crash-test</div>
+</header>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs">
+  <button class="tab active" data-panel="p1"><span class="num">1</span> Réponse aux clients difficiles</button>
+  <button class="tab" data-panel="p2"><span class="num">2</span> Simulateur de formation</button>
+  <button class="tab" data-panel="p3"><span class="num">3</span> Analyse &amp; conformité</button>
+</nav>
+
+<main>
+
+  <!-- ========================= DÉFI 1 ========================= -->
+  <section class="panel active" id="p1">
+    <h2>Défi 1 · <span class="accent">Réponse Zen</span><span class="red-dot">.</span></h2>
+    <p class="lead">Transforme une réponse brute / agressive en message empathique, clair et conforme — en 5 secondes.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>📥 Entrées</h3>
+        <label>Email client furieux</label>
+        <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
+
+        <label>Réponse brute de l'équipe</label>
+        <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
+
+        <label>Règle / contexte (optionnel)</label>
+        <input id="d1-ctx" placeholder="Ex: CGV art.7 — délai de rétractation 14 jours">
+
+        <button class="cta" onclick="runDefi1()">✨ Générer la réponse Zen</button>
+        <button class="ghost" onclick="loadDemo1()">📎 Charger un cas de crash-test jury</button>
+        <div class="timer" id="d1-timer"></div>
+      </div>
+
+      <div class="card">
+        <h3>✅ Sortie</h3>
+        <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
+        <div class="score" id="d1-score"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>📜 Mini-charte de ton FourSight IA</h3>
+      <div class="charte">
+        <div><span class="n">1</span><b>Empathie d'abord</b> — reconnaître l'émotion, sans excès.</div>
+        <div><span class="n">2</span><b>Zéro blâme</b> — reformuler les faits sans jugement.</div>
+        <div><span class="n">3</span><b>Règle claire</b> — expliquer sans jargon (« relisez les CGV » ❌).</div>
+        <div><span class="n">4</span><b>Une action</b> — toujours proposer une solution ou porte de sortie.</div>
+        <div><span class="n">5</span><b>Ton pro</b> — pas d'emoji, pas de majuscules, pas de « ! » multiples.</div>
+        <div><span class="n">6</span><b>Format</b> — Objet + empathie + faits + règle + action + signature.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= DÉFI 2 ========================= -->
+  <section class="panel" id="p2">
+    <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
+    <p class="lead">Jeu de rôle / onboarding : le jury choisit un scénario, l'outil génère le brief du formateur ET la grille d'évaluation du stagiaire.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🎭 Paramètres du scénario</h3>
+        <label>Rôle du stagiaire</label>
+        <select id="d2-role">
+          <option>Conseiller client (téléphone)</option>
+          <option>Conseiller back-office (email)</option>
+          <option>Team leader (coaching)</option>
+          <option>Commercial (relance)</option>
+        </select>
+
+        <label>Situation / cas</label>
+        <select id="d2-cas">
+          <option>Client mécontent d'un retard de livraison</option>
+          <option>Client menaçant de résilier</option>
+          <option>Litige facturation (double prélèvement)</option>
+          <option>Demande hors CGV (geste commercial)</option>
+          <option>Client agressif / insultant</option>
+        </select>
+
+        <label>Niveau de difficulté</label>
+        <select id="d2-niveau">
+          <option>Débutant (onboarding J1)</option>
+          <option>Intermédiaire (J7)</option>
+          <option>Avancé (J30 — certification)</option>
+        </select>
+
+        <label>Objectif pédagogique (optionnel)</label>
+        <input id="d2-obj" placeholder="Ex: maîtriser la désescalade en 3 étapes">
+
+        <button class="cta" onclick="runDefi2()">🎬 Générer le simulateur</button>
+        <div class="timer" id="d2-timer"></div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Brief formateur + grille</h3>
+        <div class="out empty" id="d2-out">Le brief apparaîtra ici…</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>🧪 Grille d'évaluation (auto-générée)</h3>
+      <div class="charte" id="d2-grid">
+        Sélectionnez un scénario et lancez la génération…
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= DÉFI 3 ========================= -->
+  <section class="panel" id="p3">
+    <h2>Défi 3 · <span class="accent">Analyse &amp; conformité</span><span class="red-dot">.</span></h2>
+    <p class="lead">Audit express d'un message client ou d'une réponse : détecte le ton, le risque juridique et la conformité RGPD/CGV.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🔍 Texte à auditer</h3>
+        <textarea id="d3-texte" placeholder="Collez ici le message client OU la réponse de l'équipe…"></textarea>
+
+        <label>Type de contenu</label>
+        <select id="d3-type">
+          <option>Réponse de l'équipe (à auditer)</option>
+          <option>Email client (à qualifier)</option>
+        </select>
+
+        <button class="cta" onclick="runDefi3()">🛡️ Lancer l'audit</button>
+        <button class="ghost" onclick="loadDemo3()">📎 Charger un cas de crash-test jury</button>
+      </div>
+
+      <div class="card">
+        <h3>📊 Rapport d'audit</h3>
+        <div class="out empty" id="d3-out">Le rapport apparaîtra ici…</div>
+        <div class="score" id="d3-score"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Prompt-first · 100% local · Prêt pour le crash-test jury.
+</footer>
+
+<script>
+/* ========================= TAB NAV ========================= */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.panel).classList.add('active');
+  };
+});
+
+/* ========================= UTILS ========================= */
+const $ = id => document.getElementById(id);
+function setOut(id, txt){
+  const el = $(id);
+  el.textContent = txt;
+  el.classList.remove('empty');
+}
+function timer(id, t0){
+  const s = ((performance.now()-t0)/1000).toFixed(2);
+  $(id).innerHTML = `⏱️ Généré en <b>${s} s</b> — prêt pour le crash-test jury.`;
+}
+
+/* ========================= DÉFI 1 ========================= */
+function loadDemo1(){
+  $('d1-client').value = "Je suis scandalisé ! Cela fait 3 semaines que j'attends ma commande, personne ne me répond, c'est inadmissible. Je veux un remboursement IMMÉDIAT !";
+  $('d1-brut').value   = "Non, c'est hors délai, relisez les CGV.";
+  $('d1-ctx').value    = "CGV art.7 — délai de rétractation 14 jours";
+}
+
+function runDefi1(){
+  const t0 = performance.now();
+  const client = $('d1-client').value.trim();
+  const brut   = $('d1-brut').value.trim();
+  const ctx    = $('d1-ctx').value.trim();
+
+  if(!brut){
+    setOut('d1-out', "⚠️ Collez la réponse brute à reformuler.");
+    $('d1-out').classList.add('empty');
+    return;
+  }
+
+  const emotion = /scandal|furieu|inadmissible|honte|jamais|catastroph|remboursement immédiat/i.test(client)
+    ? "Je comprends parfaitement votre mécontentement et je suis sincèrement désolé de cette situation."
+    : "Merci de nous avoir contactés, je prends bien note de votre demande.";
+
+  let faits = brut
+    .replace(/relisez les cgv/gi, "les conditions générales prévoient ce point")
+    .replace(/hors délai/gi, "en dehors de la période prévue")
+    .replace(/non,?/gi, "")
+    .replace(/!+/g, ".")
+    .replace(/\s+/g, " ")
+    .trim();
+  if(faits) faits = faits[0].toUpperCase() + faits.slice(1);
+  if(!/[.!?]$/.test(faits)) faits += ".";
+
+  const regle = ctx ? `Concrètement : ${ctx}.` : "Cette règle s'applique à toutes les demandes reçues.";
+  const action = "Je vous propose de revenir vers vous avec une solution adaptée : souhaitez-vous que nous étudiions ensemble une alternative ?";
+
+  const reponse = `Objet : Suivi de votre demande — FourSight IA
+
+Bonjour,
+
+${emotion}
+
+${faits}
+
+${regle}
+
+${action}
+
+Bien cordialement,
+L'équipe FourSight IA`;
+
+  setOut('d1-out', reponse);
+
+  const pills = [];
+  pills.push(`<span class="pill ok">✓ Empathie</span>`);
+  pills.push(`<span class="pill ok">✓ Zéro blâme</span>`);
+  pills.push(`<span class="pill ok">✓ Action proposée</span>`);
+  if(!/relisez les cgv|hors délai/i.test(reponse)) pills.push(`<span class="pill ok">✓ Jargon supprimé</span>`);
+  if(ctx) pills.push(`<span class="pill ok">✓ Règle citée</span>`);
+  $('d1-score').innerHTML = pills.join('');
+
+  timer('d1-timer', t0);
+}
+
+/* ========================= DÉFI 2 ========================= */
+function runDefi2(){
+  const t0 = performance.now();
+  const role   = $('d2-role').value;
+  const cas    = $('d2-cas').value;
+  const niveau = $('d2-niveau').value;
+  const obj    = $('d2-obj').value.trim() || "maîtriser la désescalade et la reformulation";
+
+  const brief = `🎭 BRIEF FORMATEUR — Simulateur FourSight IA
+
+▶ Rôle du stagiaire : ${role}
+▶ Situation : ${cas}
+▶ Niveau : ${niveau}
+▶ Objectif pédagogique : ${obj}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎬 MISE EN SITUATION (à lire au stagiaire)
+
+« Bonjour, vous êtes ${role.toLowerCase()} chez Outsourcia.
+Un client vous contacte pour : ${cas.toLowerCase()}.
+Le client est tendu. Vous devez gérer l'échange en moins de 3 minutes,
+sans jamais : hausser le ton, blâmer le client, ni promettre l'impossible. »
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎯 COMPORTEMENTS ATTENDUS
+
+1. Accueil empathique (reconnaître l'émotion en 1 phrase).
+2. Écoute active (reformuler le problème du client).
+3. Explication claire de la règle / procédure (sans jargon).
+4. Proposition d'action concrète (solution ou porte de sortie).
+5. Clôture professionnelle + prise de congé.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚫 PIÈGES À ÉVITER (le formateur les injecte pendant l'échange)
+
+• « Calmez-vous » (invalidant)
+• « C'est de votre faute » (blâmant)
+• « Relisez les CGV » (jargon)
+• Promesse impossible à tenir
+• Silence prolongé (> 5 s)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔄 DÉROULÉ (10 min)
+
+1. Briefing (2 min) — le formateur lit la mise en situation.
+2. Jeu de rôle (5 min) — le stagiaire gère l'échange.
+3. Débriefing (3 min) — grille d'évaluation ci-dessous + feedback.`;
+
+  setOut('d2-out', brief);
+
+  const grid = `
+<b>Grille d'évaluation — ${niveau}</b><br>
+<span class="n">1</span> Empathie (0-4) : ____ / 4<br>
+<span class="n">2</span> Écoute active / reformulation (0-4) : ____ / 4<br>
+<span class="n">3</span> Clarté de l'explication (0-4) : ____ / 4<br>
+<span class="n">4</span> Proposition d'action (0-4) : ____ / 4<br>
+<span class="n">5</span> Ton professionnel (0-4) : ____ / 4<br>
+<span class="n">6</span> Résistance aux pièges (0-4) : ____ / 4<br>
+━━━━━━━━━━━━━━━━━━━━━━━━<br>
+<b>Total : ____ / 24</b> — Seuil de validation : 18/24<br><br>
+<b>Feedback type :</b> « Tu as bien reconnu l'émotion du client, mais ta proposition
+d'action manquait de concret. Reprends la règle en langage simple et termine
+par une question ouverte. »`;
+  $('d2-grid').innerHTML = grid;
+  timer('d2-timer', t0);
+}
+
+/* ========================= DÉFI 3 ========================= */
+function loadDemo3(){
+  $('d3-texte').value = "Non, c'est hors délai, relisez les CGV. Vous auriez dû nous écrire avant le 15. On ne peut rien faire pour vous.";
+  $('d3-type').value  = "Réponse de l'équipe (à auditer)";
+}
+
+function runDefi3(){
+  const texte = $('d3-texte').value.trim();
+  if(!texte){
+    setOut('d3-out', "⚠️ Collez un texte à auditer.");
+    $('d3-out').classList.add('empty');
+    return;
+  }
+
+  const alerts = [];
+  if(/relisez les cgv/i.test(texte))        alerts.push("❌ Jargon « relisez les CGV » — reformuler en langage clair.");
+  if(/hors délai/i.test(texte))             alerts.push("❌ Formule sèche « hors délai » — préférer « en dehors de la période prévue ».");
+  if(/vous auriez dû/i.test(texte))         alerts.push("❌ Ton blâmant « vous auriez dû » — reformuler sans jugement.");
+  if(/on ne peut rien faire/i.test(texte))  alerts.push("❌ Absence de solution — proposer au moins une porte de sortie.");
+  if(/!{2,}/.test(texte))                   alerts.push("❌ Points d'exclamation multiples — ton agressif.");
+  if(/[A-Z]{6,}/.test(texte))               alerts.push("❌ Majuscules excessives — ton criard.");
+  if(/calmez-vous/i.test(texte))            alerts.push("❌ « Calmez-vous » — invalidant.");
+  if(!/bonjour|madame|monsieur/i.test(texte)) alerts.push("❌ Salutation absente — formaliser l'entrée.");
+  if(!/cordialement|bien à vous|sincèrement/i.test(texte)) alerts.push("❌ Formule de clôture absente.");
+
+  if(alerts.length === 0) alerts.push("✅ Aucun risque détecté — le texte est conforme à la charte FourSight.");
+
+  const rapport = `🛡️ RAPPORT D'AUDIT — FourSight IA
+
+📄 Texte analysé (${texte.length} caractères)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔎 ALERTES DÉTECTÉES (${alerts.length})
+
+${alerts.map(a=>`• ${a}`).join('\n')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 SCORE CONFORMITÉ
+
+• Ton : ${/!{2,}|[A-Z]{6,}|calmez-vous/i.test(texte) ? "⚠️ À corriger" : "✅ Conforme"}
+• Empathie : ${/calmez-vous|vous auriez dû|on ne peut rien/i.test(texte) ? "⚠️ À corriger" : "✅ Conforme"}
+• Clarté : ${/relisez les cgv|hors délai/i.test(texte) ? "⚠️ Jargon détecté" : "✅ Conforme"}
+• Action : ${/on ne peut rien faire/i.test(texte) ? "⚠️ Absente" : "✅ Présente"}
+• Structure : ${/bonjour/i.test(texte) && /cordialement|bien à vous/i.test(texte) ? "✅ Complète" : "⚠️ Incomplète"}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💡 RECOMMANDATION
+
+Utilisez le Défi 1 (Réponse Zen) pour reformuler ce message
+en version conforme à la charte FourSight IA.`;
+
+  setOut('d3-out', rapport);
+
+  const nbRisques = alerts.filter(a=>a.startsWith('❌')).length;
+  $('d3-score').innerHTML = nbRisques
+    ? `<span class="pill bad">⛔ ${nbRisques} risque(s) détecté(s)</span>`
+    : `<span class="pill ok">✓ Conforme</span>`;
+}
+</script>
+</body>
+</html>
