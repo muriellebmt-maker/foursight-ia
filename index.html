@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FourSight IA — Suite Infaillible × Outsourcia</title>
+<title>FourSight IA × Outsourcia</title>
 <style>
   :root{
     --navy:#0B1230; --navy-deep:#060B1F; --navy-mid:#1E2A55; --navy-light:#E8EDF7;
@@ -85,14 +85,14 @@
 
 <header>
   <div class="brand">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Outsourcia_logo.svg/1024px-Outsourcia_logo.svg.png" alt="Outsourcia" style="height:42px; object-fit:contain;" onerror="this.outerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 700 190\' height=\'42\'><path fill=\'#F58220\' d=\'M95 20c-41 0-75 33.5-75 75s34 75 75 75 75-33.5 75-75c0-10-2-19.5-5.7-28.2l-18.6 8.2c2.4 6.2 3.7 13 3.7 20 0 30-24.3 54.5-54.4 54.5S40.6 125 40.6 95 64.9 40.5 95 40.5c6.6 0 13 1.2 18.9 3.4l8.4-18.6C112.6 21.8 103.9 20 95 20z\'/><path fill=\'#F58220\' d=\'M130.4 48.3c-5.2-9-12.4-16.7-21-22.4l-9.3 18.1c5.7 3.8 10.5 8.9 13.9 14.8l16.4-10.5z\'/><circle cx=\'95\' cy=\'95\' r=\'22\' fill=\'#F5333F\'/><text x=\'200\' y=\'105\' font-family=\'Arial Black\' font-weight=\'900\' font-size=\'92\' fill=\'#0B1230\' letter-spacing=\'-2\'>outsourcia</text><circle cx=\'648\' cy=\'40\' r=\'9\' fill=\'#F5333F\'/><text x=\'205\' y=\'160\' font-family=\'Arial\' font-size=\'34\' fill=\'#9AA3B2\'>Customer Obsession</text></svg>'">
+    <img src="logo.png" alt="Outsourcia" style="height:42px; object-fit:contain;" onerror="this.outerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 700 190\' height=\'42\'><path fill=\'#F58220\' d=\'M95 20c-41 0-75 33.5-75 75s34 75 75 75 75-33.5 75-75c0-10-2-19.5-5.7-28.2l-18.6 8.2c2.4 6.2 3.7 13 3.7 20 0 30-24.3 54.5-54.4 54.5S40.6 125 40.6 95 64.9 40.5 95 40.5c6.6 0 13 1.2 18.9 3.4l8.4-18.6C112.6 21.8 103.9 20 95 20z\'/><path fill=\'#F58220\' d=\'M130.4 48.3c-5.2-9-12.4-16.7-21-22.4l-9.3 18.1c5.7 3.8 10.5 8.9 13.9 14.8l16.4-10.5z\'/><circle cx=\'95\' cy=\'95\' r=\'22\' fill=\'#F5333F\'/><text x=\'200\' y=\'105\' font-family=\'Arial Black\' font-weight=\'900\' font-size=\'92\' fill=\'#0B1230\' letter-spacing=\'-2\'>outsourcia</text><circle cx=\'648\' cy=\'40\' r=\'9\' fill=\'#F5333F\'/><text x=\'205\' y=\'160\' font-family=\'Arial\' font-size=\'34\' fill=\'#9AA3B2\'>Customer Obsession</text></svg>'">
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
-      <div class="tag">Suite Infaillible<span class="dot"></span></div>
+      <div class="tag">Intelligent Customer reponse & quality control<span class="dot"></span></div>
     </div>
   </div>
-  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · Connecté à l'IA</div>
+  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis</div>
 </header>
 
 <nav class="tabs">
@@ -104,19 +104,19 @@
 <main>
   <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
-    <h2>Défi 1 · <span class="accent">Réponse Zen</span><span class="red-dot">.</span></h2>
+    <h2>Défi 1 · <span class="accent">Réponse</span><span class="red-dot">.</span></h2>
     <p class="lead">Rédaction humaine et empathique (Méthode AEIOU). L'IA analyse le contexte et rédige le mail parfait.</p>
     
     <div class="api-box">
       <label>🔑 Clé API Groq (requise pour l'IA)</label>
-      <input type="password" id="api-key" placeholder="gsk_...">
+      <input type="password" id="api-key" placeholder="">
       <button class="ghost" style="width:auto; margin:0; padding:8px 12px;" onclick="alert('Clé enregistrée pour cette session !')">OK</button>
     </div>
 
     <div class="grid">
       <div class="card">
         <h3>📥 Entrées</h3>
-        <label>Email client furieux</label>
+        <label>Email client</label>
         <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
         <label>Réponse brute de l'équipe</label>
         <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
@@ -127,7 +127,7 @@
         <div class="timer" id="d1-timer"></div>
       </div>
       <div class="card">
-        <h3>✅ Sortie (Format Email)</h3>
+        <h3>✅ Sortie</h3>
         <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
       </div>
     </div>
@@ -181,7 +181,7 @@
   </section>
 </main>
 
-<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Llama-3 (Groq).</footer>
+<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span></footer>
 
 <script>
 /* ========================= TAB NAV ========================= */
