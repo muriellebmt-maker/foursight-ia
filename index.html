@@ -199,19 +199,11 @@
 <footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Groq.</footer>
 
 <script>
-  /* =====================================================================
-   ⚠️ ZONE À MODIFIER : COLLEZ VOTRE CLÉ API ICI
+/* =====================================================================
+   ⚠️ ZONE À MODIFIER : CLÉ API INTÉGRÉE
    ===================================================================== */
-const MY_API_KEY = "VOTRE_CLE_ICI";
+const MY_API_KEY = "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";
 
-// Remplissage automatique des champs au chargement de la page
-window.addEventListener('DOMContentLoaded', () => {
-  if(MY_API_KEY && MY_API_KEY.startsWith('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')) {
-    if($('api-key')) $('api-key').value = MY_API_KEY;
-    if($('api-key-2')) $('api-key-2').value = MY_API_KEY;
-    if($('api-key-3')) $('api-key-3').value = MY_API_KEY;
-  }
-});
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick=()=>{
@@ -223,7 +215,16 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 const $ = id => document.getElementById(id);
 
-// Fonction globale pour appeler l'IA Groq (utilisée par Défi 1 et 3)
+// Remplissage automatique des champs au chargement de la page
+window.addEventListener('DOMContentLoaded', () => {
+  if(MY_API_KEY && MY_API_KEY.startsWith('gsk_')) {
+    if($('api-key')) $('api-key').value = MY_API_KEY;
+    if($('api-key-2')) $('api-key-2').value = MY_API_KEY;
+    if($('api-key-3')) $('api-key-3').value = MY_API_KEY;
+  }
+});
+
+// Fonction globale pour appeler l'IA Groq
 async function callGroq(systemPrompt, userContent, btnId, outId) {
   let apiKey = $('api-key').value.trim() || $('api-key-2').value.trim() || $('api-key-3').value.trim();
   if(!apiKey || !apiKey.startsWith('gsk_')) {
@@ -302,7 +303,7 @@ Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en 
   callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out');
 }
 
-/* ========================= DÉFI 2 (Simulateur avec Procédure) ========================= */
+/* ========================= DÉFI 2 ========================= */
 let chatHistory = [];
 let isSimuRunning = false;
 
@@ -331,7 +332,6 @@ function startSimuIA() {
   $('d2-out').classList.add('empty');
   $('chat-input').focus();
 
-  // Le prompt système inclut désormais la procédure stricte
   chatHistory.push({ role: "system", content: `# RÔLE : L'AGENT DU SERVICE CLIENT
 Tu es un agent de centre d'appels expérimenté. 
 Ton interlocuteur (l'utilisateur) joue le rôle du client difficile.
@@ -378,7 +378,6 @@ async function callGroqChat() {
     chatHistory.push({role: "assistant", content: reply});
     
     chatBox.removeChild(chatBox.lastChild); 
-    // L'agent (IA) est à gauche
     chatBox.innerHTML += `<div class="msg client">${reply}</div>`;
     chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -401,7 +400,6 @@ async function sendChatIA() {
   }
 
   const chatBox = $('chat-box');
-  // Le client (vous) est à droite
   chatBox.innerHTML += `<div class="msg agent">${txt}</div>`;
   input.value = '';
   chatBox.scrollTop = chatBox.scrollHeight;
