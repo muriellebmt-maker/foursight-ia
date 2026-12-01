@@ -37,9 +37,7 @@
   .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  .api-box{background:var(--navy-light); border:2px solid var(--navy); border-radius:10px; padding:12px; margin-bottom:18px; display:flex; align-items:center; gap:12px;}
-  .api-box label{margin:0; font-size:.75rem; font-weight:700; color:var(--navy); flex:1;}
-  .api-box input{flex:2; margin:0; border-color:var(--navy-mid);}
+  /* Les api-box ont été retirées du HTML */
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
@@ -101,16 +99,11 @@
 </nav>
 
 <main>
-  <!-- DÉFI 1 (INCHANGÉ) -->
+  <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse</span><span class="red-dot">.</span></h2>
     <p class="lead">Rédaction humaine et empathique. L'IA analyse le contexte et rédige le mail parfait.</p>
     
-    <div class="api-box">
-      <label>🔑 Clé API Groq</label>
-      <input type="password" id="api-key" placeholder="gsk_...">
-    </div>
-
     <div class="grid">
       <div class="card">
         <h3>📥 Entrées</h3>
@@ -131,16 +124,11 @@
     </div>
   </section>
 
-  <!-- DÉFI 2 (Ajout de la zone Procédure) -->
+  <!-- DÉFI 2 -->
   <section class="panel" id="p2">
     <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
     <p class="lead">L'IA joue le rôle de l'agent. Vous êtes le client. Donnez-lui une procédure à respecter.</p>
     
-    <div class="api-box">
-      <label>🔑 Clé API Groq</label>
-      <input type="password" id="api-key-2" placeholder="gsk_...">
-    </div>
-
     <div class="grid">
       <div class="card">
         <h3>🎭 Configuration de la simulation</h3>
@@ -167,16 +155,11 @@
     </div>
   </section>
 
-  <!-- DÉFI 3 (INCHANGÉ) -->
+  <!-- DÉFI 3 -->
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Extracteur de connaissances</span><span class="red-dot">.</span></h2>
     <p class="lead">Posez une question sur la procédure. L'IA répond en citant la source exacte. Si l'info n'est pas dans le texte, elle dit "Je ne sais pas".</p>
     
-    <div class="api-box">
-      <label>🔑 Clé API Groq</label>
-      <input type="password" id="api-key-3" placeholder="gsk_...">
-    </div>
-
     <div class="grid">
       <div class="card">
         <h3>📚 Procédure (Texte source)</h3>
@@ -196,13 +179,15 @@
   </section>
 </main>
 
-<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Groq.</footer>
+<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span></footer>
 
 <script>
 /* =====================================================================
-   ⚠️ ZONE À MODIFIER : CLÉ API INTÉGRÉE
+   ⚠️ CLÉ API INTÉGRÉE
    ===================================================================== */
 const MY_API_KEY = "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";
+
+const $ = id => document.getElementById(id);
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -213,22 +198,12 @@ document.querySelectorAll('.tab').forEach(t=>{
     document.getElementById(t.dataset.panel).classList.add('active');
   };
 });
-const $ = id => document.getElementById(id);
-
-// Remplissage automatique des champs au chargement de la page
-window.addEventListener('DOMContentLoaded', () => {
-  if(MY_API_KEY && MY_API_KEY.startsWith('gsk_')) {
-    if($('api-key')) $('api-key').value = MY_API_KEY;
-    if($('api-key-2')) $('api-key-2').value = MY_API_KEY;
-    if($('api-key-3')) $('api-key-3').value = MY_API_KEY;
-  }
-});
 
 // Fonction globale pour appeler l'IA Groq
 async function callGroq(systemPrompt, userContent, btnId, outId) {
-  let apiKey = $('api-key').value.trim() || $('api-key-2').value.trim() || $('api-key-3').value.trim();
+  let apiKey = MY_API_KEY;
   if(!apiKey || !apiKey.startsWith('gsk_')) {
-    alert("⚠️ Veuillez entrer une clé API Groq valide (commence par gsk_) dans le champ en haut.");
+    alert("⚠️ La clé API est invalide ou manquante dans le code.");
     return;
   }
 
@@ -316,8 +291,8 @@ function loadDemo2() {
 }
 
 function startSimuIA() {
-  let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
-  if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante. Entrez-la en haut."); return; }
+  let apiKey = MY_API_KEY;
+  if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
   
   const procedure = $('d2-procedure').value.trim();
   if(!procedure) { alert("⚠️ Veuillez entrer une procédure à respecter pour la simulation."); return; }
@@ -354,7 +329,7 @@ ${procedure}
 }
 
 async function callGroqChat() {
-  let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
+  let apiKey = MY_API_KEY;
   if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
 
   $('btn-chat').disabled = true;
@@ -417,7 +392,7 @@ async function stopSimuIA() {
   $('btn-start').disabled = false;
   $('chat-input').disabled = true;
   
-  let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
+  let apiKey = MY_API_KEY;
   $('d2-out').textContent = "⏳ Analyse de la prestation de l'agent selon la grille AEIOU...";
   $('d2-out').classList.remove('empty');
 
