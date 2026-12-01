@@ -199,6 +199,19 @@
 <footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Groq.</footer>
 
 <script>
+  /* =====================================================================
+   ⚠️ ZONE À MODIFIER : COLLEZ VOTRE CLÉ API ICI
+   ===================================================================== */
+const MY_API_KEY = "VOTRE_CLE_ICI";
+
+// Remplissage automatique des champs au chargement de la page
+window.addEventListener('DOMContentLoaded', () => {
+  if(MY_API_KEY && MY_API_KEY.startsWith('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')) {
+    if($('api-key')) $('api-key').value = MY_API_KEY;
+    if($('api-key-2')) $('api-key-2').value = MY_API_KEY;
+    if($('api-key-3')) $('api-key-3').value = MY_API_KEY;
+  }
+});
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick=()=>{
