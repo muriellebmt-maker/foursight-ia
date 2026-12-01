@@ -470,7 +470,7 @@ Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la ques
   out.classList.remove('empty');
 
   // Utilisation de la méthode d'authentification officielle de Google (avec ?key=)
-  fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${GEMINI_API_KEY}`, {
+  fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${GEMINI_API_KEY}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
