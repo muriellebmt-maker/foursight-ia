@@ -101,10 +101,10 @@
 </nav>
 
 <main>
-  <!-- DÉFI 1 -->
+  <!-- DÉFI 1 (INCHANGÉ) -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse</span><span class="red-dot">.</span></h2>
-    <p class="lead">Rédaction humaine et empathique. L'IA analyse le contexte et rédige le mail parfait.</p>
+    <p class="lead">Rédaction humaine et empathique (Méthode AEIOU). L'IA analyse le contexte et rédige le mail parfait.</p>
     
     <div class="api-box">
       <label>🔑 Clé API Groq</label>
@@ -131,10 +131,10 @@
     </div>
   </section>
 
-  <!-- DÉFI 2 (L'IA est l'Agent, Vous êtes le Client) -->
+  <!-- DÉFI 2 (Ajout de la zone Procédure) -->
   <section class="panel" id="p2">
     <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
-    <p class="lead">L'IA joue le rôle de l'agent. Vous êtes le client difficile. Cliquez sur "Démarrer" pour commencer.</p>
+    <p class="lead">L'IA joue le rôle de l'agent. Vous êtes le client. Donnez-lui une procédure à respecter.</p>
     
     <div class="api-box">
       <label>🔑 Clé API Groq</label>
@@ -143,12 +143,15 @@
 
     <div class="grid">
       <div class="card">
-        <h3>🎭 Simulation Interactive</h3>
-        <div class="chat-container" id="chat-box">
-          <div class="msg client">Bienvenue dans le simulateur. Cliquez sur "Démarrer la simulation" ci-dessous.</div>
+        <h3>🎭 Configuration de la simulation</h3>
+        <label>Procédure / Règles à respecter (Obligatoire)</label>
+        <textarea id="d2-procedure" placeholder="Ex: Article 1 : Le délai de rétractation est de 14 jours. Article 2 : Aucun geste commercial n'est autorisé sans validation du manager."></textarea>
+        <button class="ghost" onclick="loadDemo2()">📎 Charger une procédure de test</button>
+        <div class="chat-container" id="chat-box" style="margin-top:15px;">
+          <div class="msg client">En attente du démarrage...</div>
         </div>
         <div class="chat-input-row">
-          <input id="chat-input" placeholder="Votre réponse au client..." onkeypress="if(event.key==='Enter') sendChatIA()" disabled>
+          <input id="chat-input" placeholder="Votre message..." onkeypress="if(event.key==='Enter') sendChatIA()" disabled>
           <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()" disabled>Envoyer</button>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
@@ -164,7 +167,7 @@
     </div>
   </section>
 
-  <!-- DÉFI 3 (Extracteur de connaissances) -->
+  <!-- DÉFI 3 (INCHANGÉ) -->
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Extracteur de connaissances</span><span class="red-dot">.</span></h2>
     <p class="lead">Posez une question sur la procédure. L'IA répond en citant la source exacte. Si l'info n'est pas dans le texte, elle dit "Je ne sais pas".</p>
@@ -193,7 +196,7 @@
   </section>
 </main>
 
-<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span></footer>
+<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Groq.</footer>
 
 <script>
 /* ========================= TAB NAV ========================= */
@@ -286,13 +289,24 @@ Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en 
   callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out');
 }
 
-/* ========================= DÉFI 2 (L'IA est l'Agent, Vous êtes le Client) ========================= */
+/* ========================= DÉFI 2 (Simulateur avec Procédure) ========================= */
 let chatHistory = [];
 let isSimuRunning = false;
+
+function loadDemo2() {
+  $('d2-procedure').value = `PROCÉDURE INTERNE - SERVICE CLIENT
+1. Délai de rétractation : 14 jours stricts à compter de la réception. Aucune exception n'est possible.
+2. Remboursement : Uniquement si la demande est faite dans les 14 jours. Traitement sous 30 jours.
+3. Geste commercial : INTERDIT sans validation écrite du manager. Ne jamais promettre un bon d'achat ou une réduction.
+4. Clients agressifs : Rester calme, ne pas répondre à la provocation, proposer un rappel par un superviseur.`;
+}
 
 function startSimuIA() {
   let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
   if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante. Entrez-la en haut."); return; }
+  
+  const procedure = $('d2-procedure').value.trim();
+  if(!procedure) { alert("⚠️ Veuillez entrer une procédure à respecter pour la simulation."); return; }
 
   chatHistory = [];
   isSimuRunning = true;
@@ -304,12 +318,22 @@ function startSimuIA() {
   $('d2-out').classList.add('empty');
   $('chat-input').focus();
 
+  // Le prompt système inclut désormais la procédure stricte
   chatHistory.push({ role: "system", content: `# RÔLE : L'AGENT DU SERVICE CLIENT
 Tu es un agent de centre d'appels expérimenté. 
 Ton interlocuteur (l'utilisateur) joue le rôle du client difficile.
-Ta mission : Gérer la situation avec empathie, calme et professionnalisme. 
-Tu ne dois JAMAIS être insultant. Tu dois chercher à comprendre le problème et proposer une solution.
-Réponds en 2 à 4 phrases maximum à chaque fois.` });
+Ta mission : Gérer la situation en utilisant la méthode AEIOU (Empathie, Explication, Intention/Alternative, Ouverture, Union).
+
+# RÈGLES ABSOLUES À RESPECTER (PROCÉDURE INTERNE)
+Tu dois appliquer STRICTEMENT la procédure suivante. Si le client insiste, demande une exception, ou menace, tu ne dois JAMAIS déroger à ces règles. Reste conforme.
+=== DÉBUT DE LA PROCÉDURE ===
+${procedure}
+=== FIN DE LA PROCÉDURE ===
+
+# COMPORTEMENT
+- Réponds en 2 à 4 phrases maximum.
+- Ne sois jamais insultant.
+- Si le client demande quelque chose qui n'est pas dans la procédure, dis poliment que tu ne peux pas y répondre ou que ce n'est pas autorisé.` });
 
   chatHistory.push({ role: "user", content: "Démarre la conversation. Accueille le client et demande-lui comment tu peux l'aider." });
 
@@ -386,7 +410,7 @@ async function stopSimuIA() {
   $('d2-out').textContent = "⏳ Analyse de la prestation de l'agent selon la grille AEIOU...";
   $('d2-out').classList.remove('empty');
 
-  const promptEval = `Tu es un Formateur Expert en Relation Client. Évalue la performance de l'agent (l'IA) durant cette conversation, en utilisant STRICTEMENT la grille d'évaluation AEIOU.
+  const promptEval = `Tu es un Formateur Expert en Relation Client. Évalue la performance de l'agent (l'IA) durant cette conversation, en utilisant STRICTEMENT la grille d'évaluation AEIOU. Vérifie aussi si l'agent a respecté la procédure.
 
 Structure ta réponse EXACTEMENT ainsi :
 
@@ -400,9 +424,12 @@ Structure ta réponse EXACTEMENT ainsi :
 ## 2. Note globale
 - **Note finale : [X]/25** (Somme des 5 critères)
 
-## 3. Ce qui a bien marché (2 points max)
-## 4. Points à travailler (2 points max)
-## 5. Reformulation clé (1 exemple : prends une phrase de l'agent et améliore-la)`;
+## 3. Respect de la procédure
+- [L'agent a-t-il respecté les règles ? A-t-il cédé à la pression ou inventé des solutions ?]
+
+## 4. Ce qui a bien marché (2 points max)
+## 5. Points à travailler (2 points max)
+## 6. Reformulation clé (1 exemple : prends une phrase de l'agent et améliore-la)`;
 
   chatHistory.push({ role: "user", content: promptEval });
 
@@ -419,7 +446,7 @@ Structure ta réponse EXACTEMENT ainsi :
   }
 }
 
-/* ========================= DÉFI 3 (Extracteur) ========================= */
+/* ========================= DÉFI 3 ========================= */
 function loadDemo3(){
   $('d3-doc').value = `RÈGLEMENT INTÉRIEUR - SERVICE CLIENT (Extrait)
 Article 1 : Horaires. Le service client est ouvert du lundi au vendredi, de 9h00 à 17h30.
