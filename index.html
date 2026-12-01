@@ -37,7 +37,6 @@
   .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  /* Bandeau Clé API */
   .api-box{background:var(--navy-light); border:2px solid var(--navy); border-radius:10px; padding:12px; margin-bottom:18px; display:flex; align-items:center; gap:12px;}
   .api-box label{margin:0; font-size:.75rem; font-weight:700; color:var(--navy); flex:1;}
   .api-box input{flex:2; margin:0; border-color:var(--navy-mid);}
@@ -63,16 +62,16 @@
   .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--navy);font-weight:500;}
   .out.empty{color:var(--gray);font-style:italic;font-weight:400}
   
-  .chat-container{display:flex;flex-direction:column;height:400px;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
+  .chat-container{display:flex;flex-direction:column;height:350px;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
   .msg{padding:8px 12px;border-radius:8px;margin-bottom:8px;max-width:80%;font-size:.85rem;line-height:1.4;}
   .msg.client{background:var(--navy-light);color:var(--navy);align-self:flex-start;border-bottom-left-radius:0;}
   .msg.agent{background:var(--navy);color:#FFFFFF;align-self:flex-end;border-bottom-right-radius:0;}
+  .msg.system{background:#FEF2F2;color:#F5333F;border:1px solid #F5333F;align-self:center;font-size:.75rem;padding:4px 10px;border-radius:99px;}
   .chat-input-row{display:flex;gap:8px;}
 
   .timer{margin-top:8px;font-size:.75rem;color:var(--navy-mid);font-weight:700}
   .timer b{color:var(--navy)}
 
-  .score{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .pill{font-size:.75rem;padding:4px 10px;border-radius:99px;border:2px solid var(--navy);color:var(--navy);font-weight:700;}
   .pill.ok{border-color:var(--navy);color:var(--navy);background:#F0FDF4}
 
@@ -89,7 +88,7 @@
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
-      <div class="tag">Intelligent Customer reponse & quality control<span class="dot"></span></div>
+      <div class="tag">Intelligent Customer response & quality control<span class="dot"></span></div>
     </div>
   </div>
   <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis</div>
@@ -98,7 +97,7 @@
 <nav class="tabs">
   <button class="tab active" data-panel="p1"><span class="num">1</span> Réponse aux clients difficiles</button>
   <button class="tab" data-panel="p2"><span class="num">2</span> Simulateur de formation</button>
-  <button class="tab" data-panel="p3"><span class="num">3</span> Analyse &amp; conformité</button>
+  <button class="tab" data-panel="p3"><span class="num">3</span> Extracteur de connaissances</button>
 </nav>
 
 <main>
@@ -108,9 +107,8 @@
     <p class="lead">Rédaction humaine et empathique. L'IA analyse le contexte et rédige le mail parfait.</p>
     
     <div class="api-box">
-      <label>🔑 Clé API Groq (requise pour l'IA)</label>
-      <input type="password" id="api-key" placeholder="">
-      <button class="ghost" style="width:auto; margin:0; padding:8px 12px;" onclick="alert('Clé enregistrée pour cette session !')">OK</button>
+      <label>🔑 Clé API Groq</label>
+      <input type="password" id="api-key" placeholder="gsk_...">
     </div>
 
     <div class="grid">
@@ -127,16 +125,16 @@
         <div class="timer" id="d1-timer"></div>
       </div>
       <div class="card">
-        <h3>✅ Sortie</h3>
+        <h3>✅ Sortie (Format Email)</h3>
         <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
       </div>
     </div>
   </section>
 
-  <!-- DÉFI 2 -->
+  <!-- DÉFI 2 (L'IA est l'Agent, Vous êtes le Client) -->
   <section class="panel" id="p2">
     <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
-    <p class="lead">Mode Client Difficile : discutez avec l'IA. Tapez "Stop" ou "Bilan" pour obtenir le feedback du formateur.</p>
+    <p class="lead">L'IA joue le rôle de l'agent. Vous êtes le client difficile. Cliquez sur "Démarrer" pour commencer.</p>
     
     <div class="api-box">
       <label>🔑 Clé API Groq</label>
@@ -145,43 +143,57 @@
 
     <div class="grid">
       <div class="card">
-        <h3>🎭 Simulation Interactive (Mode Client)</h3>
+        <h3>🎭 Simulation Interactive</h3>
         <div class="chat-container" id="chat-box">
-          <div class="msg client">Bonjour, je suis prêt. Lancez la simulation.</div>
+          <div class="msg client">Bienvenue dans le simulateur. Cliquez sur "Démarrer la simulation" ci-dessous.</div>
         </div>
         <div class="chat-input-row">
-          <input id="chat-input" placeholder="Votre réponse au client..." onkeypress="if(event.key==='Enter') sendChatIA()">
-          <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()">Envoyer</button>
+          <input id="chat-input" placeholder="Votre réponse au client..." onkeypress="if(event.key==='Enter') sendChatIA()" disabled>
+          <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()" disabled>Envoyer</button>
         </div>
-        <button class="ghost" onclick="stopSimuIA()">🛑 Terminer la simulation (Bilan)</button>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="cta" id="btn-start" onclick="startSimuIA()" style="background:var(--navy); border-color:var(--navy);">🚀 Démarrer la simulation</button>
+          <button class="ghost" id="btn-stop" onclick="stopSimuIA()" disabled style="margin-top:0;">🛑 Terminer (Bilan)</button>
+        </div>
       </div>
       
       <div class="card">
-        <h3>📋 Bilan Formateur</h3>
+        <h3>📋 Bilan Formateur (Grille AEIOU)</h3>
         <div class="out empty" id="d2-out">Le bilan pédagogique apparaîtra ici…</div>
       </div>
     </div>
   </section>
 
-  <!-- DÉFI 3 -->
+  <!-- DÉFI 3 (Extracteur de connaissances) -->
   <section class="panel" id="p3">
-    <h2>Défi 3 · <span class="accent">Analyse &amp; conformité</span><span class="red-dot">.</span></h2>
-    <p class="lead">Audit express par l'IA : détecte le ton, le risque juridique, les promesses non autorisées et les données sensibles.</p>
+    <h2>Défi 3 · <span class="accent">Extracteur de connaissances</span><span class="red-dot">.</span></h2>
+    <p class="lead">Posez une question sur la procédure. L'IA répond en citant la source exacte. Si l'info n'est pas dans le texte, elle dit "Je ne sais pas".</p>
+    
+    <div class="api-box">
+      <label>🔑 Clé API Groq</label>
+      <input type="password" id="api-key-3" placeholder="gsk_...">
+    </div>
+
     <div class="grid">
       <div class="card">
-        <h3>🔍 Texte à auditer</h3>
-        <textarea id="d3-texte" placeholder="Collez ici le message client OU la réponse de l'équipe…"></textarea>
-        <button class="cta" id="btn-d3" onclick="runDefi3IA()">🛡️ Lancer l'audit IA</button>
+        <h3>📚 Procédure (Texte source)</h3>
+        <textarea id="d3-doc" style="height: 200px;" placeholder="Collez ici la procédure complète (ex: Article 1: ... Article 2: ...)"></textarea>
+        <button class="ghost" onclick="loadDemo3()">📎 Charger une procédure de test</button>
       </div>
+      
       <div class="card">
-        <h3>📊 Rapport d'audit</h3>
-        <div class="out empty" id="d3-out">Le rapport apparaîtra ici…</div>
+        <h3>❓ Question de l'agent</h3>
+        <input id="d3-question" placeholder="Ex: Quel est le délai de rétractation ?" style="margin-bottom:10px;">
+        <button class="cta" id="btn-d3" onclick="runDefi3IA()">🔍 Chercher la réponse</button>
+        
+        <h3 style="margin-top:20px;">💡 Réponse de l'IA</h3>
+        <div class="out empty" id="d3-out" style="min-height:100px;">La réponse apparaîtra ici…</div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span></footer>
+<footer>© <b>FourSight IA</b> × <b>Outsourcia</b><span class="r">.</span> — Suite Infaillible · Powered by Groq.</footer>
 
 <script>
 /* ========================= TAB NAV ========================= */
@@ -279,6 +291,9 @@ let chatHistory = [];
 let isSimuRunning = false;
 
 function startSimuIA() {
+  let apiKey = $('api-key-2').value.trim() || $('api-key').value.trim();
+  if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante. Entrez-la en haut."); return; }
+
   chatHistory = [];
   isSimuRunning = true;
   $('chat-box').innerHTML = '';
@@ -289,7 +304,6 @@ function startSimuIA() {
   $('d2-out').classList.add('empty');
   $('chat-input').focus();
 
-  // L'IA est l'agent. C'est elle qui parle en premier.
   chatHistory.push({ role: "system", content: `# RÔLE : L'AGENT DU SERVICE CLIENT
 Tu es un agent de centre d'appels expérimenté. 
 Ton interlocuteur (l'utilisateur) joue le rôle du client difficile.
@@ -372,7 +386,6 @@ async function stopSimuIA() {
   $('d2-out').textContent = "⏳ Analyse de la prestation de l'agent selon la grille AEIOU...";
   $('d2-out').classList.remove('empty');
 
-  // Le formateur évalue l'Agent (l'IA) selon la grille AEIOU
   const promptEval = `Tu es un Formateur Expert en Relation Client. Évalue la performance de l'agent (l'IA) durant cette conversation, en utilisant STRICTEMENT la grille d'évaluation AEIOU.
 
 Structure ta réponse EXACTEMENT ainsi :
