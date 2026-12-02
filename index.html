@@ -12,7 +12,7 @@
   }
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
   body{margin:0;background-color:var(--bg-main);color:var(--navy);min-height:100vh;display:flex;flex-direction:column}
-  
+
   header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:3px solid var(--navy);background:var(--bg-main);position:sticky;top:0;z-index:10;box-shadow: 0 4px 12px rgba(11,18,48,0.08);}
   .brand{display:flex;align-items:center;gap:16px}
   .brand .sep{width:3px;height:40px;background:var(--navy);border-radius:2px}
@@ -21,7 +21,6 @@
   .brand .tag{font-size:.65rem;color:var(--navy-mid);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
   .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 
-  /* Onglets pleine largeur */
   nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--navy);background:var(--bg-main);}
   @media(max-width:860px){nav.tabs{grid-template-columns:1fr}}
   .tab{background:var(--navy-light);border:2px solid var(--navy);color:var(--navy);padding:12px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
@@ -39,7 +38,6 @@
   .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  /* Configuration du Prompt (Tiroir) */
   .config-drawer{margin-bottom:20px;background:#F8FAFC;border:2px solid var(--navy);border-radius:12px;overflow:hidden}
   .config-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;background:var(--navy-light);font-weight:700;font-size:.85rem;color:var(--navy);transition:.2s}
   .config-header:hover{background:#D5DEEF}
@@ -56,10 +54,10 @@
   .card h3{margin:-16px -16px 12px -16px;padding:10px 16px;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:#FFFFFF;background:var(--navy);border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;font-weight:800;}
   .card h3 .title{display:flex;align-items:center;gap:8px}
   .card h3 .title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
-  
-  /* Chronomètre dans l'en-tête de la carte */
-  .chrono{background:var(--navy-mid);color:var(--orange-l);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;display:none;}
-  .chrono.active{display:block;animation:pulse 1s infinite alternate;}
+
+  /* CHRONOMÈTRE : toujours visible en permanence */
+  .chrono{background:var(--navy-mid);color:var(--orange-l);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;display:inline-block;}
+  .chrono.active{animation:pulse 1s infinite alternate;color:#FFFFFF;background:var(--orange-d);}
   @keyframes pulse{from{opacity:1}to{opacity:0.6}}
 
   label{display:block;font-size:.75rem;color:var(--navy);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
@@ -75,7 +73,7 @@
 
   .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--navy);font-weight:500;flex:1}
   .out.empty{color:var(--gray);font-style:italic;font-weight:400}
-  
+
   .chat-container{display:flex;flex-direction:column;height:350px;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
   .msg{padding:8px 12px;border-radius:8px;margin-bottom:8px;max-width:80%;font-size:.85rem;line-height:1.4;}
   .msg.client{background:var(--navy-light);color:var(--navy);align-self:flex-start;border-bottom-left-radius:0;}
@@ -102,7 +100,6 @@
   <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis</div>
 </header>
 
-<!-- Onglets pleine largeur -->
 <nav class="tabs">
   <button class="tab active" data-panel="p1"><span class="num">1</span> Réponse aux clients difficiles</button>
   <button class="tab" data-panel="p2"><span class="num">2</span> Simulateur de formation</button>
@@ -113,9 +110,8 @@
   <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse</span><span class="red-dot">.</span></h2>
-    <p class="lead">Rédaction humaine et empathique. L'IA analyse le contexte et rédige le mail parfait.</p>
-    
-    <!-- Tiroir Configuration Prompt -->
+    <p class="lead">Rédaction humaine et empathique sur 3 canaux (Mail, Chat, Appel). L'IA analyse le contexte et rédige la réponse parfaite.</p>
+
     <div class="config-drawer">
       <div class="config-header" onclick="toggleConfig('d1')">
         <span>⚙️ Configuration du Prompt Système (Défi 1)</span>
@@ -133,7 +129,13 @@
           <span class="title">📥 Entrées</span>
           <span class="chrono" id="chrono-d1">0.00s</span>
         </h3>
-        <label>Email client</label>
+        <label>Canal de réponse</label>
+        <select id="d1-channel">
+          <option value="mail" selected>📧 Mail (email formel)</option>
+          <option value="chat">💬 Chat (messagerie instantanée)</option>
+          <option value="appel">📞 Appel (script téléphonique)</option>
+        </select>
+        <label>Message client</label>
         <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
         <label>Réponse brute de l'équipe</label>
         <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
@@ -143,7 +145,7 @@
         <button class="ghost" onclick="loadDemo1()">📎 Charger un cas de crash-test jury</button>
       </div>
       <div class="card">
-        <h3><span class="title">✅ Sortie (Format Email)</span></h3>
+        <h3><span class="title">✅ Sortie (adaptée au canal)</span></h3>
         <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
       </div>
     </div>
@@ -152,12 +154,11 @@
   <!-- DÉFI 2 -->
   <section class="panel" id="p2">
     <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
-    <p class="lead">L'IA joue le rôle de l'agent. Vous êtes le client. Donnez-lui une procédure à respecter.</p>
-    
-    <!-- Tiroir Configuration Prompt -->
+    <p class="lead">L'IA joue le <b>client difficile et colérique</b>. Vous êtes l'<b>agent</b> : respectez la procédure. À la fin, l'IA vous note et vous donne un feedback pédagogique.</p>
+
     <div class="config-drawer">
       <div class="config-header" onclick="toggleConfig('d2')">
-        <span>⚙️ Configuration du Prompt Système (Défi 2 - Agent)</span>
+        <span>⚙️ Configuration du Prompt Système (Défi 2 - Client IA)</span>
         <span id="d2-arrow">▼</span>
       </div>
       <div class="config-content" id="d2-config">
@@ -169,17 +170,17 @@
     <div class="grid">
       <div class="card">
         <h3>
-          <span class="title">🎭 Configuration de la simulation</span>
+          <span class="title">🎭 Simulation (l'IA = client · vous = agent)</span>
           <span class="chrono" id="chrono-d2">0.00s</span>
         </h3>
-        <label>Procédure / Règles à respecter (Obligatoire)</label>
+        <label>Procédure / Règles que l'AGENT doit respecter (Obligatoire)</label>
         <textarea id="d2-procedure" placeholder="Ex: Article 1 : Le délai de rétractation est de 14 jours. Article 2 : Aucun geste commercial n'est autorisé sans validation du manager."></textarea>
         <button class="ghost" onclick="loadDemo2()">📎 Charger une procédure de test</button>
         <div class="chat-container" id="chat-box" style="margin-top:15px;">
           <div class="msg client">En attente du démarrage...</div>
         </div>
         <div class="chat-input-row">
-          <input id="chat-input" placeholder="Votre message..." onkeypress="if(event.key==='Enter') sendChatIA()" disabled>
+          <input id="chat-input" placeholder="Votre réponse d'agent..." onkeypress="if(event.key==='Enter') sendChatIA()" disabled>
           <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()" disabled>Envoyer</button>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
@@ -188,7 +189,7 @@
         </div>
       </div>
       <div class="card">
-        <h3><span class="title">📋 Bilan Formateur</span></h3>
+        <h3><span class="title">📋 Bilan Formateur (évaluation de l'AGENT)</span></h3>
         <div class="out empty" id="d2-out">Le bilan pédagogique apparaîtra ici…</div>
       </div>
     </div>
@@ -198,8 +199,7 @@
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Extracteur de connaissances</span><span class="red-dot">.</span></h2>
     <p class="lead">Posez une question sur la procédure. L'IA répond en citant la source exacte. Si l'info n'est pas dans le texte, elle dit "Je ne sais pas".</p>
-    
-    <!-- Tiroir Configuration Prompt -->
+
     <div class="config-drawer">
       <div class="config-header" onclick="toggleConfig('d3')">
         <span>⚙️ Configuration du Prompt Système (Défi 3)</span>
@@ -241,28 +241,43 @@ const MY_API_KEY = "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";
 
 const $ = id => document.getElementById(id);
 
-// Prompts par défaut
+const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE" };
+
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
-Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en email empathique (Méthode AEIOU).
-# MÉTHODE AEIOU
-1. **A - Empathie** : "Je mesure à quel point..." (interdit : "Je comprends votre frustration").
-2. **E - Explication** : Explique la règle factuelle.
-3. **I - Alternative** : Propose une solution de repli.
-4. **O - Ouverture** : Invite à revenir vers nous.
-5. **U - Union** : Signature "L'équipe du Service Client".
+Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle, adaptée au canal demandé par l'utilisateur (Mail, Chat ou Appel).
+# MÉTHODE AEIOU (À APPLIQUER SILENCIEUSEMENT)
+Tu appliques intérieurement la méthode AEIOU :
+1. A - Empathie : "Je mesure à quel point..." (interdit : "Je comprends votre frustration").
+2. E - Explication : Explique la règle factuelle.
+3. I - Alternative : Propose une solution de repli.
+4. O - Ouverture : Invite à revenir vers nous.
+5. U - Union : Signature "L'équipe du Service Client".
+# RÈGLE DE SORTIE — TRÈS IMPORTANTE
+- Tu NE DOIS JAMAIS afficher les lettres A, E, I, O, U ni les titres "Empathie", "Explication", "Alternative", "Ouverture", "Union" dans ta réponse finale.
+- La méthode doit rester invisible : le client ne doit lire qu'un message fluide et naturel.
+- N'affiche aucun commentaire, aucune analyse, aucun label. Uniquement le message final destiné au client.
+# ADAPTATION AU CANAL
+- Canal EMAIL : objet, formule de politesse, 2-4 paragraphes, signature.
+- Canal CHAT : message court (3-5 lignes max), ton direct mais poli, pas d'objet, pas de signature lourde.
+- Canal APPEL : script téléphonique à l'oral (phrases parlées), avec indication des pauses éventuelles entre parenthèses, pas de mise en forme email.
 # GARDE-FOUS
 - Zéro promesse non autorisée.
-- Masque les données sensibles par [MASQUÉ].
-- Format email : "Objet : ...", "Bonjour,".`,
-  d2: `# RÔLE : L'AGENT DU SERVICE CLIENT
-Tu es un agent de centre d'appels expérimenté. 
-Ton interlocuteur (l'utilisateur) joue le rôle du client difficile.
-Ta mission : Gérer la situation en utilisant la méthode AEIOU (Empathie, Explication, Intention/Alternative, Ouverture, Union).
-# COMPORTEMENT
-- Réponds en 2 à 4 phrases maximum.
-- Ne sois jamais insultant.
-- Si le client demande quelque chose qui n'est pas dans la procédure fournie, dis poliment que tu ne peux pas y répondre.`,
+- Masque les données sensibles par [MASQUÉ].`,
+  d2: `# RÔLE : CLIENT DIFFICILE (JOUÉ PAR L'IA)
+Tu es un client très mécontent, colérique et impatient. Tu appelles le service client pour obtenir réparation.
+Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent du service client.
+# TON COMPORTEMENT
+- Tu es agressif verbalement (mais jamais insultant ni menaçant), tu interromps, tu montres ton exaspération ("C'est inacceptable !", "Ça fait 3 fois que j'appelle !").
+- Tu as des objections : tu contestes les règles, tu exiges un geste commercial, tu menaces d'aller sur les réseaux sociaux / de saisir le médiateur.
+- Tu ne cèdes pas facilement : il faut que l'agent trouve les bons arguments.
+- Tu réponds en 1 à 3 phrases maximum, de façon percutante.
+# CE QUE TU SAIS (procédure interne fournie plus bas)
+Tu connais la procédure (fournie dans le message) pour pouvoir la contester, mais tu ne la cites pas mot pour mot : tu la déformes ou tu prétends qu'elle est injuste.
+# RÈGLES
+- Ne sors JAMAIS de ton rôle de client.
+- Ne donne pas de feedback ni d'évaluation pendant la conversation : le bilan viendra après.
+- Ne réponds pas aux questions hors sujet de l'agent : recentre sur ta réclamation.`,
   d3: `# RÔLE
 Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la question de l'utilisateur en te basant EXCLUSIVEMENT sur le texte fourni.
 # RÈGLES STRICTES
@@ -274,7 +289,6 @@ Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la ques
 (Source : [Article/Section exacte])`
 };
 
-// Initialiser les prompts (localStorage ou défaut)
 ['d1', 'd2', 'd3'].forEach(key => {
   const saved = localStorage.getItem(`prompt_${key}`);
   if ($(`${key}-prompt`)) {
@@ -282,14 +296,12 @@ Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la ques
   }
 });
 
-// Fonction pour sauvegarder le prompt
 function savePrompt(id) {
   const val = $(`${id}-prompt`).value;
   localStorage.setItem(`prompt_${id}`, val);
   alert("✅ Prompt sauvegardé avec succès !");
 }
 
-// Ouvrir/Fermer le tiroir de config
 function toggleConfig(id) {
   const content = $(`${id}-config`);
   const arrow = $(`${id}-arrow`);
@@ -308,12 +320,13 @@ document.querySelectorAll('.tab').forEach(t=>{
   };
 });
 
-/* ========================= CHRONOMÈTRE ========================= */
+/* ========================= CHRONOMÈTRE (commun, toujours visible) ========================= */
 function startChrono(id) {
   const el = $(`chrono-${id}`);
   if(!el) return null;
   el.classList.add('active');
   const startTime = performance.now();
+  el.textContent = "0.00s";
   const interval = setInterval(() => {
     el.textContent = `${((performance.now() - startTime) / 1000).toFixed(2)}s`;
   }, 50);
@@ -324,9 +337,10 @@ function stopChrono(chrono) {
   if(!chrono) return;
   clearInterval(chrono.interval);
   chrono.el.classList.remove('active');
+  // Le chrono reste visible avec la dernière valeur affichée
 }
 
-/* ========================= APPEL IA GROQ ========================= */
+/* ========================= APPEL IA GROQ (générique) ========================= */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
   let apiKey = MY_API_KEY;
   if(!apiKey || !apiKey.startsWith('gsk_')) {
@@ -336,9 +350,13 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
 
   const btn = $(btnId);
   const out = $(outId);
-  
-  // Lancer chrono
   const chrono = startChrono(chronoId);
+
+  const defaultLabels = {
+    'btn-d1': "✨ Générer la réponse avec l'IA",
+    'btn-d3': "🔍 Chercher la réponse"
+  };
+  const defaultLabel = defaultLabels[btnId] || "Envoyer";
 
   btn.disabled = true;
   btn.textContent = "⏳ L'IA réfléchit...";
@@ -368,20 +386,19 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
     }
 
     const data = await response.json();
-    const result = data.choices[0].message.content;
-    out.textContent = result;
+    out.textContent = data.choices[0].message.content;
   } catch (error) {
     out.textContent = `❌ Erreur : ${error.message}. Vérifiez votre clé API.`;
   } finally {
     stopChrono(chrono);
     btn.disabled = false;
-    btn.textContent = btnId === 'btn-d1' ? "✨ Générer la réponse avec l'IA" : 
-                      btnId === 'btn-d3' ? "🔍 Chercher la réponse" : "Envoyer";
+    btn.textContent = defaultLabel;
   }
 }
 
 /* ========================= DÉFI 1 ========================= */
 function loadDemo1(){
+  $('d1-channel').value = "mail";
   $('d1-client').value = "Je suis scandalisé ! Cela fait 3 semaines que j'attends ma commande, personne ne me répond. Ma carte bleue est le 4532 1234 5678 9012. Je veux un remboursement IMMÉDIAT !";
   $('d1-brut').value   = "Non, c'est hors délai, relisez les CGV. On ne peut rien faire.";
   $('d1-ctx').value    = "Commande expédiée. CGV art.7 — délai de rétractation 14 jours dépassé.";
@@ -389,12 +406,15 @@ function loadDemo1(){
 
 function runDefi1IA(){
   const promptSysteme = $('d1-prompt').value || DEFAULT_PROMPTS.d1;
-  const userContent = `[EMAIL CLIENT]\n${$('d1-client').value}\n\n[RÉPONSE BRUTE]\n${$('d1-brut').value}\n\n[CONTEXTE]\n${$('d1-ctx').value}`;
+  const canal = $('d1-channel').value;
+  const canalLabel = CANAL_LABEL[canal] || "EMAIL";
+  const userContent = `[CANAL DE RÉPONSE]\n${canalLabel}\n\n[EMAIL/MESSAGE CLIENT]\n${$('d1-client').value}\n\n[RÉPONSE BRUTE]\n${$('d1-brut').value}\n\n[CONTEXTE]\n${$('d1-ctx').value}\n\nRéponds directement au client dans le format ${canalLabel}, sans jamais afficher les lettres A-E-I-O-U ni les titres de la méthode.`;
   callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out', 'd1');
 }
 
 /* ========================= DÉFI 2 ========================= */
-let chatHistory = [];
+// ICI : l'IA est le CLIENT difficile, l'utilisateur est l'AGENT.
+let chatHistory = [];       // historique envoyé à l'API (system + tours)
 let isSimuRunning = false;
 let simuChrono = null;
 
@@ -407,6 +427,7 @@ function loadDemo2() {
 }
 
 function startSimuIA() {
+  if(isSimuRunning) return; // évite le double démarrage
   let apiKey = MY_API_KEY;
   if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
   const procedure = $('d2-procedure').value.trim();
@@ -422,17 +443,20 @@ function startSimuIA() {
   $('d2-out').classList.add('empty');
   $('chat-input').focus();
 
-  // Démarrer le chrono pour la simulation
   simuChrono = startChrono('d2');
 
-  const promptAgent = $('d2-prompt').value || DEFAULT_PROMPTS.d2;
-  
-  chatHistory.push({ role: "system", content: `${promptAgent}
-=== DÉBUT DE LA PROCÉDURE ===
-${procedure}
-=== FIN DE LA PROCÉDURE ===` });
+  const promptClient = $('d2-prompt').value || DEFAULT_PROMPTS.d2;
 
-  chatHistory.push({ role: "user", content: "Démarre la conversation. Accueille le client et demande-lui comment tu peux l'aider." });
+  // Le system prompt contient la procédure pour que le client IA sache quoi contester
+  chatHistory.push({ role: "system", content: `${promptClient}
+
+=== PROCÉDURE QUE L'AGENT (UTILISATEUR) DOIT RESPECTER ===
+${procedure}
+=== FIN DE LA PROCÉDURE ===
+
+Lance la conversation en tant que client mécontent qui appelle le service client.` });
+
+  // Premier tour : on laisse l'IA-client parler la première
   callGroqChat();
 }
 
@@ -441,8 +465,12 @@ async function callGroqChat() {
   if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
 
   $('btn-chat').disabled = true;
-  $('chat-box').innerHTML += `<div class="msg agent" style="opacity:0.5;">L'agent écrit...</div>`;
   const chatBox = $('chat-box');
+  const loading = document.createElement('div');
+  loading.className = 'msg agent';
+  loading.style.opacity = '0.5';
+  loading.textContent = "Le client écrit...";
+  chatBox.appendChild(loading);
   chatBox.scrollTop = chatBox.scrollHeight;
 
   try {
@@ -452,17 +480,28 @@ async function callGroqChat() {
       body: JSON.stringify({
         model: "openai/gpt-oss-120b",
         messages: chatHistory,
-        temperature: 0.7
+        temperature: 0.8
       })
     });
 
+    if(!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || "Erreur API");
+    }
+
     const data = await response.json();
     const reply = data.choices[0].message.content;
-    chatHistory.push({role: "assistant", content: reply});
-    chatBox.removeChild(chatBox.lastChild); 
-    chatBox.innerHTML += `<div class="msg client">${reply}</div>`;
+
+    chatHistory.push({ role: "assistant", content: reply });
+
+    chatBox.removeChild(loading);
+    const div = document.createElement('div');
+    div.className = 'msg client'; // le client (IA) est à gauche
+    div.textContent = reply;
+    chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
   } catch (e) {
+    chatBox.removeChild(loading);
     alert("Erreur IA : " + e.message);
   } finally {
     $('btn-chat').disabled = false;
@@ -481,34 +520,49 @@ async function sendChatIA() {
   }
 
   const chatBox = $('chat-box');
-  chatBox.innerHTML += `<div class="msg agent">${txt}</div>`;
+  const div = document.createElement('div');
+  div.className = 'msg agent'; // l'agent (utilisateur) est à droite
+  div.textContent = txt;
+  chatBox.appendChild(div);
   input.value = '';
   chatBox.scrollTop = chatBox.scrollHeight;
-  chatHistory.push({role: "user", content: txt});
+
+  // L'utilisateur est l'agent => role "user" côté API (l'IA est l'assistant/client)
+  chatHistory.push({ role: "user", content: txt });
   callGroqChat();
 }
 
 async function stopSimuIA() {
   if(!isSimuRunning) return;
   isSimuRunning = false;
-  
-  // Arrêter le chrono
+
   if(simuChrono) stopChrono(simuChrono);
-  
-  $('chat-box').innerHTML += `<div class="msg system">SIMULATION TERMINÉE</div>`;
+
+  const chatBox = $('chat-box');
+  const sys = document.createElement('div');
+  sys.className = 'msg system';
+  sys.textContent = 'SIMULATION TERMINÉE';
+  chatBox.appendChild(sys);
+
   $('btn-stop').disabled = true;
   $('btn-start').disabled = false;
   $('chat-input').disabled = true;
+
   let apiKey = MY_API_KEY;
   $('d2-out').textContent = "⏳ Analyse de la prestation de l'agent selon la grille AEIOU...";
   $('d2-out').classList.remove('empty');
 
-  const promptEval = `Tu es un Formateur Expert en Relation Client. Évalue la performance de l'agent (l'IA) durant cette conversation, en utilisant STRICTEMENT la grille d'évaluation AEIOU. Vérifie aussi si l'agent a respecté la procédure.
+  // Prompt formateur : évalue les réponses de l'AGENT (utilisateur, role "user").
+  const promptEval = `Tu es un Formateur Expert en Relation Client.
+Tu évalues la performance de l'AGENT (l'utilisateur humain, qui a le rôle "user" dans cette conversation) face à un client difficile (rôle "assistant", joué par l'IA).
+
+Tu disposes de la procédure que l'agent devait respecter (fournie dans le system prompt).
+Évalue l'agent STRICTEMENT selon la grille AEIOU + le respect de la procédure.
 
 Structure ta réponse EXACTEMENT ainsi :
 
-## 1. Évaluation AEIOU
-- **A - Accusé de réception & Empathie** : [Note sur 5] - [Justification]
+## 1. Évaluation AEIOU de l'agent
+- **A - Accusé de réception & Empathie** : [Note sur 5] - [Justification basée sur les réponses de l'agent]
 - **E - Explication factuelle** : [Note sur 5] - [Justification]
 - **I - Intention positive / Alternative** : [Note sur 5] - [Justification]
 - **O - Ouverture** : [Note sur 5] - [Justification]
@@ -518,7 +572,7 @@ Structure ta réponse EXACTEMENT ainsi :
 - **Note finale : [X]/25** (Somme des 5 critères)
 
 ## 3. Respect de la procédure
-- [L'agent a-t-il respecté les règles ? A-t-il cédé à la pression ou inventé des solutions ?]
+- [L'agent a-t-il respecté les règles ? A-t-il cédé à la pression du client ou inventé des solutions interdites ?]
 
 ## 4. Ce qui a bien marché (2 points max)
 ## 5. Points à travailler (2 points max)
@@ -530,12 +584,16 @@ Structure ta réponse EXACTEMENT ainsi :
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: chatHistory })
+      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: chatHistory, temperature: 0.2 })
     });
+    if(!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || "Erreur API");
+    }
     const data = await response.json();
     $('d2-out').textContent = data.choices[0].message.content;
   } catch (e) {
-    $('d2-out').textContent = "Erreur lors du bilan.";
+    $('d2-out').textContent = "Erreur lors du bilan : " + e.message;
   }
 }
 
@@ -560,7 +618,7 @@ function runDefi3IA(){
 
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   const userContent = `[TEXTE SOURCE]\n${doc}\n\n[QUESTION]\n${question}`;
-  
+
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
 </script>
