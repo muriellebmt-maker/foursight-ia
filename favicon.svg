@@ -8,6 +8,6 @@
         stroke-width="5" 
         stroke-linejoin="round" />
         
-  <!-- Point ROUGE avec contour Orange épais -->
-  <circle cx="82" cy="82" r="8" fill="#F5333F" stroke="#F58220" stroke-width="5" />
+  <!-- Point ROUGE sans contour et plus gros -->
+  <circle cx="82" cy="82" r="11" fill="#F5333F" />
 </svg>
