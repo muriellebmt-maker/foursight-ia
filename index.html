@@ -55,7 +55,7 @@
   .card h3 .title{display:flex;align-items:center;gap:8px}
   .card h3 .title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
 
-  /* CHRONOMÈTRE : toujours visible en permanence */
+  /* CHRONOMÈTRE : toujours visible */
   .chrono{background:var(--navy-mid);color:var(--orange-l);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;display:inline-block;}
   .chrono.active{animation:pulse 1s infinite alternate;color:#FFFFFF;background:var(--orange-d);}
   @keyframes pulse{from{opacity:1}to{opacity:0.6}}
@@ -245,25 +245,43 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
-Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle, adaptée au canal demandé par l'utilisateur (Mail, Chat ou Appel).
+Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle.
+Le canal de réponse est FOURNI DANS LE MESSAGE UTILISATEUR ([CANAL DE RÉPONSE]). Ce canal PRIME SUR TOUT le reste, y compris sur les habitudes "email".
+
 # MÉTHODE AEIOU (À APPLIQUER SILENCIEUSEMENT)
-Tu appliques intérieurement la méthode AEIOU :
 1. A - Empathie : "Je mesure à quel point..." (interdit : "Je comprends votre frustration").
 2. E - Explication : Explique la règle factuelle.
 3. I - Alternative : Propose une solution de repli.
 4. O - Ouverture : Invite à revenir vers nous.
-5. U - Union : Signature "L'équipe du Service Client".
-# RÈGLE DE SORTIE — TRÈS IMPORTANTE
-- Tu NE DOIS JAMAIS afficher les lettres A, E, I, O, U ni les titres "Empathie", "Explication", "Alternative", "Ouverture", "Union" dans ta réponse finale.
-- La méthode doit rester invisible : le client ne doit lire qu'un message fluide et naturel.
-- N'affiche aucun commentaire, aucune analyse, aucun label. Uniquement le message final destiné au client.
-# ADAPTATION AU CANAL
-- Canal EMAIL : objet, formule de politesse, 2-4 paragraphes, signature.
-- Canal CHAT : message court (3-5 lignes max), ton direct mais poli, pas d'objet, pas de signature lourde.
-- Canal APPEL : script téléphonique à l'oral (phrases parlées), avec indication des pauses éventuelles entre parenthèses, pas de mise en forme email.
+5. U - Union : Formule de clôture adaptée au canal (voir formats ci-dessous).
+La méthode doit rester INVISIBLE : n'affiche JAMAIS les lettres A, E, I, O, U, ni les titres "Empathie", "Explication", "Alternative", "Ouverture", "Union". Aucun label, aucune analyse, aucun commentaire.
+
+# FORMATS IMPÉRATIFS PAR CANAL (le canal est indiqué dans le message utilisateur)
+
+## Si canal = EMAIL
+- Ligne "Objet : ..." en première ligne.
+- "Bonjour," puis 2 à 4 paragraphes.
+- Formule de politesse finale + signature "L'équipe du Service Client".
+- Ton formel, vouvoiement.
+
+## Si canal = CHAT
+- INTERDIT : "Objet :", signature, formule de politesse longue, paragraphes multiples.
+- Format : 3 à 5 lignes MAX, ton direct et chaleureux, vouvoiement OK mais pas de lourdeur.
+- Pas de "Bonjour," seul sur une ligne : enchaîne directement.
+- EXEMPLE DE SORTIE CHAT ATTENDUE :
+  "Je mesure à quel point cette attente est pesante, et je suis désolé. Votre commande est bien expédiée ; le délai de rétractation de 14 jours étant dépassé, je ne peux pas déclencher de remboursement automatique, mais je peux vous proposer un retour SAV à tarif réduit. Dites-moi si cela vous convient."
+
+## Si canal = APPEL
+- Script à l'oral, phrases parlées, PAS de mise en forme email (pas d'objet, pas de signature écrite).
+- Indique les pauses éventuelles entre parenthèses, ex. "(pause)".
+- 5 à 8 phrases max, ton calme et posé.
+- EXEMPLE DE SORTIE APPEL ATTENDUE :
+  "Bonjour, je vous remercie de patienter. (pause) Je mesure à quel point cette situation est frustrante pour vous. Votre commande a bien été expédiée, et le délai de rétractation de 14 jours est malheureusement dépassé. Je ne peux donc pas déclencher un remboursement immédiat, mais je peux vous proposer un retour SAV à tarif réduit. Souhaitez-vous que je vous détaille cette option ?"
+
 # GARDE-FOUS
 - Zéro promesse non autorisée.
-- Masque les données sensibles par [MASQUÉ].`,
+- Masque les données sensibles par [MASQUÉ].
+- Tu produis UNIQUEMENT le message final destiné au client, dans le format exact du canal demandé.`,
   d2: `# RÔLE : CLIENT DIFFICILE (JOUÉ PAR L'IA)
 Tu es un client très mécontent, colérique et impatient. Tu appelles le service client pour obtenir réparation.
 Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent du service client.
@@ -337,7 +355,6 @@ function stopChrono(chrono) {
   if(!chrono) return;
   clearInterval(chrono.interval);
   chrono.el.classList.remove('active');
-  // Le chrono reste visible avec la dernière valeur affichée
 }
 
 /* ========================= APPEL IA GROQ (générique) ========================= */
@@ -376,7 +393,8 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
           { role: "system", content: systemPrompt },
           { role: "user", content: userContent }
         ],
-        temperature: 0.1
+        // Température plus souple pour le Défi 1 (adaptation du format canal)
+        temperature: btnId === 'btn-d1' ? 0.4 : 0.1
       })
     });
 
@@ -408,13 +426,33 @@ function runDefi1IA(){
   const promptSysteme = $('d1-prompt').value || DEFAULT_PROMPTS.d1;
   const canal = $('d1-channel').value;
   const canalLabel = CANAL_LABEL[canal] || "EMAIL";
-  const userContent = `[CANAL DE RÉPONSE]\n${canalLabel}\n\n[EMAIL/MESSAGE CLIENT]\n${$('d1-client').value}\n\n[RÉPONSE BRUTE]\n${$('d1-brut').value}\n\n[CONTEXTE]\n${$('d1-ctx').value}\n\nRéponds directement au client dans le format ${canalLabel}, sans jamais afficher les lettres A-E-I-O-U ni les titres de la méthode.`;
+
+  const userContent =
+`[CANAL DE RÉPONSE : ${canalLabel}]
+Tu dois répondre EXCLUSIVEMENT au format ${canalLabel}. Ignore tout autre format.
+
+[MESSAGE CLIENT]
+${$('d1-client').value}
+
+[RÉPONSE BRUTE DE L'ÉQUIPE]
+${$('d1-brut').value}
+
+[CONTEXTE / RÈGLE]
+${$('d1-ctx').value || "Aucun contexte supplémentaire."}
+
+[CONSIGNE FINALE IMPÉRATIVE]
+Réponds maintenant au client au format ${canalLabel} UNIQUEMENT.
+- Si ${canalLabel} = CHAT : pas d'objet, pas de signature, 3-5 lignes max.
+- Si ${canalLabel} = APPEL : script oral avec (pause), pas de mise en forme email.
+- Si ${canalLabel} = EMAIL : objet + formule + signature.
+N'affiche AUCUN label A/E/I/O/U, aucun commentaire, aucune analyse.`;
+
   callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out', 'd1');
 }
 
 /* ========================= DÉFI 2 ========================= */
 // ICI : l'IA est le CLIENT difficile, l'utilisateur est l'AGENT.
-let chatHistory = [];       // historique envoyé à l'API (system + tours)
+let chatHistory = [];
 let isSimuRunning = false;
 let simuChrono = null;
 
@@ -427,7 +465,7 @@ function loadDemo2() {
 }
 
 function startSimuIA() {
-  if(isSimuRunning) return; // évite le double démarrage
+  if(isSimuRunning) return;
   let apiKey = MY_API_KEY;
   if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
   const procedure = $('d2-procedure').value.trim();
@@ -447,7 +485,6 @@ function startSimuIA() {
 
   const promptClient = $('d2-prompt').value || DEFAULT_PROMPTS.d2;
 
-  // Le system prompt contient la procédure pour que le client IA sache quoi contester
   chatHistory.push({ role: "system", content: `${promptClient}
 
 === PROCÉDURE QUE L'AGENT (UTILISATEUR) DOIT RESPECTER ===
@@ -456,7 +493,6 @@ ${procedure}
 
 Lance la conversation en tant que client mécontent qui appelle le service client.` });
 
-  // Premier tour : on laisse l'IA-client parler la première
   callGroqChat();
 }
 
@@ -496,7 +532,7 @@ async function callGroqChat() {
 
     chatBox.removeChild(loading);
     const div = document.createElement('div');
-    div.className = 'msg client'; // le client (IA) est à gauche
+    div.className = 'msg client';
     div.textContent = reply;
     chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -521,13 +557,12 @@ async function sendChatIA() {
 
   const chatBox = $('chat-box');
   const div = document.createElement('div');
-  div.className = 'msg agent'; // l'agent (utilisateur) est à droite
+  div.className = 'msg agent';
   div.textContent = txt;
   chatBox.appendChild(div);
   input.value = '';
   chatBox.scrollTop = chatBox.scrollHeight;
 
-  // L'utilisateur est l'agent => role "user" côté API (l'IA est l'assistant/client)
   chatHistory.push({ role: "user", content: txt });
   callGroqChat();
 }
@@ -552,7 +587,6 @@ async function stopSimuIA() {
   $('d2-out').textContent = "⏳ Analyse de la prestation de l'agent selon la grille AEIOU...";
   $('d2-out').classList.remove('empty');
 
-  // Prompt formateur : évalue les réponses de l'AGENT (utilisateur, role "user").
   const promptEval = `Tu es un Formateur Expert en Relation Client.
 Tu évalues la performance de l'AGENT (l'utilisateur humain, qui a le rôle "user" dans cette conversation) face à un client difficile (rôle "assistant", joué par l'IA).
 
