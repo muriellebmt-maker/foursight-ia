@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FourSight IA × Outsourcia</title>
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<!-- Librairie pour lire les fichiers Word (.docx) proprement -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
   :root{
     --navy:#0B1230; --navy-deep:#060B1F; --navy-mid:#1E2A55; --navy-light:#E8EDF7;
@@ -56,7 +59,6 @@
   .card h3 .title{display:flex;align-items:center;gap:8px}
   .card h3 .title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block}
 
-  /* CHRONOMÈTRE : toujours visible */
   .chrono{background:var(--navy-mid);color:var(--orange-l);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;display:inline-block;}
   .chrono.active{animation:pulse 1s infinite alternate;color:#FFFFFF;background:var(--orange-d);}
   @keyframes pulse{from{opacity:1}to{opacity:0.6}}
@@ -71,6 +73,11 @@
   button.cta:disabled{opacity:0.6;cursor:not-allowed;transform:none}
   button.ghost{margin-top:8px;width:100%;background:var(--navy-light);color:var(--navy);border:2px dashed var(--navy);padding:9px;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:700;}
   button.ghost:hover{background:#D5DEEF;border-color:var(--orange);color:var(--orange-d)}
+
+  .file-upload-wrapper {margin-top: 8px; display: flex; align-items: center; gap: 10px;}
+  .file-upload-label {background: var(--navy-light); color: var(--navy); border: 2px dashed var(--navy); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; font-weight: 700; text-align: center; transition: 0.2s; flex: 1;}
+  .file-upload-label:hover {background: #D5DEEF; border-color: var(--orange); color: var(--orange-d);}
+  input[type="file"] {display: none;}
 
   .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--navy);font-weight:500;flex:1}
   .out.empty{color:var(--gray);font-style:italic;font-weight:400}
@@ -218,7 +225,14 @@
           <span class="title">📚 Procédure (Texte source)</span>
           <span class="chrono" id="chrono-d3">0.00s</span>
         </h3>
-        <textarea id="d3-doc" style="height: 200px;" placeholder="Collez ici la procédure complète (ex: Article 1: ... Article 2: ...)"></textarea>
+        <div class="file-upload-wrapper">
+          <label class="file-upload-label" for="file-upload">
+            📁 Importer un fichier (.txt, .docx)
+          </label>
+          <input type="file" id="file-upload" accept=".txt, .docx" onchange="handleFileUpload(event)">
+          <span id="file-name" style="font-size:0.75rem; color:var(--gray);">Aucun fichier</span>
+        </div>
+        <textarea id="d3-doc" style="height: 200px; margin-top:8px;" placeholder="Collez ici la procédure complète..."></textarea>
         <button class="ghost" onclick="loadDemo3()">📎 Charger une procédure de test</button>
       </div>
       <div class="card">
@@ -236,9 +250,11 @@
 
 <script>
 /* =====================================================================
-   ⚠️ CLÉ API INTÉGRÉE
+   ⚠️ CLÉ API ET CONFIGURATION OPENAI
    ===================================================================== */
-const MY_API_KEY = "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";
+const MY_API_KEY = "sk-77a596cfd5584f5a9b6bd36723538651";
+const API_URL = "https://api.openai.com/v1/chat/completions";
+const MODEL_NAME = "gpt-4o-mini"; // Modèle rapide et efficace
 
 const $ = id => document.getElementById(id);
 
@@ -301,11 +317,11 @@ Tu connais la procédure (fournie dans le message) pour pouvoir la contester, ma
 Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la question de l'utilisateur en te basant EXCLUSIVEMENT sur le texte fourni.
 # RÈGLES STRICTES
 1. **Zéro hallucination** : Si la réponse n'est PAS explicitement dans le texte, tu dois répondre : "Je ne sais pas, cette information n'est pas dans le document."
-2. **Citation obligatoire** : Tu dois citer la source exacte (ex: "Article X", "Page Y", "Section Z").
+2. **Citation obligatoire** : Tu dois citer la source exacte (ex: "Article X", "Page Y", "Section Z"). Si le texte comporte des indications de pages (ex: "Page 2"), cite-les.
 3. Sois concis et direct.
 # FORMAT DE SORTIE
 [Ta réponse basée sur le texte]
-(Source : [Article/Section exacte])`
+(Source : [Article/Section/Page exacte])`
 };
 
 ['d1', 'd2', 'd3'].forEach(key => {
@@ -358,10 +374,11 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-/* ========================= APPEL IA GROQ (générique) ========================= */
+/* ========================= APPEL IA (Générique OpenAI) ========================= */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
   let apiKey = MY_API_KEY;
-  if(!apiKey || !apiKey.startsWith('gsk_')) {
+  
+  if(!apiKey || !apiKey.startsWith('sk-')) {
     alert("⚠️ La clé API est invalide ou manquante dans le code.");
     return;
   }
@@ -382,19 +399,18 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
   out.classList.remove('empty');
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "openai/gpt-oss-120b",
+        model: MODEL_NAME,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userContent }
         ],
-        // Température plus souple pour le Défi 1 (adaptation du format canal)
         temperature: btnId === 'btn-d1' ? 0.4 : 0.1
       })
     });
@@ -452,7 +468,6 @@ N'affiche AUCUN label A/E/I/O/U, aucun commentaire, aucune analyse.`;
 }
 
 /* ========================= DÉFI 2 ========================= */
-// ICI : l'IA est le CLIENT difficile, l'utilisateur est l'AGENT.
 let chatHistory = [];
 let isSimuRunning = false;
 let simuChrono = null;
@@ -468,7 +483,7 @@ function loadDemo2() {
 function startSimuIA() {
   if(isSimuRunning) return;
   let apiKey = MY_API_KEY;
-  if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
+  if(!apiKey.startsWith('sk-')) { alert("⚠️ Clé API manquante."); return; }
   const procedure = $('d2-procedure').value.trim();
   if(!procedure) { alert("⚠️ Veuillez entrer une procédure à respecter."); return; }
 
@@ -499,7 +514,7 @@ Lance la conversation en tant que client mécontent qui appelle le service clien
 
 async function callGroqChat() {
   let apiKey = MY_API_KEY;
-  if(!apiKey.startsWith('gsk_')) { alert("⚠️ Clé API manquante."); return; }
+  if(!apiKey.startsWith('sk-')) { alert("⚠️ Clé API manquante."); return; }
 
   $('btn-chat').disabled = true;
   const chatBox = $('chat-box');
@@ -511,11 +526,11 @@ async function callGroqChat() {
   chatBox.scrollTop = chatBox.scrollHeight;
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "openai/gpt-oss-120b",
+        model: MODEL_NAME,
         messages: chatHistory,
         temperature: 0.8
       })
@@ -533,7 +548,7 @@ async function callGroqChat() {
 
     chatBox.removeChild(loading);
     const div = document.createElement('div');
-    div.className = 'msg client';
+    div.className = 'msg client'; 
     div.textContent = reply;
     chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
@@ -558,7 +573,7 @@ async function sendChatIA() {
 
   const chatBox = $('chat-box');
   const div = document.createElement('div');
-  div.className = 'msg agent';
+  div.className = 'msg agent'; 
   div.textContent = txt;
   chatBox.appendChild(div);
   input.value = '';
@@ -616,10 +631,10 @@ Structure ta réponse EXACTEMENT ainsi :
   chatHistory.push({ role: "user", content: promptEval });
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: chatHistory, temperature: 0.2 })
+      body: JSON.stringify({ model: MODEL_NAME, messages: chatHistory, temperature: 0.2 })
     });
     if(!response.ok) {
       const err = await response.json();
@@ -640,6 +655,38 @@ Article 2 : Délai de rétractation. Conformément à la loi, le client dispose 
 Article 3 : Remboursement. En cas de retour sous 14 jours, le remboursement est effectué sous 30 jours ouvrés.
 Article 4 : Litiges. En cas de litige, le client peut faire appel au médiateur de la consommation.`;
   $('d3-question').value = "Quel est le délai de rétractation ?";
+  $('file-name').textContent = "Aucun fichier";
+}
+
+// Fonction d'importation (TXT et DOCX via Mammoth.js)
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  $('file-name').textContent = file.name;
+  const reader = new FileReader();
+
+  if (file.name.endsWith('.txt')) {
+    reader.onload = function(e) {
+      $('d3-doc').value = e.target.result;
+    };
+    reader.readAsText(file);
+  } else if (file.name.endsWith('.docx')) {
+    reader.onload = function(e) {
+      const arrayBuffer = e.target.result;
+      // Utilisation de la librairie Mammoth pour extraire le texte proprement
+      mammoth.extractRawText({ arrayBuffer: arrayBuffer })
+        .then(function(result) {
+          $('d3-doc').value = result.value;
+        })
+        .catch(function(err) {
+          alert("Erreur lors de la lecture du fichier Word : " + err.message);
+        });
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    alert("Format non supporté. Veuillez utiliser un fichier .txt ou .docx.");
+  }
 }
 
 function runDefi3IA(){
