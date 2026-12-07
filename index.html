@@ -694,12 +694,19 @@ function truncateText(text, maxLength = 15000) {
 }
 
 function runDefi3IA(){
-  const doc = $('d3-doc').value.trim();
+  // 1. On récupère le texte et on le coupe s'il est trop long
+  const docOriginal = $('d3-doc').value.trim();
+  const doc = truncateText(docOriginal, 15000); 
   const question = $('d3-question').value.trim();
 
   if(!doc || !question) {
     alert("Veuillez fournir un texte ET une question.");
     return;
+  }
+
+  // 2. On prévient l'utilisateur si le texte a été coupé
+  if (docOriginal.length > 15000) {
+    $('d3-out').textContent = "⚠️ Le document est très long. Seule la première partie a été envoyée à l'IA pour respecter les limites du serveur...\n\nRecherche en cours...";
   }
 
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
