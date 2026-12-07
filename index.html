@@ -759,7 +759,7 @@ function runDefi3IA(){
 
   // 5. On trie et on prend les 2 meilleurs passages
   scoredChunks.sort((a, b) => b.score - a.score);
-  let bestPassages = scoredChunks.slice(0, 2).map(c => c.text).join('\n\n[... saut de page ...]\n\n');
+  let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... saut de page ...]\n\n');
 
   // Si on n'a rien trouvé du tout, on prend le début du document
   if (scoredChunks[0].score === 0) {
