@@ -720,23 +720,52 @@ function truncateText(text, maxLength = 15000) {
 
 function runDefi3IA(){
   const docOriginal = $('d3-doc').value.trim();
-  
-  // Nettoyage : on recolle les phrases cassées par le PDF
-  let docNettoye = docOriginal.replace(/\s+/g, ' '); 
-  
-  // Troncature (limite de Groq)
-  const doc = truncateText(docNettoye, 12000); 
   const question = $('d3-question').value.trim();
 
-  if(!doc || !question) {
+  if(!docOriginal || !question) {
     alert("Veuillez fournir un texte ET une question.");
     return;
   }
 
+  // 1. NETTOYAGE : On recolle les phrases cassées par le PDF
+  let docNettoye = docOriginal.replace(/\s+/g, ' '); 
+
+  // 2. DÉCOUPAGE (Chunking) : On coupe le texte en petits morceaux de 1500 caractères
+  const chunkSize = 1500;
+  let chunks = [];
+  for (let i = 0; i < docNettoye.length; i += chunkSize) {
+    chunks.push(docNettoye.substring(i, i + chunkSize));
+  }
+
+  // 3. RECHERCHE INTELLIGENTE : On cherche les mots de la question dans les morceaux
+  const motsRecherches = question.toLowerCase().split(' ').filter(m => m.length > 3); // On ignore les mots de 3 lettres (le, la, de...)
+  let bestChunk = "";
+  let maxMatches = 0;
+
+  chunks.forEach(chunk => {
+    let matches = 0;
+    motsRecherches.forEach(mot => {
+      if (chunk.toLowerCase().includes(mot)) matches++;
+    });
+    if (matches > maxMatches) {
+      maxMatches = matches;
+      bestChunk = chunk;
+    }
+  });
+
+  // Si on n'a rien trouvé, on prend juste le début du texte
+  if (maxMatches === 0) bestChunk = chunks[0];
+
+  // 4. ENVOI À L'IA : On n'envoie QUE le morceau le plus pertinent
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   
-  // Le "Rappel" en fin de message force l'IA à chercher au lieu d'abandonner
-  const userContent = `[TEXTE SOURCE]\n${doc}\n\n[QUESTION]\n${question}\n\n[CONSIGNE ULTIME]\nCherche bien ! Si tu vois des mots-clés en lien avec la question (ex: "prélèvement", "caution", "déménagement"), lis la phrase en entier avant de dire que tu ne sais pas. Cite l'article exact.`;
+  const userContent = `Voici un extrait du document (le passage le plus pertinent par rapport à la question) :
+---
+${bestChunk}
+---
+
+[QUESTION]
+${question}`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
