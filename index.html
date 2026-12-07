@@ -315,18 +315,26 @@ Tu connais la procédure (fournie dans le message) pour pouvoir la contester, ma
 - Ne donne pas de feedback ni d'évaluation pendant la conversation : le bilan viendra après.
 - Ne réponds pas aux questions hors sujet de l'agent : recentre sur ta réclamation.`,
   d3: `# RÔLE
-Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la question de l'utilisateur en te basant EXCLUSIVEMENT sur le texte fourni.
+Tu es un Extracteur de connaissances pour le service client. Ton rôle est de répondre à la question en te basant EXCLUSIVEMENT sur le texte fourni.
+
+# RÈGLES DE RAISONNEMENT (Très important)
+Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique :
+- "pas de réseau / pas de fibre" = "service non disponible / pas de solutions alternatives"
+- "annuler / arrêter" = "résilier / résiliation"
+- "déménager" = "changement de domicile / nouveau local"
+- "payer une amende / pénalité" = "frais de résiliation / sommes restant dues"
+- "caution" = "dépôt de garantie"
+- "VPN" = "Réseau Privé Virtuel / Grand Compte"
 
 # RÈGLES STRICTES
-1. **Déduction logique (Très important)** : L'utilisateur pose une question avec ses propres mots. Tu dois faire le lien avec les termes juridiques du texte. 
-   - Exemple : Si le client dit "je déménage et il n'y a pas de réseau", tu dois chercher "En cas de déménagement... si le service n'est pas disponible...".
-2. **Zéro hallucination** : Si la réponse n'est VRAIMENT PAS dans le texte, réponds : "Je ne sais pas, cette information n'est pas dans le document."
+1. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
+2. **Zéro hallucination** : Si VRAIMENT le texte ne parle pas du tout du sujet (ex: le prix du lait), réponds : "Je ne sais pas, cette information n'est pas dans le document."
 3. **Citation obligatoire** : Cite l'article exact (ex: "Source : Article 4.4").
 
-# EXEMPLE DE RAISONNEMENT ATTENDU (Fais exactement pareil)
-Si la question est : "Puis-je annuler mon abonnement si je déménage dans une zone sans réseau ?"
-Et que le texte dit : "En cas de déménagement... si TELMA n'a pas pu proposer de solutions alternatives, l'Abonné pourra demander la résiliation."
-Alors ta réponse doit être : "Oui, vous pouvez demander la résiliation de votre contrat si le service n'est pas disponible dans votre nouvelle zone. (Source : Article 4.4)"
+# EXEMPLE DE RAISONNEMENT
+Question : "Puis-je annuler si je déménage dans une zone sans réseau ?"
+Texte : "En cas de déménagement... si le service n'est pas disponible... l'Abonné pourra demander la résiliation."
+Réponse : "Oui, vous pouvez demander la résiliation si le service n'est pas disponible. (Source : Article 4.4)"
 
 # FORMAT DE SORTIE
 [Ta réponse]
@@ -760,18 +768,18 @@ function runDefi3IA(){
     return { text: chunk, score: score };
   });
 
-  // 5. On prend les 3 meilleurs passages
+  // 5. On prend les 4 meilleurs passages (on élargit la recherche)
   scoredChunks.sort((a, b) => b.score - a.score);
-  let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... suite du document ...]\n\n');
+  let bestPassages = scoredChunks.slice(0, 4).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
   if (scoredChunks[0].score === 0) {
-    bestPassages = chunks.slice(0, 3).join(' ');
+    bestPassages = chunks.slice(0, 4).join(' ');
   }
 
   // 6. Envoi à l'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   
-  // On ajoute un "Rappel" très fort pour le Test 2
+  // LE SECRET EST ICI : Le rappel sémantique qui force la déduction
   const userContent = `Voici les extraits du document :
 ---
 ${bestPassages}
@@ -780,8 +788,10 @@ ${bestPassages}
 [QUESTION DU CLIENT]
 ${question}
 
-[CONSIGNE ULTIME]
-Fais bien le lien entre la question du client et les termes juridiques du texte (ex: "déménagement" = "nouveau local"). Si le texte mentionne une règle pour ce cas, donne-la.`;
+[CONSIGNE DE LECTURE]
+Le client utilise des mots simples. Le texte utilise des termes juridiques. 
+Fais bien le lien ! (ex: "pas de réseau" = "service non disponible / pas de solutions alternatives"). 
+Si tu trouves une règle correspondante dans le texte, donne-la et cite l'article.`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
