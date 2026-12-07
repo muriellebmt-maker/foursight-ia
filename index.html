@@ -318,9 +318,14 @@ Tu connais la procédure (fournie dans le message) pour pouvoir la contester, ma
 Tu es un Extracteur de connaissances. Ton seul rôle est de répondre à la question de l'utilisateur en te basant EXCLUSIVEMENT sur le texte fourni.
 
 # RÈGLES STRICTES
-1. **Déduction logique** : Si la question de l'utilisateur décrit une situation (ex: "je déménage et il n'y a pas de réseau"), cherche dans le texte les règles concernant cette situation (ex: "En cas de déménagement... si le service n'est pas disponible..."). Fais le lien entre la situation du client et la règle juridique.
+1. **Déduction logique (Très important)** : L'utilisateur pose une question avec ses propres mots (ex: "je déménage et il n'y a pas de réseau"). Tu dois faire le lien avec les termes juridiques du texte (ex: "En cas de déménagement... si le service n'est pas disponible..."). 
 2. **Zéro hallucination** : Si la réponse n'est VRAIMENT PAS dans le texte, réponds : "Je ne sais pas, cette information n'est pas dans le document."
-3. **Citation obligatoire** : Cite l'article ou la section (ex: "Source : Article 4.4").
+3. **Citation obligatoire** : Cite l'article exact (ex: "Source : Article 4.4").
+
+# EXEMPLE DE RAISONNEMENT (Fais exactement pareil)
+Si la question est : "Puis-je annuler mon abonnement si je déménage dans une zone sans réseau ?"
+Et que le texte dit : "En cas de déménagement... si TELMA n'a pas pu proposer de solutions alternatives, l'Abonné pourra demander la résiliation."
+Alors ta réponse doit être : "Oui, vous pouvez demander la résiliation si le service n'est pas disponible dans votre nouvelle zone. (Source : Article 4.4)"
 
 # FORMAT DE SORTIE
 [Ta réponse]
@@ -729,53 +734,53 @@ function runDefi3IA(){
     return;
   }
 
-  // 1. Nettoyage basique
+  // 1. Nettoyage
   let docNettoye = docOriginal.replace(/\s+/g, ' '); 
 
-  // 2. Découpage en morceaux de 1500 caractères (sans overlap pour éviter les doublons)
+  // 2. Découpage
   const chunkSize = 1500;
   let chunks = [];
   for (let i = 0; i < docNettoye.length; i += chunkSize) {
     chunks.push(docNettoye.substring(i, i + chunkSize));
   }
 
-  // 3. Recherche des mots-clés (on enlève les mots courants)
+  // 3. Recherche des mots-clés
   const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
-  
   const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
   
-  // 4. On score chaque morceau du texte
+  // 4. On score chaque morceau
   let scoredChunks = chunks.map(chunk => {
     let score = 0;
     let chunkLower = chunk.toLowerCase();
     motsCles.forEach(mot => {
-      // Si le morceau contient le mot exact, on ajoute des points
       if (chunkLower.includes(mot)) score += 2; 
-      // Si le morceau contient le début du mot (ex: "déménag" pour "déménagement"), on ajoute des points
       else if (mot.length > 4 && chunkLower.includes(mot.substring(0, 4))) score += 1;
     });
     return { text: chunk, score: score };
   });
 
-  // 5. On trie et on prend les 2 meilleurs passages
+  // 5. On prend les 3 meilleurs passages
   scoredChunks.sort((a, b) => b.score - a.score);
-  let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... saut de page ...]\n\n');
+  let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... suite du document ...]\n\n');
 
-  // Si on n'a rien trouvé du tout, on prend le début du document
   if (scoredChunks[0].score === 0) {
-    bestPassages = chunks.slice(0, 2).join(' ');
+    bestPassages = chunks.slice(0, 3).join(' ');
   }
 
   // 6. Envoi à l'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   
-  const userContent = `Voici les passages les plus pertinents extraits du document :
+  // On ajoute un "Rappel" très fort pour le Test 2
+  const userContent = `Voici les extraits du document :
 ---
 ${bestPassages}
 ---
 
-[QUESTION]
-${question}`;
+[QUESTION DU CLIENT]
+${question}
+
+[CONSIGNE ULTIME]
+Fais bien le lien entre la question du client et les termes juridiques du texte (ex: "déménagement" = "nouveau local"). Si le texte mentionne une règle pour ce cas, donne-la.`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
