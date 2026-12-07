@@ -250,11 +250,11 @@
 
 <script>
 /* =====================================================================
-   ⚠️ CLÉ API ET CONFIGURATION OPENAI
+   ⚠️ CONFIGURATION DU PROXY CLOUDFLARE (Clé sécurisée)
    ===================================================================== */
-const MY_API_KEY = "sk-77a596cfd5584f5a9b6bd36723538651";
-const API_URL = "https://api.openai.com/v1/chat/completions";
-const MODEL_NAME = "gpt-4o-mini"; // Modèle rapide et efficace
+const MY_API_KEY = "sk-77a596cfd5584f5a9b6bd36723538651"; // Gardé uniquement pour l'affichage sécurité
+const API_URL = "https://foursight-proxy.murielle-bmt.workers.dev"; // Ton URL Cloudflare
+const MODEL_NAME = "gpt-4o-mini";
 
 const $ = id => document.getElementById(id);
 
@@ -355,7 +355,7 @@ document.querySelectorAll('.tab').forEach(t=>{
   };
 });
 
-/* ========================= CHRONOMÈTRE (commun, toujours visible) ========================= */
+/* ========================= CHRONOMÈTRE ========================= */
 function startChrono(id) {
   const el = $(`chrono-${id}`);
   if(!el) return null;
@@ -374,15 +374,8 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-/* ========================= APPEL IA (Générique OpenAI) ========================= */
+/* ========================= APPEL IA (Via Proxy) ========================= */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
-  let apiKey = MY_API_KEY;
-  
-  if(!apiKey || !apiKey.startsWith('sk-')) {
-    alert("⚠️ La clé API est invalide ou manquante dans le code.");
-    return;
-  }
-
   const btn = $(btnId);
   const out = $(outId);
   const chrono = startChrono(chronoId);
@@ -402,8 +395,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
     const response = await fetch(API_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json" // Le proxy ajoute la clé d'authentification !
       },
       body: JSON.stringify({
         model: MODEL_NAME,
@@ -423,7 +415,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
     const data = await response.json();
     out.textContent = data.choices[0].message.content;
   } catch (error) {
-    out.textContent = `❌ Erreur : ${error.message}. Vérifiez votre clé API.`;
+    out.textContent = `❌ Erreur : ${error.message}.`;
   } finally {
     stopChrono(chrono);
     btn.disabled = false;
@@ -482,8 +474,6 @@ function loadDemo2() {
 
 function startSimuIA() {
   if(isSimuRunning) return;
-  let apiKey = MY_API_KEY;
-  if(!apiKey.startsWith('sk-')) { alert("⚠️ Clé API manquante."); return; }
   const procedure = $('d2-procedure').value.trim();
   if(!procedure) { alert("⚠️ Veuillez entrer une procédure à respecter."); return; }
 
@@ -513,9 +503,6 @@ Lance la conversation en tant que client mécontent qui appelle le service clien
 }
 
 async function callGroqChat() {
-  let apiKey = MY_API_KEY;
-  if(!apiKey.startsWith('sk-')) { alert("⚠️ Clé API manquante."); return; }
-
   $('btn-chat').disabled = true;
   const chatBox = $('chat-box');
   const loading = document.createElement('div');
@@ -528,7 +515,7 @@ async function callGroqChat() {
   try {
     const response = await fetch(API_URL, {
       method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" }, // Proxy gère la clé
       body: JSON.stringify({
         model: MODEL_NAME,
         messages: chatHistory,
@@ -599,7 +586,6 @@ async function stopSimuIA() {
   $('btn-start').disabled = false;
   $('chat-input').disabled = true;
 
-  let apiKey = MY_API_KEY;
   $('d2-out').textContent = "⏳ Analyse de la prestation de l'agent selon la grille AEIOU...";
   $('d2-out').classList.remove('empty');
 
@@ -633,7 +619,7 @@ Structure ta réponse EXACTEMENT ainsi :
   try {
     const response = await fetch(API_URL, {
       method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" }, // Proxy gère la clé
       body: JSON.stringify({ model: MODEL_NAME, messages: chatHistory, temperature: 0.2 })
     });
     if(!response.ok) {
@@ -674,7 +660,6 @@ function handleFileUpload(event) {
   } else if (file.name.endsWith('.docx')) {
     reader.onload = function(e) {
       const arrayBuffer = e.target.result;
-      // Utilisation de la librairie Mammoth pour extraire le texte proprement
       mammoth.extractRawText({ arrayBuffer: arrayBuffer })
         .then(function(result) {
           $('d3-doc').value = result.value;
