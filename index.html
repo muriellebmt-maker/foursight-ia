@@ -687,6 +687,12 @@ function handleFileUpload(event) {
   }
 }
 
+// Fonction pour couper le texte s'il est trop long pour le plan gratuit de Groq
+function truncateText(text, maxLength = 15000) {
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength) + "\n\n[... Texte tronqué pour respecter les limites de l'API ...]";
+}
+
 function runDefi3IA(){
   const doc = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim();
