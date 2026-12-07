@@ -250,10 +250,10 @@
 
 <script>
 /* =====================================================================
-   ⚠️ CONFIGURATION (Modèle DeepSeek via Proxy Cloudflare)
+   ⚠️ CONFIGURATION (Modèle Groq via Proxy Cloudflare)
    ===================================================================== */
 const API_URL = "https://foursight-proxy.murielle-bmt.workers.dev";
-const MODEL_NAME = "deepseek-chat"; // Modèle DeepSeek
+const MODEL_NAME = "openai/gpt-oss-120b"; // Modèle Groq
 
 const $ = id => document.getElementById(id);
 
@@ -409,7 +409,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
     try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
 
     if (!response.ok || data.error) {
-      throw new Error(data.error?.message || "Erreur de l'API DeepSeek");
+      throw new Error(data.error?.message || "Erreur de l'API Groq");
     }
     if (!data.choices || !data.choices[0]) {
       throw new Error("Format de réponse inattendu : " + responseText.substring(0, 100));
@@ -530,7 +530,7 @@ async function callGroqChat() {
     try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
 
     if (!response.ok || data.error) {
-      throw new Error(data.error?.message || "Erreur de l'API DeepSeek");
+      throw new Error(data.error?.message || "Erreur de l'API Groq");
     }
     if (!data.choices || !data.choices[0]) {
       throw new Error("Format de réponse inattendu.");
@@ -634,7 +634,7 @@ Structure ta réponse EXACTEMENT ainsi :
     try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
 
     if (!response.ok || data.error) {
-      throw new Error(data.error?.message || "Erreur de l'API DeepSeek");
+      throw new Error(data.error?.message || "Erreur de l'API Groq");
     }
     if (!data.choices || !data.choices[0]) {
       throw new Error("Format de réponse inattendu.");
