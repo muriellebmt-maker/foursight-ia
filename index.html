@@ -722,13 +722,13 @@ function truncateText(text, maxLength = 15000) {
 }
 
 function runDefi3IA(){
-  // 1. Récupération du texte
   const docOriginal = $('d3-doc').value.trim();
   
-  // 2. Nettoyage du texte (enlève les espaces multiples et les sauts de ligne inutiles)
-  const docNettoye = docOriginal.replace(/\s+/g, ' '); 
+  // ON NETTOIE LE TEXTE ICI : On remplace tous les sauts de ligne et espaces multiples par un seul espace.
+  // Cela recolle les phrases cassées par le PDF !
+  let docNettoye = docOriginal.replace(/\s+/g, ' '); 
   
-  // 3. Troncature pour les limites de Groq
+  // On tronque si c'est trop long
   const doc = truncateText(docNettoye, 15000); 
   const question = $('d3-question').value.trim();
 
@@ -738,12 +738,13 @@ function runDefi3IA(){
   }
 
   if (docOriginal.length > 15000) {
-    $('d3-out').textContent = "⚠️ Le document est très long. Seule la première partie a été envoyée à l'IA pour respecter les limites du serveur...\n\nRecherche en cours...";
+    $('d3-out').textContent = "⚠️ Le document est très long. Seule la première partie a été envoyée à l'IA...\n\nRecherche en cours...";
   }
 
-  // 4. On ajoute un indice dans le prompt pour aider l'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
-  const userContent = `[TEXTE SOURCE]\n${doc}\n\n[QUESTION]\n${question}\n\nRappel : Cherche bien dans le texte. Si l'information s'y trouve sous une autre forme, donne-la et cite la page.`;
+  
+  // On ajoute un petit rappel à la fin du message pour booster la recherche
+  const userContent = `[TEXTE SOURCE]\n${doc}\n\n[QUESTION]\n${question}\n\nRappel : Cherche bien dans tout le texte fourni. Si l'information s'y trouve, donne-la et cite l'article.`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
