@@ -8,6 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <!-- Librairie pour lire les fichiers Word (.docx) proprement -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<!-- Librairie pour lire les fichiers PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{
     --navy:#0B1230; --navy-deep:#060B1F; --navy-mid:#1E2A55; --navy-light:#E8EDF7;
@@ -227,9 +229,9 @@
         </h3>
         <div class="file-upload-wrapper">
           <label class="file-upload-label" for="file-upload">
-            📁 Importer un fichier (.txt, .docx)
+            📁 Importer un fichier (.txt, .docx, .pdf)
           </label>
-          <input type="file" id="file-upload" accept=".txt, .docx" onchange="handleFileUpload(event)">
+          <input type="file" id="file-upload" accept=".txt, .docx, .pdf" onchange="handleFileUpload(event)">
           <span id="file-name" style="font-size:0.75rem; color:var(--gray);">Aucun fichier</span>
         </div>
         <textarea id="d3-doc" style="height: 200px; margin-top:8px;" placeholder="Collez ici la procédure complète..."></textarea>
@@ -657,33 +659,56 @@ Article 4 : Litiges. En cas de litige, le client peut faire appel au médiateur 
   $('file-name').textContent = "Aucun fichier";
 }
 
-// Fonction d'importation (TXT et DOCX via Mammoth.js)
-function handleFileUpload(event) {
+// Fonction d'importation (TXT, DOCX et PDF)
+async function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
 
   $('file-name').textContent = file.name;
-  const reader = new FileReader();
+  $('d3-doc').value = "Chargement du fichier en cours...";
 
-  if (file.name.endsWith('.txt')) {
-    reader.onload = function(e) {
-      $('d3-doc').value = e.target.result;
-    };
+  // 1. Fichiers TXT
+  if (file.name.toLowerCase().endsWith('.txt')) {
+    const reader = new FileReader();
+    reader.onload = function(e) { $('d3-doc').value = e.target.result; };
     reader.readAsText(file);
-  } else if (file.name.endsWith('.docx')) {
+  } 
+  // 2. Fichiers DOCX (Word)
+  else if (file.name.toLowerCase().endsWith('.docx')) {
+    const reader = new FileReader();
     reader.onload = function(e) {
-      const arrayBuffer = e.target.result;
-      mammoth.extractRawText({ arrayBuffer: arrayBuffer })
-        .then(function(result) {
-          $('d3-doc').value = result.value;
-        })
-        .catch(function(err) {
-          alert("Erreur lors de la lecture du fichier Word : " + err.message);
-        });
+      mammoth.extractRawText({ arrayBuffer: e.target.result })
+        .then(function(result) { $('d3-doc').value = result.value; })
+        .catch(function(err) { alert("Erreur Word : " + err.message); });
     };
     reader.readAsArrayBuffer(file);
+  } 
+  // 3. Fichiers PDF
+  else if (file.name.toLowerCase().endsWith('.pdf')) {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      
+      // Initialisation du lecteur PDF
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      
+      let fullText = "";
+      // On lit toutes les pages du PDF
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        // On assemble les morceaux de texte de la page
+        const pageText = textContent.items.map(item => item.str).join(' ');
+        fullText += `\n--- Page ${i} ---\n` + pageText + "\n";
+      }
+      
+      $('d3-doc').value = fullText;
+    } catch (error) {
+      alert("Erreur lors de la lecture du PDF : " + error.message);
+      $('d3-doc').value = "";
+    }
   } else {
-    alert("Format non supporté. Veuillez utiliser un fichier .txt ou .docx.");
+    alert("Format non supporté. Veuillez utiliser un fichier .txt, .docx ou .pdf.");
   }
 }
 
