@@ -727,18 +727,21 @@ function runDefi3IA(){
     return;
   }
 
-  // 1. NETTOYAGE : On recolle les phrases cassées par le PDF
+  // 1. NETTOYAGE : On recolle les phrases
   let docNettoye = docOriginal.replace(/\s+/g, ' '); 
 
-  // 2. DÉCOUPAGE (Chunking) : On coupe le texte en petits morceaux de 1500 caractères
-  const chunkSize = 1500;
+  // 2. DÉCOUPAGE AVEC CHEVAUCHEMENT (Overlap)
+  // On coupe par 2000 caractères, mais on garde 300 caractères de lien entre chaque morceau
+  const chunkSize = 2000;
+  const overlap = 300;
   let chunks = [];
-  for (let i = 0; i < docNettoye.length; i += chunkSize) {
+  for (let i = 0; i < docNettoye.length; i += (chunkSize - overlap)) {
     chunks.push(docNettoye.substring(i, i + chunkSize));
   }
 
-  // 3. RECHERCHE INTELLIGENTE : On cherche les mots de la question dans les morceaux
-  const motsRecherches = question.toLowerCase().split(' ').filter(m => m.length > 3); // On ignore les mots de 3 lettres (le, la, de...)
+  // 3. RECHERCHE INTELLIGENTE (On cherche les mots-clés de la question)
+  // On filtre les mots inutiles (le, la, de, si, je, que...)
+  const motsRecherches = question.toLowerCase().split(' ').filter(m => m.length > 4); 
   let bestChunk = "";
   let maxMatches = 0;
 
@@ -753,18 +756,21 @@ function runDefi3IA(){
     }
   });
 
-  // Si on n'a rien trouvé, on prend juste le début du texte
-  if (maxMatches === 0) bestChunk = chunks[0];
+  // Sécurité : si on ne trouve rien, on prend les 2 premiers morceaux (le début du doc)
+  if (maxMatches === 0) {
+    bestChunk = chunks.slice(0, 2).join(' ');
+  }
 
-  // 4. ENVOI À L'IA : On n'envoie QUE le morceau le plus pertinent
+  // 4. ENVOI À L'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   
-  const userContent = `Voici un extrait du document (le passage le plus pertinent par rapport à la question) :
+  // On donne un titre explicite pour que l'IA comprenne que c'est un extrait ciblé
+  const userContent = `Voici le passage exact du document extrait pour répondre à la question :
 ---
 ${bestChunk}
 ---
 
-[QUESTION]
+[QUESTION DE L'UTILISATEUR]
 ${question}`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
