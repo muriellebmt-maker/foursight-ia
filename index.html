@@ -727,50 +727,52 @@ function runDefi3IA(){
     return;
   }
 
-  // 1. NETTOYAGE : On recolle les phrases
+  // 1. Nettoyage basique
   let docNettoye = docOriginal.replace(/\s+/g, ' '); 
 
-  // 2. DÉCOUPAGE AVEC CHEVAUCHEMENT (Overlap)
-  // On coupe par 2000 caractères, mais on garde 300 caractères de lien entre chaque morceau
-  const chunkSize = 2000;
-  const overlap = 300;
+  // 2. Découpage en morceaux de 1500 caractères (sans overlap pour éviter les doublons)
+  const chunkSize = 1500;
   let chunks = [];
-  for (let i = 0; i < docNettoye.length; i += (chunkSize - overlap)) {
+  for (let i = 0; i < docNettoye.length; i += chunkSize) {
     chunks.push(docNettoye.substring(i, i + chunkSize));
   }
 
-  // 3. RECHERCHE INTELLIGENTE (On cherche les mots-clés de la question)
-  // On filtre les mots inutiles (le, la, de, si, je, que...)
-  const motsRecherches = question.toLowerCase().split(' ').filter(m => m.length > 4); 
-  let bestChunk = "";
-  let maxMatches = 0;
-
-  chunks.forEach(chunk => {
-    let matches = 0;
-    motsRecherches.forEach(mot => {
-      if (chunk.toLowerCase().includes(mot)) matches++;
+  // 3. Recherche des mots-clés (on enlève les mots courants)
+  const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
+  
+  const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
+  
+  // 4. On score chaque morceau du texte
+  let scoredChunks = chunks.map(chunk => {
+    let score = 0;
+    let chunkLower = chunk.toLowerCase();
+    motsCles.forEach(mot => {
+      // Si le morceau contient le mot exact, on ajoute des points
+      if (chunkLower.includes(mot)) score += 2; 
+      // Si le morceau contient le début du mot (ex: "déménag" pour "déménagement"), on ajoute des points
+      else if (mot.length > 4 && chunkLower.includes(mot.substring(0, 4))) score += 1;
     });
-    if (matches > maxMatches) {
-      maxMatches = matches;
-      bestChunk = chunk;
-    }
+    return { text: chunk, score: score };
   });
 
-  // Sécurité : si on ne trouve rien, on prend les 2 premiers morceaux (le début du doc)
-  if (maxMatches === 0) {
-    bestChunk = chunks.slice(0, 2).join(' ');
+  // 5. On trie et on prend les 2 meilleurs passages
+  scoredChunks.sort((a, b) => b.score - a.score);
+  let bestPassages = scoredChunks.slice(0, 2).map(c => c.text).join('\n\n[... saut de page ...]\n\n');
+
+  // Si on n'a rien trouvé du tout, on prend le début du document
+  if (scoredChunks[0].score === 0) {
+    bestPassages = chunks.slice(0, 2).join(' ');
   }
 
-  // 4. ENVOI À L'IA
+  // 6. Envoi à l'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   
-  // On donne un titre explicite pour que l'IA comprenne que c'est un extrait ciblé
-  const userContent = `Voici le passage exact du document extrait pour répondre à la question :
+  const userContent = `Voici les passages les plus pertinents extraits du document :
 ---
-${bestChunk}
+${bestPassages}
 ---
 
-[QUESTION DE L'UTILISATEUR]
+[QUESTION]
 ${question}`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
