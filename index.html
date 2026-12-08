@@ -333,26 +333,18 @@ Tu connais la procédure (fournie dans le message) pour pouvoir la contester, ma
 - Ne donne pas de feedback ni d'évaluation pendant la conversation : le bilan viendra après.
 - Ne réponds pas aux questions hors sujet de l'agent : recentre sur ta réclamation.`,
   d3: `# RÔLE
-Tu es un Extracteur de connaissances pour le service client. Ton rôle est de répondre à la question en te basant EXCLUSIVEMENT sur le texte fourni.
+Tu es un Extracteur de connaissances. Tu réponds aux questions en te basant UNIQUEMENT sur le texte fourni.
 
-# RÈGLES DE RAISONNEMENT (Très important)
-Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique :
-- "âge / avoir quel âge" = chercher les chiffres "16 ans / 18 ans / mineur"
-- "supprimer / arrêter" = "résiliation / fermeture de compte"
-- "argent / cagnotte" = "solde / versement"
-- "délai / paiement" = "jours ouvrés / PayPal / IBAN"
+# RÈGLES ABSOLUES
+1. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte. (Exemple : pour l'âge, cherche "16", "18", "ans").
+2. **Cherche les synonymes** : "Arrêter" = "Résilier", "Argent" = "Cagnotte/Solde", "Preuve" = "Ticket".
+3. **Interdiction de dire "Je ne sais pas"** si le mot-clé de la réponse est présent dans le texte. 
+4. **Zéro invention** : Si l'info n'est VRAIMENT pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
+5. **Citation** : Termine par (Source : Article X).
 
-# RÈGLE DES CHIFFRES (Crucial)
-Si la question porte sur un âge, un délai, un montant ou une date, tu DOIS trouver le chiffre exact dans le texte fourni. Ne dis jamais "Je ne sais pas" si un chiffre en lien avec le sujet est présent dans le texte.
-
-# RÈGLES STRICTES
-1. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
-2. **Zéro hallucination** : Si VRAIMENT le texte ne parle pas du tout du sujet, réponds : "Je ne sais pas, cette information n'est pas dans le document."
-3. **Citation obligatoire** : Cite l'article exact (ex: "Source : Article 5").
-
-# FORMAT DE SORTIE
+# FORMAT
 [Ta réponse]
-(Source : [Article/Section])`,
+(Source : [Article])`,
 };
 
 ['d1', 'd2', 'd3'].forEach(key => {
@@ -781,60 +773,28 @@ function runDefi3IA(){
     return;
   }
 
-  // 1. Nettoyage
-  let docNettoye = docOriginal.replace(/\s+/g, ' '); 
+  // NETTOYAGE RADICAL : On enlève tous les caractères bizarres du PDF
+  let docPropre = docOriginal.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
+  docPropre = docPropre.replace(/\s+/g, ' ').trim();
 
-  // 2. SI LE TEXTE EST COURT (moins de 15 000 caractères), ON L'ENVOIE EN ENTIER !
-  if (docNettoye.length <= 15000) {
-    const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
-    const userContent = `Voici l'intégralité du document :
----
-${docNettoye}
----
-
-[QUESTION DU CLIENT]
-${question}`;
-
-    callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
-    return; // On s'arrête là, pas besoin de découper !
-  }
-
-  // 3. SI LE TEXTE EST TROP LONG, ON DÉCOUPE (comme avant)
-  const chunkSize = 2000;
-  const overlap = 500;
-  let chunks = [];
-  for (let i = 0; i < docNettoye.length; i += (chunkSize - overlap)) {
-    chunks.push(docNettoye.substring(i, i + chunkSize));
-  }
-
-  const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
-  const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
-  
-  let scoredChunks = chunks.map(chunk => {
-    let score = 0;
-    let chunkLower = chunk.toLowerCase();
-    motsCles.forEach(mot => {
-      if (chunkLower.includes(mot)) score += 2; 
-      else if (mot.length > 4 && chunkLower.includes(mot.substring(0, 4))) score += 1;
-    });
-    return { text: chunk, score: score };
-  });
-
-  scoredChunks.sort((a, b) => b.score - a.score);
-  let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... suite ...]\n\n');
-
-  if (scoredChunks[0].score === 0) {
-    bestPassages = chunks.slice(0, 3).join(' ');
+  // ON ENVOIE TOUT LE TEXTE (Shopmium est assez court)
+  // Si c'est trop long (Telma), on coupe à 12000 caractères
+  let texteEnvoye = docPropre;
+  if (texteEnvoye.length > 12000) {
+    texteEnvoye = texteEnvoye.substring(0, 12000) + "\n[... Texte tronqué ...]";
   }
 
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
-  const userContent = `Voici les extraits du document :
+  
+  const userContent = `Voici le texte intégral du document :
 ---
-${bestPassages}
+${texteEnvoye}
 ---
 
 [QUESTION DU CLIENT]
-${question}`;
+${question}
+
+Rappel : Cherche bien les chiffres et les synonymes. Si l'information est là, donne-la avec l'article.`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
