@@ -335,10 +335,16 @@ Tu connais la procédure (fournie dans le message) pour pouvoir la contester, ma
   d3: `# RÔLE
 Tu es un Extracteur de connaissances. Tu réponds aux questions en te basant UNIQUEMENT sur le texte fourni.
 
+# DICTIONNAIRE DE SYNONYMES
+- "prélèvement bancaire / payer par banque" = "caution / 2 mois / 3 mois"
+- "VPN / réseau privé" = "Grand Compte / suspendre / résilier"
+- "âge / avoir quel âge" = "16 ans / 18 ans / mineur"
+- "délai / virement" = "jours ouvrés / PayPal / IBAN"
+
 # RÈGLES ABSOLUES
-1. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte. (Exemple : pour l'âge, cherche "16", "18", "ans").
-2. **Cherche les synonymes** : "Arrêter" = "Résilier", "Argent" = "Cagnotte/Solde", "Preuve" = "Ticket".
-3. **Interdiction de dire "Je ne sais pas"** si le mot-clé de la réponse est présent dans le texte. 
+1. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte.
+2. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
+3. **Interdiction de dire "Je ne sais pas"** si un mot-clé du dictionnaire est présent dans le texte.
 4. **Zéro invention** : Si l'info n'est VRAIMENT pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
 5. **Citation** : Termine par (Source : Article X).
 
@@ -773,28 +779,54 @@ function runDefi3IA(){
     return;
   }
 
-  // NETTOYAGE RADICAL : On enlève tous les caractères bizarres du PDF
+  // 1. NETTOYAGE RADICAL : on vire les caractères spéciaux du PDF
   let docPropre = docOriginal.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
   docPropre = docPropre.replace(/\s+/g, ' ').trim();
 
-  // ON ENVOIE TOUT LE TEXTE (Shopmium est assez court)
-  // Si c'est trop long (Telma), on coupe à 12000 caractères
-  let texteEnvoye = docPropre;
-  if (texteEnvoye.length > 12000) {
-    texteEnvoye = texteEnvoye.substring(0, 12000) + "\n[... Texte tronqué ...]";
+  // 2. SI LE TEXTE EST COURT (moins de 15 000 caractères), ON L'ENVOIE EN ENTIER
+  if (docPropre.length <= 15000) {
+    const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
+    const userContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
+    callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
+    return;
   }
 
-  const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
+  // 3. SI LE TEXTE EST LONG (Telma), ON DÉCOUPE
+  const chunkSize = 2500; // On élargit les blocs
+  const overlap = 500;
+  let chunks = [];
+  for (let i = 0; i < docPropre.length; i += (chunkSize - overlap)) {
+    chunks.push(docPropre.substring(i, i + chunkSize));
+  }
+
+  // 4. RECHERCHE SOUPLE (Fuzzy Search)
+  const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
+  const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
   
-  const userContent = `Voici le texte intégral du document :
----
-${texteEnvoye}
----
+  let scoredChunks = chunks.map(chunk => {
+    let score = 0;
+    let chunkLower = chunk.toLowerCase();
+    motsCles.forEach(mot => {
+      // Si le morceau contient le mot exact
+      if (chunkLower.includes(mot)) score += 5; 
+      // Si le morceau contient le début du mot (ex: "prelev" pour "prélèvement")
+      else if (mot.length > 4 && chunkLower.includes(mot.substring(0, 4))) score += 2;
+    });
+    return { text: chunk, score: score };
+  });
 
-[QUESTION DU CLIENT]
-${question}
+  // 5. On prend les 6 meilleurs passages (pour être sûr)
+  scoredChunks.sort((a, b) => b.score - a.score);
+  let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
-Rappel : Cherche bien les chiffres et les synonymes. Si l'information est là, donne-la avec l'article.`;
+  // Si vraiment on n'a rien trouvé, on envoie le début
+  if (scoredChunks[0].score === 0) {
+    bestPassages = chunks.slice(0, 6).join(' ');
+  }
+
+  // 6. Envoi à l'IA
+  const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
+  const userContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article.`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
