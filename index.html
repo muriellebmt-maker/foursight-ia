@@ -784,7 +784,22 @@ function runDefi3IA(){
   // 1. Nettoyage
   let docNettoye = docOriginal.replace(/\s+/g, ' '); 
 
-  // 2. Découpage (2000 caractères avec chevauchement)
+  // 2. SI LE TEXTE EST COURT (moins de 15 000 caractères), ON L'ENVOIE EN ENTIER !
+  if (docNettoye.length <= 15000) {
+    const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
+    const userContent = `Voici l'intégralité du document :
+---
+${docNettoye}
+---
+
+[QUESTION DU CLIENT]
+${question}`;
+
+    callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
+    return; // On s'arrête là, pas besoin de découper !
+  }
+
+  // 3. SI LE TEXTE EST TROP LONG, ON DÉCOUPE (comme avant)
   const chunkSize = 2000;
   const overlap = 500;
   let chunks = [];
@@ -792,11 +807,9 @@ function runDefi3IA(){
     chunks.push(docNettoye.substring(i, i + chunkSize));
   }
 
-  // 3. Recherche des mots-clés
   const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
   const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
   
-  // 4. On score chaque morceau
   let scoredChunks = chunks.map(chunk => {
     let score = 0;
     let chunkLower = chunk.toLowerCase();
@@ -807,7 +820,6 @@ function runDefi3IA(){
     return { text: chunk, score: score };
   });
 
-  // 5. On prend les 3 meilleurs passages
   scoredChunks.sort((a, b) => b.score - a.score);
   let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
@@ -815,19 +827,14 @@ function runDefi3IA(){
     bestPassages = chunks.slice(0, 3).join(' ');
   }
 
-  // 6. Envoi à l'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
-  
   const userContent = `Voici les extraits du document :
 ---
 ${bestPassages}
 ---
 
 [QUESTION DU CLIENT]
-${question}
-
-[CONSIGNE DE LECTURE]
-Fais bien le lien entre les mots du client et le texte. Si la règle existe, donne-la avec l'article.`;
+${question}`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
 }
