@@ -337,22 +337,16 @@ Tu es un Extracteur de connaissances pour le service client. Ton rôle est de r�
 
 # RÈGLES DE RAISONNEMENT (Très important)
 Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique :
-- "pas de réseau / pas de fibre" = "service non disponible / pas de solutions alternatives"
-- "annuler / arrêter" = "résilier / résiliation"
-- "déménager" = "changement de domicile / nouveau local"
-- "payer une amende / pénalité" = "frais de résiliation / sommes restant dues"
-- "caution" = "dépôt de garantie"
-- "VPN" = "Réseau Privé Virtuel / Grand Compte"
+- "âge minimum / avoir quel âge" = "16 ans / mineur / représentant légal"
+- "supprimer mon compte / annuler" = "résiliation / fermeture de compte"
+- "argent / solde / cagnotte" = "solde du compte / cagnotte / versement"
+- "délai de paiement / virement" = "3 jours ouvrés / 7 jours ouvrés / PayPal / IBAN"
+- "même ticket / tricher" = "preuve d'achat / demandes multiples / fraude"
 
 # RÈGLES STRICTES
 1. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
-2. **Zéro hallucination** : Si VRAIMENT le texte ne parle pas du tout du sujet (ex: le prix du lait), réponds : "Je ne sais pas, cette information n'est pas dans le document."
-3. **Citation obligatoire** : Cite l'article exact (ex: "Source : Article 4.4").
-
-# EXEMPLE DE RAISONNEMENT
-Question : "Puis-je annuler si je déménage dans une zone sans réseau ?"
-Texte : "En cas de déménagement... si le service n'est pas disponible... l'Abonné pourra demander la résiliation."
-Réponse : "Oui, vous pouvez demander la résiliation si le service n'est pas disponible. (Source : Article 4.4)"
+2. **Zéro hallucination** : Si VRAIMENT le texte ne parle pas du tout du sujet, réponds : "Je ne sais pas, cette information n'est pas dans le document."
+3. **Citation obligatoire** : Cite l'article exact (ex: "Source : Article 5").
 
 # FORMAT DE SORTIE
 [Ta réponse]
@@ -788,8 +782,8 @@ function runDefi3IA(){
   // 1. Nettoyage
   let docNettoye = docOriginal.replace(/\s+/g, ' '); 
 
-  // 2. Découpage
-  const chunkSize = 1500;
+  // 2. Découpage plus fin (1000 caractères au lieu de 1500 pour ne pas louper les phrases)
+  const chunkSize = 1000;
   let chunks = [];
   for (let i = 0; i < docNettoye.length; i += chunkSize) {
     chunks.push(docNettoye.substring(i, i + chunkSize));
@@ -810,18 +804,18 @@ function runDefi3IA(){
     return { text: chunk, score: score };
   });
 
-  // 5. On prend les 4 meilleurs passages (on élargit la recherche)
+  // 5. On prend les 5 meilleurs passages (on maximise les chances)
   scoredChunks.sort((a, b) => b.score - a.score);
-  let bestPassages = scoredChunks.slice(0, 4).map(c => c.text).join('\n\n[... suite ...]\n\n');
+  let bestPassages = scoredChunks.slice(0, 5).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
+  // Si on n'a rien trouvé du tout, on prend le début
   if (scoredChunks[0].score === 0) {
-    bestPassages = chunks.slice(0, 4).join(' ');
+    bestPassages = chunks.slice(0, 5).join(' ');
   }
 
   // 6. Envoi à l'IA
   const promptSysteme = $('d3-prompt').value || DEFAULT_PROMPTS.d3;
   
-  // Le rappel sémantique
   const userContent = `Voici les extraits du document :
 ---
 ${bestPassages}
@@ -832,7 +826,7 @@ ${question}
 
 [CONSIGNE DE LECTURE]
 Le client utilise des mots simples. Le texte utilise des termes juridiques. 
-Fais bien le lien ! (ex: "pas de réseau" = "service non disponible / pas de solutions alternatives"). 
+Fais bien le lien ! (ex: "âge" = "16 ans", "cagnotte" = "solde"). 
 Si tu trouves une règle correspondante dans le texte, donne-la et cite l'article.`;
 
   callGroq(promptSysteme, userContent, 'btn-d3', 'd3-out', 'd3');
