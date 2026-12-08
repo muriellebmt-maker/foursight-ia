@@ -336,13 +336,14 @@ Tu connais la procédure (fournie dans le message) pour pouvoir la contester, ma
 Tu es un Extracteur de connaissances pour le service client. Ton rôle est de répondre à la question en te basant EXCLUSIVEMENT sur le texte fourni.
 
 # RÈGLES DE RAISONNEMENT (Très important)
-Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique. Voici des exemples :
-- "âge / avoir quel âge" = "16 ans / mineur / représentant légal"
-- "supprimer mon compte / arrêter" = "résiliation / fermeture de compte"
-- "argent / solde / cagnotte" = "solde du compte / cagnotte / versement"
-- "délai de paiement / virement" = "3 jours ouvrés / 7 jours ouvrés / PayPal / IBAN"
-- "même ticket / tricher" = "preuve d'achat / demandes multiples / fraude"
-- "déménager / plus de réseau" = "changement de domicile / service non disponible / résiliation"
+Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique :
+- "âge / avoir quel âge" = chercher les chiffres "16 ans / 18 ans / mineur"
+- "supprimer / arrêter" = "résiliation / fermeture de compte"
+- "argent / cagnotte" = "solde / versement"
+- "délai / paiement" = "jours ouvrés / PayPal / IBAN"
+
+# RÈGLE DES CHIFFRES (Crucial)
+Si la question porte sur un âge, un délai, un montant ou une date, tu DOIS trouver le chiffre exact dans le texte fourni. Ne dis jamais "Je ne sais pas" si un chiffre en lien avec le sujet est présent dans le texte.
 
 # RÈGLES STRICTES
 1. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
@@ -780,12 +781,12 @@ function runDefi3IA(){
     return;
   }
 
-  // 1. Nettoyage du texte (enlève les sauts de ligne bizarres des PDF)
+  // 1. Nettoyage
   let docNettoye = docOriginal.replace(/\s+/g, ' '); 
 
-  // 2. Découpage intelligent avec chevauchement (Overlap)
-  const chunkSize = 3000; // Morceaux plus gros
-  const overlap = 1000;   // On se chevauche pour ne jamais couper une phrase
+  // 2. Découpage (2000 caractères avec chevauchement)
+  const chunkSize = 2000;
+  const overlap = 500;
   let chunks = [];
   for (let i = 0; i < docNettoye.length; i += (chunkSize - overlap)) {
     chunks.push(docNettoye.substring(i, i + chunkSize));
@@ -806,12 +807,12 @@ function runDefi3IA(){
     return { text: chunk, score: score };
   });
 
-  // 5. On prend les 2 meilleurs passages
+  // 5. On prend les 3 meilleurs passages
   scoredChunks.sort((a, b) => b.score - a.score);
-  let bestPassages = scoredChunks.slice(0, 2).map(c => c.text).join('\n\n[... suite du document ...]\n\n');
+  let bestPassages = scoredChunks.slice(0, 3).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
   if (scoredChunks[0].score === 0) {
-    bestPassages = chunks.slice(0, 2).join(' ');
+    bestPassages = chunks.slice(0, 3).join(' ');
   }
 
   // 6. Envoi à l'IA
