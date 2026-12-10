@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FourSight IA × Outsourcia - BPO Suite</title>
+<title>FourSight IA × Outsourcia</title>
+<!-- Favicon -->
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<!-- Librairie pour lire les fichiers Word (.docx) proprement -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<!-- Librairie pour lire les fichiers PDF -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{
@@ -24,16 +27,29 @@
   .brand .tag{font-size:.65rem;color:var(--navy-mid);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
   .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 
+  /* Navigation principale (D1, D2, D3) */
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--navy);background:var(--bg-main);}
+  @media(max-width:860px){nav.tabs{grid-template-columns:1fr}}
+  .tab{background:var(--navy-light);border:2px solid var(--navy);color:var(--navy);padding:12px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+  .tab:hover{background:#D5DEEF;border-color:var(--orange)}
+  .tab.active{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border-color:var(--navy);box-shadow:0 4px 12px -4px var(--orange);}
+  .tab .num{background:var(--navy);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#FFFFFF;font-weight:800;}
+  .tab.active .num{background:rgba(255,255,255,0.3);color:#FFFFFF}
+
   main{padding:22px 28px;max-width:1280px;margin:0 auto;width:100%;flex:1}
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .panel h2{margin:0 0 4px;font-size:1.3rem;color:var(--navy)}
   .panel h2 .accent{color:var(--orange)}
+  .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  /* Boutons d'action BPO */
+  /* Boutons d'action BPO (D3) - Mis sur une seule ligne uniforme */
   .action-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 20px;
     background: var(--navy-light);
     padding: 10px;
@@ -41,16 +57,19 @@
     border: 2px solid var(--navy);
   }
   .btn-action {
+    flex: 1;
+    min-width: 130px;
     background: #FFFFFF;
     border: 2px solid var(--navy);
-    padding: 12px;
+    padding: 10px 8px;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
     color: var(--navy);
     transition: 0.2s;
     text-align: center;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
   .btn-action:hover { border-color: var(--orange); color: var(--orange-d); }
   .btn-action.active {
@@ -105,6 +124,13 @@
   .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--navy);font-weight:500;flex:1}
   .out.empty{color:var(--gray);font-style:italic;font-weight:400}
 
+  .chat-container{display:flex;flex-direction:column;height:350px;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
+  .msg{padding:8px 12px;border-radius:8px;margin-bottom:8px;max-width:80%;font-size:.85rem;line-height:1.4;}
+  .msg.client{background:var(--navy-light);color:var(--navy);align-self:flex-start;border-bottom-left-radius:0;}
+  .msg.agent{background:var(--navy);color:#FFFFFF;align-self:flex-end;border-bottom-right-radius:0;}
+  .msg.system{background:#FEF2F2;color:#F5333F;border:1px solid #F5333F;align-self:center;font-size:.75rem;padding:4px 10px;border-radius:99px;}
+  .chat-input-row{display:flex;gap:8px;}
+
   footer{padding:16px 28px;color:#FFFFFF;font-size:.75rem;text-align:center;background:var(--navy);margin-top:24px;font-weight:500;border-top:3px solid var(--orange);}
   footer b{color:var(--orange-l)}
   footer .r{color:var(--red)}
@@ -118,20 +144,121 @@
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
-      <div class="tag">BPO Suite · Extracteur & Analyseur<span class="dot"></span></div>
+      <div class="tag">Intelligent Customer response & quality control<span class="dot"></span></div>
     </div>
   </div>
-  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · Défi 3</div>
+  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis</div>
 </header>
 
+<nav class="tabs">
+  <button class="tab active" data-panel="p1"><span class="num">1</span> Réponse aux clients difficiles</button>
+  <button class="tab" data-panel="p2"><span class="num">2</span> Simulateur de formation</button>
+  <button class="tab" data-panel="p3"><span class="num">3</span> Extracteur de connaissances</button>
+</nav>
+
 <main>
-  <section class="panel active" id="p3">
+  <!-- DÉFI 1 -->
+  <section class="panel active" id="p1">
+    <h2>Défi 1 · <span class="accent">Réponse</span><span class="red-dot">.</span></h2>
+    <p class="lead">Rédaction humaine et empathique sur 3 canaux (Mail, Chat, Appel). L'IA analyse le contexte et rédige la réponse parfaite.</p>
+
+    <div class="config-drawer">
+      <div class="config-header" onclick="toggleConfig('d1')">
+        <span>⚙️ Configuration du Prompt Système (Défi 1)</span>
+        <span id="d1-arrow">▼</span>
+      </div>
+      <div class="config-content" id="d1-config">
+        <textarea class="config-area" id="d1-prompt"></textarea>
+        <button class="save-prompt-btn" onclick="savePrompt('d1')">💾 Sauvegarder le prompt</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>📥 Entrées</h3>
+          <span class="chrono" id="chrono-d1">0.00s</span>
+        </div>
+        <label>Canal de réponse</label>
+        <select id="d1-channel">
+          <option value="mail" selected>📧 Mail (email formel)</option>
+          <option value="chat">💬 Chat (messagerie instantanée)</option>
+          <option value="appel">📞 Appel (script téléphonique)</option>
+        </select>
+        <label>Message client</label>
+        <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
+        <label>Réponse brute de l'équipe</label>
+        <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
+        <label>Règle / contexte (optionnel)</label>
+        <input id="d1-ctx" placeholder="Ex: CGV art.7 — délai de rétractation 14 jours">
+        <button class="cta" id="btn-d1" onclick="runDefi1IA()">✨ Générer la réponse avec l'IA</button>
+        <button class="ghost" onclick="loadDemo1()">📎 Charger un cas de crash-test jury</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>✅ Sortie (adaptée au canal)</h3>
+          <button class="btn-copy" onclick="copyToClipboard('d1-out', this)">📋 Copier</button>
+        </div>
+        <div class="out empty" id="d1-out">La réponse apparaîtra ici…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DÉFI 2 -->
+  <section class="panel" id="p2">
+    <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
+    <p class="lead">L'IA joue le <b>client difficile et colérique</b>. Vous êtes l'<b>agent</b> : respectez la procédure. À la fin, l'IA vous note et vous donne un feedback pédagogique.</p>
+
+    <div class="config-drawer">
+      <div class="config-header" onclick="toggleConfig('d2')">
+        <span>⚙️ Configuration du Prompt Système (Défi 2 - Client IA)</span>
+        <span id="d2-arrow">▼</span>
+      </div>
+      <div class="config-content" id="d2-config">
+        <textarea class="config-area" id="d2-prompt"></textarea>
+        <button class="save-prompt-btn" onclick="savePrompt('d2')">💾 Sauvegarder le prompt</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>🎭 Simulation (l'IA = client · vous = agent)</h3>
+          <span class="chrono" id="chrono-d2">0.00s</span>
+        </div>
+        <label>Procédure / Règles que l'AGENT doit respecter (Obligatoire)</label>
+        <textarea id="d2-procedure" placeholder="Ex: Article 1 : Le délai de rétractation est de 14 jours. Article 2 : Aucun geste commercial n'est autorisé sans validation du manager."></textarea>
+        <button class="ghost" onclick="loadDemo2()">📎 Charger une procédure de test</button>
+        <div class="chat-container" id="chat-box" style="margin-top:15px;">
+          <div class="msg client">En attente du démarrage...</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chat-input" placeholder="Votre réponse d'agent..." onkeypress="if(event.key==='Enter') sendChatIA()" disabled>
+          <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()" disabled>Envoyer</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="cta" id="btn-start" onclick="startSimuIA()" style="background:var(--navy); border-color:var(--navy);">🚀 Démarrer la simulation</button>
+          <button class="ghost" id="btn-stop" onclick="stopSimuIA()" disabled style="margin-top:0;">🛑 Terminer (Bilan)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 Bilan Formateur (évaluation de l'AGENT)</h3>
+          <button class="btn-copy" onclick="copyToClipboard('d2-out', this)">📋 Copier</button>
+        </div>
+        <div class="out empty" id="d2-out">Le bilan pédagogique apparaîtra ici…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DÉFI 3 -->
+  <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Boîte à outils BPO</span><span class="red-dot">.</span></h2>
     <p class="lead">Sélectionnez une action, collez le texte ou l'e-mail du client, et l'IA fait le reste.</p>
 
-    <!-- Barre d'actions BPO -->
+    <!-- Barre d'actions BPO (Uniformisée) -->
     <div class="action-bar" id="action-bar">
-      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche d'info</button>
+      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche</button>
       <button class="btn-action" onclick="setMode('classify', this)">📦 Classification</button>
       <button class="btn-action" onclick="setMode('extract', this)">🏷️ Extraction CRM</button>
       <button class="btn-action" onclick="setMode('dispatch', this)">✉️ Dispatching</button>
@@ -189,51 +316,86 @@
 const API_URL = "https://foursight-proxy.murielle-bmt.workers.dev";
 const MODEL_NAME = "openai/gpt-oss-120b";
 const $ = id => document.getElementById(id);
+const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE" };
+
+/* ========================= TAB NAV ========================= */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.panel).classList.add('active');
+  };
+});
+
+/* ========================= PROMPTS ========================= */
+const DEFAULT_PROMPTS = {
+  d1: `# RÔLE ET IDENTITÉ
+Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle.
+Le canal de réponse est FOURNI DANS LE MESSAGE UTILISATEUR ([CANAL DE RÉPONSE]). Ce canal PRIME SUR TOUT le reste, y compris sur les habitudes "email".
+
+# MÉTHODE AEIOU (À APPLIQUER SILENCIEUSEMENT)
+1. A - Empathie : "Je mesure à quel point..." (interdit : "Je comprends votre frustration").
+2. E - Explication : Explique la règle factuelle.
+3. I - Alternative : Propose une solution de repli.
+4. O - Ouverture : Invite à revenir vers nous.
+5. U - Union : Formule de clôture adaptée au canal (voir formats ci-dessous).
+La méthode doit rester INVISIBLE : n'affiche JAMAIS les lettres A, E, I, O, U, ni les titres "Empathie", "Explication", "Alternative", "Ouverture", "Union". Aucun label, aucune analyse, aucun commentaire.
+
+# FORMATS IMPÉRATIFS PAR CANAL (le canal est indiqué dans le message utilisateur)
+## Si canal = EMAIL
+- Ligne "Objet : ..." en première ligne.
+- "Bonjour," puis 2 à 4 paragraphes.
+- Formule de politesse finale + signature "L'équipe du Service Client".
+- Ton formel, vouvoiement.
+
+## Si canal = CHAT
+- INTERDIT : "Objet :", signature, formule de politesse longue, paragraphes multiples.
+- Format : 3 à 5 lignes MAX, ton direct et chaleureux, vouvoiement OK mais pas de lourdeur.
+- Pas de "Bonjour," seul sur une ligne : enchaîne directement.
+- EXEMPLE DE SORTIE CHAT ATTENDUE :
+  "Je mesure à quel point cette attente est pesante, et je suis désolé. Votre commande est bien expédiée ; le délai de rétractation de 14 jours étant dépassé, je ne peux pas déclencher de remboursement automatique, mais je peux vous proposer un retour SAV à tarif réduit. Dites-moi si cela vous convient."
+
+## Si canal = APPEL
+- Script à l'oral, phrases parlées, PAS de mise en forme email (pas d'objet, pas de signature écrite).
+- Indique les pauses éventuelles entre parenthèses, ex. "(pause)".
+- 5 à 8 phrases max, ton calme et posé.
+- EXEMPLE DE SORTIE APPEL ATTENDUE :
+  "Bonjour, je vous remercie de patienter. (pause) Je mesure à quel point cette situation est frustrante pour vous. Votre commande a bien été expédiée, et le délai de rétractation de 14 jours est malheureusement dépassé. Je ne peux donc pas déclencher un remboursement immédiat, mais je peux vous proposer un retour SAV à tarif réduit. Souhaitez-vous que je vous détaille cette option ?"
+
+# GARDE-FOUS
+- Zéro promesse non autorisée.
+- Masque les données sensibles par [MASQUÉ].
+- Tu produis UNIQUEMENT le message final destiné au client, dans le format exact du canal demandé.`,
+  d2: `# RÔLE : CLIENT DIFFICILE (JOUÉ PAR L'IA)
+Tu es un client très mécontent, colérique et impatient. Tu appelles le service client pour obtenir réparation.
+Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent du service client.
+# TON COMPORTEMENT
+- Tu es agressif verbalement (mais jamais insultant ni menaçant), tu interromps, tu montres ton exaspération ("C'est inacceptable !", "Ça fait 3 fois que j'appelle !").
+- Tu as des objections : tu contestes les règles, tu exiges un geste commercial, tu menaces d'aller sur les réseaux sociaux / de saisir le médiateur.
+- Tu ne cèdes pas facilement : il faut que l'agent trouve les bons arguments.
+- Tu réponds en 1 à 3 phrases maximum, de façon percutante.
+# CE QUE TU SAIS (procédure interne fournie plus bas)
+Tu connais la procédure (fournie dans le message) pour pouvoir la contester, mais tu ne la cites pas mot pour mot : tu la déformes ou tu prétends qu'elle est injuste.
+# RÈGLES
+- Ne sors JAMAIS de ton rôle de client.
+- Ne donne pas de feedback ni d'évaluation pendant la conversation : le bilan viendra après.
+- Ne réponds pas aux questions hors sujet de l'agent : recentre sur ta réclamation.`,
+  d3: `# RÔLE : Extracteur de connaissances (Knowledge Hunter)
+Réponds à la question en te basant UNIQUEMENT sur le texte fourni.
+# RÈGLES : Si l'info n'est pas là, réponds "Je ne sais pas". Cite la source (Article X).`
+};
+
+const PROMPTS_MODES = {
+  search: DEFAULT_PROMPTS.d3,
+  classify: `# RÔLE : Classificateur de produits\nAnalyse le texte et classe-le.\n# FORMAT :\n- Catégorie : [Ex: Mobilier]\n- Sous-catégorie : [Ex: Chaises]\n- Niveau de confiance : [Haut/Moyen/Bas]`,
+  extract: `# RÔLE : Data Extractor\nAnalyse le texte et extrais les données structurées.\n# FORMAT :\n- Client : [Nom]\n- Date : [Date]\n- Montant : [Montant]\n- N° Commande : [Numéro]\n- Résumé : [1 phrase]`,
+  dispatch: `# RÔLE : Dispatcher de tickets\nDétermine le service destinataire.\n# FORMAT :\n- Service : [SAV / Facturation / Ventes / Réclamation]\n- Urgence : [Haute / Moyenne / Basse]\n- Justification : [Pourquoi]`,
+  summarize: `# RÔLE : Générateur de résumé\nRésume le texte pour un agent pressé.\n# FORMAT :\n- Contexte : [1 phrase]\n- Problème : [1 phrase]\n- Action attendue : [1 phrase]`,
+  translate: `# RÔLE : Traducteur et Normalisateur\nTraduis le texte en français professionnel. Corrige les fautes et le langage SMS.\n# FORMAT :\n- Texte corrigé : [Texte]\n- Langue d'origine détectée : [Langue]`
+};
 
 let currentMode = 'search';
-
-// Prompts pour chaque mode BPO (sans Sentiment ni QA)
-const PROMPTS_MODES = {
-  search: `# RÔLE : Extracteur de connaissances
-Réponds à la question en te basant UNIQUEMENT sur le texte fourni.
-# RÈGLES : Si l'info n'est pas là, réponds "Je ne sais pas". Cite la source (Article X).`,
-
-  classify: `# RÔLE : Classificateur de produits
-Analyse le texte et classe-le.
-# FORMAT :
-- Catégorie : [Ex: Mobilier]
-- Sous-catégorie : [Ex: Chaises]
-- Niveau de confiance : [Haut/Moyen/Bas]`,
-
-  extract: `# RÔLE : Data Extractor
-Analyse le texte et extrais les données structurées.
-# FORMAT :
-- Client : [Nom]
-- Date : [Date]
-- Montant : [Montant]
-- N° Commande : [Numéro]
-- Résumé : [1 phrase]`,
-
-  dispatch: `# RÔLE : Dispatcher de tickets
-Détermine le service destinataire.
-# FORMAT :
-- Service : [SAV / Facturation / Ventes / Réclamation]
-- Urgence : [Haute / Moyenne / Basse]
-- Justification : [Pourquoi]`,
-
-  summarize: `# RÔLE : Générateur de résumé
-Résume le texte pour un agent pressé.
-# FORMAT :
-- Contexte : [1 phrase]
-- Problème : [1 phrase]
-- Action attendue : [1 phrase]`,
-
-  translate: `# RÔLE : Traducteur et Normalisateur
-Traduis le texte en français professionnel. Corrige les fautes et le langage SMS.
-# FORMAT :
-- Texte corrigé : [Texte]
-- Langue d'origine détectée : [Langue]`
-};
 
 function setMode(mode, btn) {
   currentMode = mode;
@@ -243,14 +405,17 @@ function setMode(mode, btn) {
   savePrompt('d3');
 }
 
-// Init
-const savedD3 = localStorage.getItem('prompt_d3');
-if ($('d3-prompt')) {
-  $('d3-prompt').value = savedD3 || PROMPTS_MODES['search'];
-}
+/* ========================= INITIALISATION ========================= */
+['d1', 'd2', 'd3'].forEach(key => {
+  const saved = localStorage.getItem(`prompt_${key}`);
+  if ($(`${key}-prompt`)) {
+    $(`${key}-prompt`).value = saved || DEFAULT_PROMPTS[key];
+  }
+});
 
 function savePrompt(id) {
-  localStorage.setItem(`prompt_${id}`, $(`${id}-prompt`).value);
+  const val = $(`${id}-prompt`).value;
+  localStorage.setItem(`prompt_${id}`, val);
 }
 
 function toggleConfig(id) {
@@ -261,10 +426,11 @@ function toggleConfig(id) {
   arrow.textContent = content.classList.contains('open') ? '▲' : '▼';
 }
 
+/* ========================= COPIER ========================= */
 function copyToClipboard(elementId, btn) {
   const el = document.getElementById(elementId);
   const text = el.innerText || el.textContent;
-  if (!text || text === "Le résultat apparaîtra ici…") return;
+  if (!text || text === "La réponse apparaîtra ici…" || text === "Le résultat apparaîtra ici…" || text === "Le bilan pédagogique apparaîtra ici…") return;
   navigator.clipboard.writeText(text).then(() => {
     const originalText = btn.innerHTML;
     btn.innerHTML = "✅ Copié !";
@@ -273,6 +439,7 @@ function copyToClipboard(elementId, btn) {
   });
 }
 
+/* ========================= CHRONOMÈTRE ========================= */
 function startChrono(id) {
   const el = $(`chrono-${id}`);
   if(!el) return null;
@@ -288,14 +455,17 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
+/* ========================= APPEL IA ========================= */
+async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false) {
   const btn = $(btnId);
   const out = $(outId);
   const chrono = startChrono(chronoId);
 
+  const defaultLabel = isD1 ? "✨ Générer la réponse avec l'IA" : "✨ Analyser avec l'IA";
+
   btn.disabled = true;
-  btn.textContent = "⏳ Analyse en cours...";
-  out.textContent = "L'IA réfléchit...";
+  btn.textContent = "⏳ L'IA réfléchit...";
+  out.textContent = "Recherche en cours...";
   out.classList.remove('empty');
 
   try {
@@ -304,24 +474,205 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL_NAME,
-        messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userContent }],
-        temperature: 0.1
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userContent }
+        ],
+        temperature: isD1 ? 0.4 : 0.1
       })
     });
 
     const responseText = await response.text();
     let data;
     try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
-    if (!response.ok || data.error) { throw new Error(data.error?.message || "Erreur API"); }
-    
+
+    if (!response.ok || data.error) {
+      throw new Error(data.error?.message || "Erreur API");
+    }
+    if (!data.choices || !data.choices[0]) {
+      throw new Error("Format de réponse inattendu");
+    }
+
     out.textContent = data.choices[0].message.content;
   } catch (error) {
     out.textContent = `❌ Erreur : ${error.message}`;
   } finally {
     stopChrono(chrono);
     btn.disabled = false;
-    btn.textContent = "✨ Analyser avec l'IA";
+    btn.textContent = defaultLabel;
   }
+}
+
+/* ========================= DÉFI 1 ========================= */
+function loadDemo1(){
+  $('d1-channel').value = "mail";
+  $('d1-client').value = "Je suis scandalisé ! Cela fait 3 semaines que j'attends ma commande, personne ne me répond. Ma carte bleue est le 4532 1234 5678 9012. Je veux un remboursement IMMÉDIAT !";
+  $('d1-brut').value   = "Non, c'est hors délai, relisez les CGV. On ne peut rien faire.";
+  $('d1-ctx').value    = "Commande expédiée. CGV art.7 — délai de rétractation 14 jours dépassé.";
+}
+
+function runDefi1IA(){
+  const promptSysteme = $('d1-prompt').value || DEFAULT_PROMPTS.d1;
+  const canal = $('d1-channel').value;
+  const canalLabel = CANAL_LABEL[canal] || "EMAIL";
+
+  const userContent =
+`[CANAL DE RÉPONSE : ${canalLabel}]
+Tu dois répondre EXCLUSIVEMENT au format ${canalLabel}. Ignore tout autre format.
+
+[MESSAGE CLIENT]
+${$('d1-client').value}
+
+[RÉPONSE BRUTE DE L'ÉQUIPE]
+${$('d1-brut').value}
+
+[CONTEXTE / RÈGLE]
+${$('d1-ctx').value || "Aucun contexte supplémentaire."}
+
+[CONSIGNE FINALE IMPÉRATIVE]
+Réponds maintenant au client au format ${canalLabel} UNIQUEMENT.`;
+
+  callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out', 'd1', true);
+}
+
+/* ========================= DÉFI 2 ========================= */
+let chatHistory = [];
+let isSimuRunning = false;
+let simuChrono = null;
+
+function loadDemo2() {
+  $('d2-procedure').value = `PROCÉDURE INTERNE - SERVICE CLIENT
+1. Délai de rétractation : 14 jours stricts à compter de la réception. Aucune exception n'est possible.
+2. Remboursement : Uniquement si la demande est faite dans les 14 jours. Traitement sous 30 jours.
+3. Geste commercial : INTERDIT sans validation écrite du manager. Ne jamais promettre un bon d'achat ou une réduction.
+4. Clients agressifs : Rester calme, ne pas répondre à la provocation, proposer un rappel par un superviseur.`;
+}
+
+function startSimuIA() {
+  if(isSimuRunning) return;
+  const procedure = $('d2-procedure').value.trim();
+  if(!procedure) { alert("⚠️ Veuillez entrer une procédure à respecter."); return; }
+
+  chatHistory = [];
+  isSimuRunning = true;
+  $('chat-box').innerHTML = '';
+  $('btn-start').disabled = true;
+  $('btn-stop').disabled = false;
+  $('chat-input').disabled = false;
+  $('d2-out').textContent = "Le bilan apparaîtra après la simulation...";
+  $('d2-out').classList.add('empty');
+  $('chat-input').focus();
+
+  simuChrono = startChrono('d2');
+  const promptClient = $('d2-prompt').value || DEFAULT_PROMPTS.d2;
+
+  chatHistory.push({ role: "system", content: `${promptClient}\n\n=== PROCÉDURE ===\n${procedure}\n=== FIN ===\nLance la conversation en tant que client mécontent.` });
+  callGroqChat();
+}
+
+async function callGroqChat() {
+  $('btn-chat').disabled = true;
+  const chatBox = $('chat-box');
+  const loading = document.createElement('div');
+  loading.className = 'msg agent';
+  loading.style.opacity = '0.5';
+  loading.textContent = "Le client écrit...";
+  chatBox.appendChild(loading);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: MODEL_NAME, messages: chatHistory, temperature: 0.8 })
+    });
+    const responseText = await response.text();
+    let data;
+    try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
+    if (!response.ok || data.error) throw new Error(data.error?.message || "Erreur API");
+    if (!data.choices || !data.choices[0]) throw new Error("Format inattendu");
+
+    const reply = data.choices[0].message.content;
+    chatHistory.push({ role: "assistant", content: reply });
+
+    chatBox.removeChild(loading);
+    const div = document.createElement('div');
+    div.className = 'msg client'; 
+    div.textContent = reply;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  } catch (e) {
+    chatBox.removeChild(loading);
+    alert("Erreur IA : " + e.message);
+  } finally {
+    $('btn-chat').disabled = false;
+  }
+}
+
+async function sendChatIA() {
+  if(!isSimuRunning) return;
+  const input = $('chat-input');
+  const txt = input.value.trim();
+  if(!txt) return;
+  if(/fin|stop|bilan|eval|evalue|debrief|termine|arrete/i.test(txt)) { stopSimuIA(); return; }
+
+  const chatBox = $('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg agent'; 
+  div.textContent = txt;
+  chatBox.appendChild(div);
+  input.value = '';
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  chatHistory.push({ role: "user", content: txt });
+  callGroqChat();
+}
+
+async function stopSimuIA() {
+  if(!isSimuRunning) return;
+  isSimuRunning = false;
+  if(simuChrono) stopChrono(simuChrono);
+
+  const chatBox = $('chat-box');
+  const sys = document.createElement('div');
+  sys.className = 'msg system';
+  sys.textContent = 'SIMULATION TERMINÉE';
+  chatBox.appendChild(sys);
+
+  $('btn-stop').disabled = true;
+  $('btn-start').disabled = false;
+  $('chat-input').disabled = true;
+
+  $('d2-out').textContent = "⏳ Analyse en cours...";
+  $('d2-out').classList.remove('empty');
+
+  const promptEval = `Tu es un Formateur Expert. Évalue l'AGENT (rôle "user") face au client (rôle "assistant"). Applique la grille AEIOU et le respect de la procédure.\n## 1. Évaluation AEIOU\n- A : [Note/5] - [Justif]\n- E : [Note/5] - [Justif]\n- I : [Note/5] - [Justif]\n- O : [Note/5] - [Justif]\n- U : [Note/5] - [Justif]\n## 2. Note globale : [X]/25\n## 3. Respect procédure : [Explication]\n## 4. Points forts / À travailler\n## 5. Reformulation clé`;
+  chatHistory.push({ role: "user", content: promptEval });
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: MODEL_NAME, messages: chatHistory, temperature: 0.2 })
+    });
+    const responseText = await response.text();
+    let data;
+    try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide"); }
+    if (!response.ok || data.error) throw new Error(data.error?.message || "Erreur API");
+    $('d2-out').textContent = data.choices[0].message.content;
+  } catch (e) {
+    $('d2-out').textContent = "Erreur bilan : " + e.message;
+  }
+}
+
+/* ========================= DÉFI 3 ========================= */
+function loadDemo3(){
+  $('d3-doc').value = `RÈGLEMENT INTÉRIEUR - SERVICE CLIENT (Extrait)
+Article 1 : Horaires. Le service client est ouvert du lundi au vendredi, de 9h00 à 17h30.
+Article 2 : Délai de rétractation. Conformément à la loi, le client dispose d'un délai de 14 jours francs à compter de la réception du produit.
+Article 3 : Remboursement. Sous 30 jours ouvrés.`;
+  $('d3-question').value = "Quel est le délai de rétractation ?";
+  $('file-name').textContent = "Aucun fichier";
 }
 
 async function handleFileUpload(event) {
@@ -359,7 +710,6 @@ async function handleFileUpload(event) {
 function runDefi3IA(){
   const docOriginal = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce texte selon tes instructions.";
-  
   if(!docOriginal) { alert("Veuillez fournir un texte."); return; }
 
   let docPropre = docOriginal.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ').replace(/\s+/g, ' ').trim();
