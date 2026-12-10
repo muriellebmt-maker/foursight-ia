@@ -41,6 +41,7 @@
   .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
+  /* Boutons d'action BPO (D3) */
   .action-bar {
     display: flex;
     flex-wrap: wrap;
@@ -63,7 +64,7 @@
     color: var(--navy);
     transition: 0.2s;
     text-align: center;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     position: relative;
     z-index: 5;
   }
@@ -276,7 +277,7 @@
     <div class="grid">
       <div class="card">
         <div class="card-header">
-          <h3>📚 Texte source ou Image</h3>
+          <h3 id="d3-title-source">📚 Texte source</h3>
           <span class="chrono" id="chrono-d3">0.00s</span>
         </div>
         
@@ -297,12 +298,12 @@
           <img id="image-preview" style="max-width: 100%; max-height: 150px; border-radius: 8px; border: 2px solid var(--navy); display: none; margin-top: 10px;">
         </div>
 
-        <textarea id="d3-doc" style="height: 180px; margin-top:8px;" placeholder="Le texte extrait apparaîtra ici..."></textarea>
+        <textarea id="d3-doc" style="height: 180px; margin-top:8px;" placeholder="Collez ici le texte..."></textarea>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3>❓ Instruction</h3>
+          <h3 id="d3-title-instruction">❓ Instruction</h3>
         </div>
         <input id="d3-question" placeholder="Précisez votre demande si besoin..." style="margin-bottom:10px;">
         <button class="cta" id="btn-d3" onclick="runDefi3IA()">✨ Analyser avec l'IA</button>
@@ -327,7 +328,7 @@ const $ = id => document.getElementById(id);
 const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE" };
 
 let currentMode = 'search';
-let currentImagesBase64 = []; // Changé en tableau pour accepter plusieurs pages
+let currentImagesBase64 = []; 
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -425,15 +426,78 @@ function setMode(mode, btn) {
   document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   
+  // Mise à jour du prompt
   $('d3-prompt').value = PROMPTS_MODES[mode];
   savePrompt('d3');
 
+  // Adaptation de l'interface
+  const textWrapper = $('text-upload-wrapper');
+  const imageWrapper = $('image-upload-wrapper');
+  const docTextarea = $('d3-doc');
+  const questionInput = $('d3-question');
+  const titleSource = $('d3-title-source');
+  const titleInstr = $('d3-title-instruction');
+  const btnAnalyse = $('btn-d3');
+
+  // Réinitialisation
+  $('file-name').textContent = "Aucun fichier";
+  $('image-name').textContent = "Aucun fichier";
+  $('image-preview').style.display = 'none';
+  currentImagesBase64 = [];
+
   if (mode === 'vision') {
-    $('text-upload-wrapper').style.display = 'none';
-    $('image-upload-wrapper').style.display = 'flex';
+    textWrapper.style.display = 'none';
+    imageWrapper.style.display = 'flex';
+    titleSource.textContent = "📸 Image / Scan (PDF)";
+    titleInstr.textContent = "❓ Consigne de transcription";
+    docTextarea.placeholder = "Le texte transcrit apparaîtra ici...";
+    questionInput.placeholder = "Ex: Transcris tout le texte de cette image.";
+    btnAnalyse.textContent = "📄 Transcrire l'image";
   } else {
-    $('text-upload-wrapper').style.display = 'flex';
-    $('image-upload-wrapper').style.display = 'none';
+    textWrapper.style.display = 'flex';
+    imageWrapper.style.display = 'none';
+    btnAnalyse.textContent = "✨ Analyser avec l'IA";
+    questionInput.placeholder = "Précisez votre demande si besoin...";
+    
+    switch(mode) {
+      case 'search':
+        titleSource.textContent = "📚 Texte source (CGV)";
+        titleInstr.textContent = "❓ Question de l'agent";
+        docTextarea.placeholder = "Collez ici les CGV, la procédure ou le contrat...";
+        questionInput.placeholder = "Ex: Quel est le délai de rétractation ?";
+        btnAnalyse.textContent = "🔍 Chercher la réponse";
+        break;
+      case 'classify':
+        titleSource.textContent = "📚 Texte source";
+        titleInstr.textContent = "❓ Instruction";
+        docTextarea.placeholder = "Collez ici l'e-mail ou la description du client...";
+        questionInput.placeholder = "Ex: Classe ce produit dans la bonne catégorie.";
+        break;
+      case 'extract':
+        titleSource.textContent = "📚 Texte source";
+        titleInstr.textContent = "❓ Instruction";
+        docTextarea.placeholder = "Collez ici la facture ou l'e-mail avec les coordonnées...";
+        questionInput.placeholder = "Ex: Extrais les données pour le CRM.";
+        break;
+      case 'dispatch':
+        titleSource.textContent = "📚 Texte source";
+        titleInstr.textContent = "❓ Instruction";
+        docTextarea.placeholder = "Collez ici la réclamation ou la demande du client...";
+        questionInput.placeholder = "Ex: Vers quel service dois-je l'envoyer ?";
+        break;
+      case 'summarize':
+        titleSource.textContent = "📚 Texte source";
+        titleInstr.textContent = "❓ Instruction";
+        docTextarea.placeholder = "Collez ici l'historique du chat ou le long e-mail...";
+        questionInput.placeholder = "Ex: Fais-moi un résumé en 3 points.";
+        break;
+      case 'translate':
+        titleSource.textContent = "📚 Texte source";
+        titleInstr.textContent = "❓ Instruction";
+        docTextarea.placeholder = "Collez ici le message en SMS, malgache ou avec des fautes...";
+        questionInput.placeholder = "Ex: Traduis et normalise ce message en français pro.";
+        break;
+    }
   }
 }
 
@@ -472,7 +536,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
   const out = $(outId);
   const chrono = startChrono(chronoId);
 
-  const defaultLabel = isD1 ? "✨ Générer la réponse avec l'IA" : "✨ Analyser avec l'IA";
+  const defaultLabel = isD1 ? "✨ Générer la réponse avec l'IA" : btn.textContent;
 
   btn.disabled = true;
   btn.textContent = "⏳ L'IA réfléchit...";
@@ -484,9 +548,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     let modelToUse = isVision ? MODEL_VISION : MODEL_TEXT;
 
     if (isVision && currentImagesBase64.length > 0) {
-      // Construction du tableau d'images pour l'API
       let contentArray = [{ type: "text", text: userContent }];
-      
       currentImagesBase64.forEach(imgBase64 => {
         contentArray.push({ type: "image_url", image_url: { url: imgBase64 } });
       });
@@ -742,7 +804,6 @@ async function handleImageUpload(event) {
   $('d3-out').textContent = "Extraction du texte des images en cours...";
   $('d3-out').classList.remove('empty');
 
-  // Réinitialisation du tableau d'images
   currentImagesBase64 = [];
 
   if (file.name.toLowerCase().endsWith('.pdf')) {
@@ -751,8 +812,7 @@ async function handleImageUpload(event) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       
-      // On limite à 3 pages max pour ne pas dépasser la limite de l'API Groq
-      const maxPages = Math.min(pdf.numPages, 3);
+      const maxPages = Math.min(pdf.numPages, 3); // Limité à 3 pages pour l'API
       
       for (let i = 1; i <= maxPages; i++) {
         const page = await pdf.getPage(i); 
@@ -767,7 +827,6 @@ async function handleImageUpload(event) {
         currentImagesBase64.push(imageUrl);
       }
       
-      // Affichage de la première image en aperçu
       $('image-preview').src = currentImagesBase64[0];
       $('image-preview').style.display = 'block';
       
