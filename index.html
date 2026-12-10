@@ -517,6 +517,8 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
         model: modelToUse,
         messages: messages,
         temperature: isD1 ? 0.4 : 0.1
+        // AJOUTE CETTE LIGNE :
+        max_tokens: 800 
       })
     });
 
