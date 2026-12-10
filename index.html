@@ -24,7 +24,6 @@
   .brand .tag{font-size:.65rem;color:var(--navy-mid);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
   .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 
-  /* Navigation principale (D1, D2, D3) */
   nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--navy);background:var(--bg-main);}
   @media(max-width:860px){nav.tabs{grid-template-columns:1fr}}
   .tab{background:var(--navy-light);border:2px solid var(--navy);color:var(--navy);padding:12px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
@@ -42,7 +41,6 @@
   .panel h2 .red-dot{color:var(--red)}
   .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  /* Boutons d'action BPO (D3) */
   .action-bar {
     display: flex;
     flex-wrap: wrap;
@@ -254,7 +252,6 @@
     <h2>Défi 3 · <span class="accent">Boîte à outils BPO</span><span class="red-dot">.</span></h2>
     <p class="lead">Sélectionnez une action, collez le texte ou l'e-mail du client, et l'IA fait le reste.</p>
 
-    <!-- Barre d'actions BPO -->
     <div class="action-bar" id="action-bar">
       <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche</button>
       <button class="btn-action" onclick="setMode('classify', this)">📦 Classification</button>
@@ -262,7 +259,7 @@
       <button class="btn-action" onclick="setMode('dispatch', this)">✉️ Dispatching</button>
       <button class="btn-action" onclick="setMode('summarize', this)">📊 Résumé</button>
       <button class="btn-action" onclick="setMode('translate', this)">🌍 Traduction</button>
-      <button class="btn-action" onclick="setMode('vision', this)">📄 Transcription (Scan / Image)</button>
+      <button class="btn-action" onclick="setMode('vision', this)">📄 Transcription</button>
     </div>
 
     <div class="config-drawer">
@@ -330,7 +327,7 @@ const $ = id => document.getElementById(id);
 const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE" };
 
 let currentMode = 'search';
-let currentImageBase64 = null;
+let currentImagesBase64 = []; // Changé en tableau pour accepter plusieurs pages
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -346,55 +343,46 @@ document.querySelectorAll('.tab').forEach(t=>{
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
 Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle.
-Le canal de réponse est FOURNI DANS LE MESSAGE UTILISATEUR ([CANAL DE RÉPONSE]). Ce canal PRIME SUR TOUT le reste, y compris sur les habitudes "email".
+Le canal de réponse est FOURNI DANS LE MESSAGE UTILISATEUR ([CANAL DE RÉPONSE]). Ce canal PRIME SUR TOUT le reste.
 
 # MÉTHODE AEIOU (À APPLIQUER SILENCIEUSEMENT)
-1. A - Empathie : "Je mesure à quel point..." (interdit : "Je comprends votre frustration").
+1. A - Empathie : "Je mesure à quel point..."
 2. E - Explication : Explique la règle factuelle.
 3. I - Alternative : Propose une solution de repli.
 4. O - Ouverture : Invite à revenir vers nous.
-5. U - Union : Formule de clôture adaptée au canal (voir formats ci-dessous).
-La méthode doit rester INVISIBLE : n'affiche JAMAIS les lettres A, E, I, O, U, ni les titres "Empathie", "Explication", "Alternative", "Ouverture", "Union". Aucun label, aucune analyse, aucun commentaire.
+5. U - Union : Formule de clôture adaptée au canal.
+La méthode doit rester INVISIBLE : n'affiche JAMAIS les lettres A, E, I, O, U.
 
-# FORMATS IMPÉRATIFS PAR CANAL (le canal est indiqué dans le message utilisateur)
+# FORMATS IMPÉRATIFS PAR CANAL
 ## Si canal = EMAIL
 - Ligne "Objet : ..." en première ligne.
 - "Bonjour," puis 2 à 4 paragraphes.
 - Formule de politesse finale + signature "L'équipe du Service Client".
-- Ton formel, vouvoiement.
 
 ## Si canal = CHAT
-- INTERDIT : "Objet :", signature, formule de politesse longue, paragraphes multiples.
-- Format : 3 à 5 lignes MAX, ton direct et chaleureux, vouvoiement OK mais pas de lourdeur.
-- Pas de "Bonjour," seul sur une ligne : enchaîne directement.
-- EXEMPLE DE SORTIE CHAT ATTENDUE :
-  "Je mesure à quel point cette attente est pesante, et je suis désolé. Votre commande est bien expédiée ; le délai de rétractation de 14 jours étant dépassé, je ne peux pas déclencher de remboursement automatique, mais je peux vous proposer un retour SAV à tarif réduit. Dites-moi si cela vous convient."
+- INTERDIT : "Objet :", signature, formule de politesse longue.
+- Format : 3 à 5 lignes MAX, ton direct et chaleureux.
 
 ## Si canal = APPEL
-- Script à l'oral, phrases parlées, PAS de mise en forme email (pas d'objet, pas de signature écrite).
+- Script à l'oral, phrases parlées, PAS de mise en forme email.
 - Indique les pauses éventuelles entre parenthèses, ex. "(pause)".
 - 5 à 8 phrases max, ton calme et posé.
-- EXEMPLE DE SORTIE APPEL ATTENDUE :
-  "Bonjour, je vous remercie de patienter. (pause) Je mesure à quel point cette situation est frustrante pour vous. Votre commande a bien été expédiée, et le délai de rétractation de 14 jours est malheureusement dépassé. Je ne peux donc pas déclencher un remboursement immédiat, mais je peux vous proposer un retour SAV à tarif réduit. Souhaitez-vous que je vous détaille cette option ?"
 
 # GARDE-FOUS
 - Zéro promesse non autorisée.
 - Masque les données sensibles par [MASQUÉ].
-- Tu produis UNIQUEMENT le message final destiné au client, dans le format exact du canal demandé.`,
+- Tu produis UNIQUEMENT le message final destiné au client.`,
   d2: `# RÔLE : CLIENT DIFFICILE (JOUÉ PAR L'IA)
 Tu es un client très mécontent, colérique et impatient. Tu appelles le service client pour obtenir réparation.
 Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent du service client.
 # TON COMPORTEMENT
-- Tu es agressif verbalement (mais jamais insultant ni menaçant), tu interromps, tu montres ton exaspération ("C'est inacceptable !", "Ça fait 3 fois que j'appelle !").
-- Tu as des objections : tu contestes les règles, tu exiges un geste commercial, tu menaces d'aller sur les réseaux sociaux / de saisir le médiateur.
+- Tu es agressif verbalement (mais jamais insultant ni menaçant), tu interromps, tu montres ton exaspération.
+- Tu as des objections : tu contestes les règles, tu exiges un geste commercial.
 - Tu ne cèdes pas facilement : il faut que l'agent trouve les bons arguments.
 - Tu réponds en 1 à 3 phrases maximum, de façon percutante.
-# CE QUE TU SAIS (procédure interne fournie plus bas)
-Tu connais la procédure (fournie dans le message) pour pouvoir la contester, mais tu ne la cites pas mot pour mot : tu la déformes ou tu prétends qu'elle est injuste.
 # RÈGLES
 - Ne sors JAMAIS de ton rôle de client.
-- Ne donne pas de feedback ni d'évaluation pendant la conversation : le bilan viendra après.
-- Ne réponds pas aux questions hors sujet de l'agent : recentre sur ta réclamation.`,
+- Ne donne pas de feedback ni d'évaluation pendant la conversation.`,
   d3: `# RÔLE : Extracteur de connaissances (Knowledge Hunter)
 Réponds à la question en te basant UNIQUEMENT sur le texte fourni.
 # RÈGLES : Si l'info n'est pas là, réponds "Je ne sais pas". Cite la source (Article X).`
@@ -407,7 +395,7 @@ const PROMPTS_MODES = {
   dispatch: `# RÔLE : Dispatcher de tickets\nDétermine le service destinataire.\n# FORMAT :\n- Service : [SAV / Facturation / Ventes / Réclamation]\n- Urgence : [Haute / Moyenne / Basse]\n- Justification : [Pourquoi]`,
   summarize: `# RÔLE : Générateur de résumé\nRésume le texte pour un agent pressé.\n# FORMAT :\n- Contexte : [1 phrase]\n- Problème : [1 phrase]\n- Action attendue : [1 phrase]`,
   translate: `# RÔLE : Traducteur et Normalisateur\nTraduis le texte en français professionnel. Corrige les fautes et le langage SMS.\n# FORMAT :\n- Texte corrigé : [Texte]\n- Langue d'origine détectée : [Langue]`,
-  vision: `# RÔLE : OCR & Extracteur Visuel\nAnalyse l'image fournie. Transcris TOUT le texte visible (même manuscrit). Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
+  vision: `# RÔLE : OCR & Extracteur Visuel\nAnalyse les images fournies. Transcris TOUT le texte visible (même manuscrit). Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
 };
 
 /* ========================= INITIALISATION DES PROMPTS ========================= */
@@ -437,11 +425,9 @@ function setMode(mode, btn) {
   document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   
-  // Mise à jour du prompt
   $('d3-prompt').value = PROMPTS_MODES[mode];
   savePrompt('d3');
 
-  // Gestion de l'affichage des zones d'upload
   if (mode === 'vision') {
     $('text-upload-wrapper').style.display = 'none';
     $('image-upload-wrapper').style.display = 'flex';
@@ -497,14 +483,17 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     let messages = [];
     let modelToUse = isVision ? MODEL_VISION : MODEL_TEXT;
 
-    if (isVision && currentImageBase64) {
+    if (isVision && currentImagesBase64.length > 0) {
+      // Construction du tableau d'images pour l'API
+      let contentArray = [{ type: "text", text: userContent }];
+      
+      currentImagesBase64.forEach(imgBase64 => {
+        contentArray.push({ type: "image_url", image_url: { url: imgBase64 } });
+      });
+
       messages = [
         { role: "system", content: systemPrompt },
-        { role: "user", content: [
-            { type: "text", text: userContent },
-            { type: "image_url", image_url: { url: currentImageBase64 } }
-          ] 
-        }
+        { role: "user", content: contentArray }
       ];
     } else {
       messages = [
@@ -555,7 +544,7 @@ function runDefi1IA(){
 
   const userContent =
 `[CANAL DE RÉPONSE : ${canalLabel}]
-Tu dois répondre EXCLUSIVEMENT au format ${canalLabel}. Ignore tout autre format.
+Tu dois répondre EXCLUSIVEMENT au format ${canalLabel}.
 
 [MESSAGE CLIENT]
 ${$('d1-client').value}
@@ -748,37 +737,51 @@ async function handleImageUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   $('image-name').textContent = file.name;
-  $('d3-doc').value = "Préparation de l'image pour l'IA...";
+  $('d3-doc').value = "Préparation des images pour l'IA...";
   $('image-preview').style.display = 'none';
-  $('d3-out').textContent = "Extraction du texte de l'image en cours...";
+  $('d3-out').textContent = "Extraction du texte des images en cours...";
   $('d3-out').classList.remove('empty');
+
+  // Réinitialisation du tableau d'images
+  currentImagesBase64 = [];
 
   if (file.name.toLowerCase().endsWith('.pdf')) {
     try {
       const arrayBuffer = await file.arrayBuffer();
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const page = await pdf.getPage(1); 
-      const viewport = page.getViewport({ scale: 2.0 });
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      canvas.height = viewport.height;
-      canvas.width = viewport.width;
-      await page.render({ canvasContext: context, viewport: viewport }).promise;
-      const imageUrl = canvas.toDataURL('image/jpeg', 0.8);
-      $('image-preview').src = imageUrl;
+      
+      // On limite à 3 pages max pour ne pas dépasser la limite de l'API Groq
+      const maxPages = Math.min(pdf.numPages, 3);
+      
+      for (let i = 1; i <= maxPages; i++) {
+        const page = await pdf.getPage(i); 
+        const viewport = page.getViewport({ scale: 1.5 }); 
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        
+        await page.render({ canvasContext: context, viewport: viewport }).promise;
+        const imageUrl = canvas.toDataURL('image/jpeg', 0.7); 
+        currentImagesBase64.push(imageUrl);
+      }
+      
+      // Affichage de la première image en aperçu
+      $('image-preview').src = currentImagesBase64[0];
       $('image-preview').style.display = 'block';
-      currentImageBase64 = imageUrl;
-      $('d3-question').value = "Transcris tout le texte de cette image.";
+      
+      $('d3-question').value = "Transcris tout le texte visible sur ces pages.";
       runDefi3IA();
+      
     } catch (error) {
       alert("Erreur conversion PDF Image: " + error.message);
     }
   } else {
     const reader = new FileReader();
     reader.onload = function(e) {
-      currentImageBase64 = e.target.result;
-      $('image-preview').src = currentImageBase64;
+      currentImagesBase64 = [e.target.result];
+      $('image-preview').src = e.target.result;
       $('image-preview').style.display = 'block';
       $('d3-question').value = "Transcris tout le texte de cette image.";
       runDefi3IA();
@@ -791,7 +794,7 @@ function runDefi3IA(){
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
   
-  if(currentMode === 'vision' && !currentImageBase64) {
+  if(currentMode === 'vision' && currentImagesBase64.length === 0) {
     alert("Veuillez d'abord importer une image ou un PDF scanné.");
     return;
   }
