@@ -54,8 +54,8 @@
     border: 2px solid var(--navy);
   }
   .btn-action {
-    flex: 1;
-    min-width: 130px;
+    flex: 1 1 auto;
+    min-width: 120px;
     background: #FFFFFF;
     border: 2px solid var(--navy);
     padding: 10px 8px;
@@ -66,6 +66,8 @@
     transition: 0.2s;
     text-align: center;
     font-size: 0.8rem;
+    position: relative;
+    z-index: 5;
   }
   .btn-action:hover { border-color: var(--orange); color: var(--orange-d); }
   .btn-action.active {
@@ -281,7 +283,6 @@
           <span class="chrono" id="chrono-d3">0.00s</span>
         </div>
         
-        <!-- Zone d'upload standard -->
         <div class="file-upload-wrapper" id="text-upload-wrapper">
           <label class="file-upload-label" for="file-upload">
             📁 Importer (.txt, .docx, .pdf texte)
@@ -290,7 +291,6 @@
           <span id="file-name" style="font-size:0.75rem; color:var(--gray);">Aucun fichier</span>
         </div>
 
-        <!-- Zone d'upload Image / Scan (cachée par défaut) -->
         <div class="file-upload-wrapper" id="image-upload-wrapper" style="display:none; flex-direction:column;">
           <label class="file-upload-label" for="image-upload" style="width:100%;">
             📸 Importer une image ou un PDF scanné
@@ -410,24 +410,7 @@ const PROMPTS_MODES = {
   vision: `# RÔLE : OCR & Extracteur Visuel\nAnalyse l'image fournie. Transcris TOUT le texte visible (même manuscrit). Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
 };
 
-function setMode(mode, btn) {
-  currentMode = mode;
-  document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  $('d3-prompt').value = PROMPTS_MODES[mode];
-  savePrompt('d3');
-
-  // Gestion de l'affichage des zones d'upload
-  if (mode === 'vision') {
-    $('text-upload-wrapper').style.display = 'none';
-    $('image-upload-wrapper').style.display = 'flex';
-  } else {
-    $('text-upload-wrapper').style.display = 'flex';
-    $('image-upload-wrapper').style.display = 'none';
-  }
-}
-
-/* ========================= INITIALISATION ========================= */
+/* ========================= INITIALISATION DES PROMPTS ========================= */
 ['d1', 'd2', 'd3'].forEach(key => {
   const saved = localStorage.getItem(`prompt_${key}`);
   if ($(`${key}-prompt`)) {
@@ -446,6 +429,26 @@ function toggleConfig(id) {
   if(!content || !arrow) return;
   content.classList.toggle('open');
   arrow.textContent = content.classList.contains('open') ? '▲' : '▼';
+}
+
+/* ========================= GESTION DES MODES (D3) ========================= */
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  
+  // Mise à jour du prompt
+  $('d3-prompt').value = PROMPTS_MODES[mode];
+  savePrompt('d3');
+
+  // Gestion de l'affichage des zones d'upload
+  if (mode === 'vision') {
+    $('text-upload-wrapper').style.display = 'none';
+    $('image-upload-wrapper').style.display = 'flex';
+  } else {
+    $('text-upload-wrapper').style.display = 'flex';
+    $('image-upload-wrapper').style.display = 'none';
+  }
 }
 
 /* ========================= COPIER ========================= */
@@ -477,7 +480,7 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-/* ========================= APPEL IA (Générique) ========================= */
+/* ========================= APPEL IA ========================= */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false) {
   const btn = $(btnId);
   const out = $(outId);
@@ -516,8 +519,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
       body: JSON.stringify({
         model: modelToUse,
         messages: messages,
-        temperature: isD1 ? 0.4 : 0.1
-        // AJOUTE CETTE LIGNE :
+        temperature: isD1 ? 0.4 : 0.1,
         max_tokens: 800 
       })
     });
