@@ -50,16 +50,16 @@
   body::before{
     content:"";
     position:fixed;
-    left:-26vw;       /* poussé au maximum à gauche sans toucher les neurones */
-    bottom:-22vh;
-    width:128vw;      /* grande taille conservée */
-    height:128vh;
+    left:0;                /* la boîte commence au bord gauche de l'écran */
+    bottom:-22vh;          /* même découpe en bas qu'avant */
+    width:128vw;           /* grande taille conservée */
+    height:128vh;          /* grande taille conservée */
     background-image:
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
-    /* left = aligné à gauche de la boîte (donc ~2% hors écran), vertical inchangé */
-    background-position:left 32%, left 68%;
+    /* ~1.5% de la largeur de la boîte = ~2vw hors écran = ~2% du logo coupé */
+    background-position:1.5% 32%, 1.5% 68%;
     background-size:auto 66vh, auto 54vh;  /* taille conservée */
     opacity:0.10;
     pointer-events:none;
