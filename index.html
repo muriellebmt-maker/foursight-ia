@@ -808,16 +808,55 @@ function runDefi3IA(){
   }
 
   let finalContent = "";
+  
   if (currentMode === 'vision') {
     finalContent = question;
   } else {
-    let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ').replace(/\s+/g, ' ').trim();
-    finalContent = `Voici le document :\n---\n${docPropre.substring(0, 15000)}\n---\n\n[DEMANDE DE L'UTILISATEUR]\n${question}`;
+    // 1. NETTOYAGE RADICAL
+    let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
+    docPropre = docPropre.replace(/\s+/g, ' ').trim();
+
+    // 2. SI LE TEXTE EST COURT, ON L'ENVOIE EN ENTIER
+    if (docPropre.length <= 15000) {
+      finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
+    } 
+    // 3. SI LE TEXTE EST LONG (Telma), ON DÉCOUPE AVEC OVERLAP
+    else {
+      const chunkSize = 2500;
+      const overlap = 500;
+      let chunks = [];
+      for (let i = 0; i < docPropre.length; i += (chunkSize - overlap)) {
+        chunks.push(docPropre.substring(i, i + chunkSize));
+      }
+
+      // 4. RECHERCHE SOUPLE (Fuzzy Search)
+      const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
+      const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
+      
+      let scoredChunks = chunks.map(chunk => {
+        let score = 0;
+        let chunkLower = chunk.toLowerCase();
+        motsCles.forEach(mot => {
+          if (chunkLower.includes(mot)) score += 5; 
+          else if (mot.length > 4 && chunkLower.includes(mot.substring(0, 4))) score += 2;
+        });
+        return { text: chunk, score: score };
+      });
+
+      // 5. On prend les 6 meilleurs passages
+      scoredChunks.sort((a, b) => b.score - a.score);
+      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
+
+      if (scoredChunks[0].score === 0) {
+        bestPassages = chunks.slice(0, 6).join(' ');
+      }
+
+      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article.`;
+    }
   }
   
   callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision');
 }
-
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
 loadPrompt('d2', DEFAULT_PROMPTS.d2);
 loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
