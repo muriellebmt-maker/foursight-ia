@@ -46,21 +46,21 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE BAS-GAUCHE : UN PEU PLUS À GAUCHE (~3% CACHÉ) ===== */
+  /* ===== FILIGRANE COIN BAS-GAUCHE : PLUS À GAUCHE + PLUS BAS ===== */
   body::before{
     content:"";
     position:fixed;
-    left:0;
-    bottom:-22vh;
-    width:128vw;
+    left:-2vw;          /* encore un peu plus à gauche */
+    bottom:-30vh;       /* descendu dans le coin bas de l'écran */
+    width:128vw;        /* grande taille conservée */
     height:128vh;
     background-image:
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
-    /* passe de 1.5% à 0.6% : le logo recule d'environ 1vw vers la gauche */
-    background-position:0.6% 32%, 0.6% 68%;
-    background-size:auto 66vh, auto 54vh;
+    /* aligné à gauche de la boîte (donc ~2vw coupé), vertical inchangé */
+    background-position:0% 32%, 0% 68%;
+    background-size:auto 66vh, auto 54vh;   /* taille conservée */
     opacity:0.10;
     pointer-events:none;
     z-index:0;
