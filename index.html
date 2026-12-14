@@ -35,18 +35,18 @@
     overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
     background-image:
-      radial-gradient(1100px 620px at 88% 6%, rgba(245,130,32,0.16), transparent 62%),
-      radial-gradient(1000px 600px at 8% 96%, rgba(11,18,48,0.12), transparent 62%),
-      radial-gradient(700px 450px at 70% 55%, rgba(245,51,63,0.06), transparent 65%),
-      linear-gradient(rgba(11,18,48,0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(11,18,48,0.035) 1px, transparent 1px);
+      radial-gradient(1100px 620px at 88% 6%, rgba(245,130,32,0.14), transparent 62%),
+      radial-gradient(1000px 600px at 8% 96%, rgba(11,18,48,0.10), transparent 62%),
+      radial-gradient(700px 450px at 70% 55%, rgba(245,51,63,0.05), transparent 65%),
+      linear-gradient(rgba(11,18,48,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11,18,48,0.03) 1px, transparent 1px);
     background-repeat:no-repeat, no-repeat, no-repeat, repeat, repeat;
     background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
     background-size: auto, auto, auto, 48px 48px, 48px 48px;
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE CENTRAL : LES DEUX LOGOS AGRANDIS ===== */
+  /* ===== FILIGRANE GÉANT CENTRÉ + TRÈS PEU OPAQUE ===== */
   body::after{
     content:"";
     position:fixed;
@@ -58,11 +58,11 @@
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
-    /* Centré, le premier logo légèrement au-dessus du centre, le second légèrement en-dessous */
-    background-position:center 34%, center 66%;
-    /* Taille proportionnelle à la hauteur de l'écran pour remplir la hauteur */
-    background-size:auto 42vh, auto 34vh;
-    opacity:0.16;
+    /* Centré : les deux logos occupent presque toute la hauteur */
+    background-position:center 32%, center 68%;
+    /* Taille très grande proportionnelle à l'écran */
+    background-size:auto 56vh, auto 46vh;
+    opacity:0.08;
     pointer-events:none;
     z-index:0;
   }
@@ -161,7 +161,7 @@
   @media(max-width:860px){ .grid{grid-template-columns:1fr;} }
 
   .card{
-    background:rgba(255,255,255,0.72);
+    background:rgba(255,255,255,0.74);
     border:1.5px solid var(--border-soft);
     border-radius:16px; padding:18px;
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
