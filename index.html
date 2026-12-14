@@ -27,9 +27,7 @@
   body{margin:0;background-color:var(--bg-main);color:var(--text-main);min-height:100vh;display:flex;flex-direction:column; position: relative; overflow-x: hidden;}
 
   /* Logos en filigrane (Transparents) */
-  .watermark {
-    position: fixed; pointer-events: none; z-index: 0; opacity: 0.03; /* Très transparent */
-  }
+  .watermark { position: fixed; pointer-events: none; z-index: 0; opacity: 0.03; }
   body.dark-mode .watermark { opacity: 0.05; }
   .wm-f { top: -5%; left: -5%; width: 600px; }
   .wm-out { bottom: -10%; right: -5%; width: 700px; }
@@ -42,11 +40,7 @@
   .brand .fs span{color:var(--orange)}
   .brand .tag{font-size:.65rem;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
   
-  .theme-toggle {
-    background: var(--navy-light); border: 2px solid var(--border-color); color: var(--text-main);
-    padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.8rem;
-    display: flex; align-items: center; gap: 8px; z-index: 1;
-  }
+  .theme-toggle { background: var(--navy-light); border: 2px solid var(--border-color); color: var(--text-main); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; z-index: 1; }
   .theme-toggle:hover { border-color: var(--orange); color: var(--orange); }
 
   nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--border-color);background:var(--bg-main); z-index: 1;}
@@ -64,15 +58,8 @@
   .panel h2 .accent{color:var(--orange)}
   .panel .lead{color:var(--gray);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  .action-bar {
-    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
-    background: var(--navy-light); padding: 10px; border-radius: 12px; border: 2px solid var(--border-color);
-  }
-  .btn-action {
-    flex: 1 1 auto; min-width: 150px; background: var(--card-bg); border: 2px solid var(--border-color);
-    padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--text-main);
-    transition: 0.2s; text-align: center; font-size: 0.85rem;
-  }
+  .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: var(--navy-light); padding: 10px; border-radius: 12px; border: 2px solid var(--border-color); }
+  .btn-action { flex: 1 1 auto; min-width: 150px; background: var(--card-bg); border: 2px solid var(--border-color); padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--text-main); transition: 0.2s; text-align: center; font-size: 0.85rem; }
   .btn-action:hover { border-color: var(--orange); color: var(--orange); }
   .btn-action.active { background: var(--navy); color: #FFFFFF; border-color: var(--orange); box-shadow: var(--shadow); }
   body.dark-mode .btn-action.active { background: var(--orange); color: var(--navy); }
@@ -90,7 +77,6 @@
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
 
   .card{background:var(--card-bg);border:2px solid var(--border-color);border-radius:14px;padding:16px;box-shadow: var(--shadow);display:flex;flex-direction:column}
-  
   .card-header{display:flex;justify-content:space-between;align-items:center;margin:-16px -16px 12px -16px;padding:10px 16px;background:var(--navy);color:#FFF;border-radius:12px 12px 0 0;}
   body.dark-mode .card-header { background: var(--navy-light); }
   .card-header h3{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin:0;display:flex;align-items:center;gap:8px;font-weight:800;}
@@ -137,7 +123,6 @@
 </head>
 <body>
 
-<!-- Fonds transparents (Logos) -->
 <svg class="watermark wm-f" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path d="M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z" fill="#F58220" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
   <circle cx="82" cy="82" r="11" fill="#F5333F"/>
@@ -168,11 +153,9 @@
 </nav>
 
 <main>
-  <!-- DÉFI 1 -->
   <section class="panel active" id="p1">
     <h2>Défi 1 · <span class="accent">Réponse</span><span class="red-dot">.</span></h2>
     <p class="lead">Rédaction humaine et empathique sur 3 canaux (Mail, Chat, Appel). L'IA analyse le contexte et rédige la réponse parfaite.</p>
-
     <div class="config-drawer">
       <div class="config-header" onclick="toggleConfig('d1')">
         <span>⚙️ Configuration du Prompt Système (Défi 1)</span>
@@ -183,7 +166,6 @@
         <button class="save-prompt-btn" onclick="savePrompt('d1')">💾 Sauvegarder le prompt</button>
       </div>
     </div>
-
     <div class="grid">
       <div class="card">
         <div class="card-header">
@@ -215,11 +197,9 @@
     </div>
   </section>
 
-  <!-- DÉFI 2 -->
   <section class="panel" id="p2">
     <h2>Défi 2 · <span class="accent">Simulateur de formation</span><span class="red-dot">.</span></h2>
     <p class="lead">L'IA joue le <b>client difficile et colérique</b>. Vous êtes l'<b>agent</b> : respectez la procédure. À la fin, l'IA vous note et vous donne un feedback pédagogique.</p>
-
     <div class="config-drawer">
       <div class="config-header" onclick="toggleConfig('d2')">
         <span>⚙️ Configuration du Prompt Système (Défi 2 - Client IA)</span>
@@ -230,7 +210,6 @@
         <button class="save-prompt-btn" onclick="savePrompt('d2')">💾 Sauvegarder le prompt</button>
       </div>
     </div>
-
     <div class="grid">
       <div class="card">
         <div class="card-header">
@@ -262,7 +241,6 @@
     </div>
   </section>
 
-  <!-- DÉFI 3 -->
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Knowledge Hunter</span><span class="red-dot">.</span></h2>
     <p class="lead">Posez une question sur le document. L'outil cherche l'information exacte.</p>
@@ -339,7 +317,6 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentMode = 'search';
 let currentImagesBase64 = []; 
 
-/* ========================= MODE NUIT ========================= */
 function toggleTheme() {
   document.body.classList.toggle('dark-mode');
   const isDark = document.body.classList.contains('dark-mode');
@@ -351,7 +328,6 @@ if (localStorage.getItem('theme') === 'dark') {
   $('theme-icon').textContent = '☀️';
 }
 
-/* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -361,7 +337,7 @@ document.querySelectorAll('.tab').forEach(t=>{
   };
 });
 
-/* ========================= PROMPTS ========================= */
+// Le prompt exact qui fonctionnait pour Telma / Shopmium / Starlink
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
 Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle.
@@ -403,19 +379,14 @@ Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
 # RÈGLES
 - Ne sors JAMAIS de ton rôle de client.
 - Ne donne pas de feedback pendant la conversation.`,
-  
-  // Prompt Recherche Pure (avec dictionnaire de synonymes)
-  d3_search: `# RÔLE : Extracteur de connaissances (Knowledge Hunter)
-Réponds à la question en te basant UNIQUEMENT sur le texte fourni.
+  d3_search: `# RÔLE
+Tu es un Extracteur de connaissances. Tu réponds aux questions en te basant UNIQUEMENT sur le texte fourni.
 
-# DICTIONNAIRE DE SYNONYMES (Très important)
-Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique :
+# DICTIONNAIRE DE SYNONYMES
 - "prélèvement bancaire / payer par banque" = "caution / 2 mois / 3 mois"
 - "VPN / réseau privé" = "Grand Compte / suspendre / résilier"
 - "âge / avoir quel âge" = "16 ans / 18 ans / mineur"
 - "délai / virement" = "jours ouvrés / PayPal / IBAN"
-- "déménager / pas de réseau" = "changement de domicile / service non disponible / résiliation"
-- "caution" = "dépôt de garantie"
 
 # RÈGLES ABSOLUES
 1. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte.
@@ -427,13 +398,11 @@ Le client utilise ses propres mots, le texte utilise un langage juridique. Tu do
 # FORMAT
 [Ta réponse]
 (Source : [Article])`,
-  
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
 Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
 };
 
-/* ========================= INITIALISATION DES PROMPTS ========================= */
 if(!localStorage.getItem('prompt_d1')) localStorage.setItem('prompt_d1', DEFAULT_PROMPTS.d1);
 if(!localStorage.getItem('prompt_d2')) localStorage.setItem('prompt_d2', DEFAULT_PROMPTS.d2);
 if(!localStorage.getItem('prompt_d3')) localStorage.setItem('prompt_d3', DEFAULT_PROMPTS.d3_search);
@@ -441,12 +410,9 @@ if(!localStorage.getItem('prompt_d3')) localStorage.setItem('prompt_d3', DEFAULT
 function loadPrompt(id, defaultVal) {
   $(`${id}-prompt`).value = localStorage.getItem(`prompt_${id}`) || defaultVal;
 }
-
 function savePrompt(id) {
-  const val = $(`${id}-prompt`).value;
-  localStorage.setItem(`prompt_${id}`, val);
+  localStorage.setItem(`prompt_${id}`, $(`${id}-prompt`).value);
 }
-
 function toggleConfig(id) {
   const content = $(`${id}-config`);
   const arrow = $(`${id}-arrow`);
@@ -455,7 +421,6 @@ function toggleConfig(id) {
   arrow.textContent = content.classList.contains('open') ? '▲' : '▼';
 }
 
-/* ========================= GESTION DES MODES (D3) ========================= */
 function setMode(mode, btn) {
   currentMode = mode;
   document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
@@ -495,7 +460,6 @@ function setMode(mode, btn) {
   }
 }
 
-/* ========================= COPIER ========================= */
 function copyToClipboard(elementId, btn) {
   const el = document.getElementById(elementId);
   const text = el.innerText || el.textContent;
@@ -508,7 +472,6 @@ function copyToClipboard(elementId, btn) {
   });
 }
 
-/* ========================= CHRONOMÈTRE ========================= */
 function startChrono(id) {
   const el = $(`chrono-${id}`);
   if(!el) return null;
@@ -524,7 +487,6 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-/* ========================= APPEL IA ========================= */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false) {
   const btn = $(btnId);
   const out = $(outId);
@@ -585,7 +547,6 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
   }
 }
 
-/* ========================= DÉFI 1 ========================= */
 function loadDemo1(){
   $('d1-channel').value = "mail";
   $('d1-client').value = "Je suis scandalisé ! Cela fait 3 semaines que j'attends ma commande, personne ne me répond. Ma carte bleue est le 4532 1234 5678 9012. Je veux un remboursement IMMÉDIAT !";
@@ -616,7 +577,6 @@ Réponds maintenant au client au format ${canalLabel} UNIQUEMENT.`;
   callGroq(promptSysteme, userContent, 'btn-d1', 'd1-out', 'd1', true, false);
 }
 
-/* ========================= DÉFI 2 ========================= */
 let chatHistory = [];
 let isSimuRunning = false;
 let simuChrono = null;
@@ -746,7 +706,6 @@ async function stopSimuIA() {
   }
 }
 
-/* ========================= DÉFI 3 ========================= */
 function loadDemo3(){
   $('d3-doc').value = `RÈGLEMENT INTÉRIEUR - SERVICE CLIENT (Extrait)
 Article 1 : Horaires. Le service client est ouvert du lundi au vendredi, de 9h00 à 17h30.
@@ -859,7 +818,6 @@ function runDefi3IA(){
   callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision');
 }
 
-// Chargement initial
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
 loadPrompt('d2', DEFAULT_PROMPTS.d2);
 loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
