@@ -46,20 +46,20 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE BAS-GAUCHE : ENCORE PLUS À GAUCHE + GÉANT ===== */
+  /* ===== FILIGRANE BAS-GAUCHE : LE PLUS À GAUCHE POSSIBLE, ~2% CACHÉ ===== */
   body::before{
     content:"";
     position:fixed;
-    left:-28vw;       /* poussé très à gauche (~20% coupé max) */
-    bottom:-22vh;     /* poussé en bas (~20% coupé max) */
-    width:128vw;      /* très grand */
-    height:128vh;
+    left:-2vw;        /* ~2% coupé à gauche, poussé au maximum */
+    bottom:-22vh;     /* même découpe en bas qu'avant */
+    width:128vw;      /* taille conservée */
+    height:128vh;     /* taille conservée */
     background-image:
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
     background-position:center 32%, center 68%;
-    background-size:auto 66vh, auto 54vh;
+    background-size:auto 66vh, auto 54vh;  /* taille conservée */
     opacity:0.10;
     pointer-events:none;
     z-index:0;
