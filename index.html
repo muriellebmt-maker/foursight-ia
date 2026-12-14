@@ -46,25 +46,37 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE GÉANT CENTRÉ + TRÈS PEU OPAQUE ===== */
-  body::after{
+  /* ===== FILIGRANE BAS-GAUCHE, GÉANT, COUPÉ ~20% ===== */
+  body::before{
     content:"";
     position:fixed;
-    top:50%; left:50%;
-    transform:translate(-50%,-50%);
-    width:100vw;
-    height:100vh;
+    left:-9vw;        /* coupé à gauche (~20% max) */
+    bottom:-12vh;     /* coupé en bas (~20% max) */
+    width:78vw;
+    height:78vh;
     background-image:
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
-    /* Centré : les deux logos occupent presque toute la hauteur */
     background-position:center 32%, center 68%;
-    /* Taille très grande proportionnelle à l'écran */
-    background-size:auto 56vh, auto 46vh;
-    opacity:0.08;
+    background-size:auto 42vh, auto 34vh;
+    opacity:0.10;
     pointer-events:none;
     z-index:0;
+  }
+
+  /* ===== CANVAS NEURONES À DROITE ===== */
+  #neural-canvas{
+    position:fixed;
+    right:-2vw;
+    bottom:-4vh;
+    width:58vw;
+    height:82vh;
+    pointer-events:none;
+    z-index:0;
+    opacity:0.75;
+    mask-image: linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
   }
 
   header{
@@ -324,9 +336,12 @@
 </head>
 <body>
 
+<!-- Canvas neurones à droite -->
+<canvas id="neural-canvas"></canvas>
+
 <header>
   <div class="brand">
-    <img src="logo.png" alt="Outsourcia" onerror="this.outerHTML='<svg viewBox=\'0 0 100 100\' height=\'38\'><path d=\'M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z\' fill=\'#F58220\'/><circle cx=\'82\' cy=\'82\' r=\'8\' fill=\'#F5333F\'/></svg>'">
+    <img src="logo-outsourcia.png" alt="Outsourcia" onerror="this.outerHTML='<svg viewBox=\'0 0 100 100\' height=\'38\'><path d=\'M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z\' fill=\'#F58220\'/><circle cx=\'82\' cy=\'82\' r=\'8\' fill=\'#F5333F\'/></svg>'">
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
@@ -1022,6 +1037,188 @@ function runDefi3IA(){
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
 loadPrompt('d2', DEFAULT_PROMPTS.d2);
 loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
+
+/* ============================================================
+   RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
+   ============================================================ */
+(function initNeurons(){
+  const canvas = document.getElementById('neural-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Couleurs de la palette
+  const CYAN = '45, 212, 191';
+  const ORANGE = '245, 130, 32';
+  const RED = '245, 51, 63';
+
+  // Configuration du graphe
+  const NODE_COUNT = 26;
+  const nodes = [];
+  const edges = [];
+  let hubIndex = 0;
+
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function buildGraph(){
+    nodes.length = 0; edges.length = 0;
+    const cx = W * 0.62, cy = H * 0.50;
+
+    // Cœur central orange
+    nodes.push({
+      x: cx, y: cy, baseX: cx, baseY: cy,
+      r: 14, vx: 0, vy: 0, hub: true, phase: Math.random()*Math.PI*2
+    });
+    hubIndex = 0;
+
+    // Anneaux de nœuds autour du cœur
+    for(let i = 0; i < NODE_COUNT; i++){
+      const ring = i < 8 ? 1 : (i < 18 ? 2 : 3);
+      const angle = (i / (ring === 1 ? 8 : (ring === 2 ? 10 : 8))) * Math.PI * 2 + Math.random()*0.5;
+      const dist = (ring === 1 ? 0.20 : ring === 2 ? 0.36 : 0.50) * Math.min(W, H);
+      const x = cx + Math.cos(angle) * dist * (0.9 + Math.random()*0.2);
+      const y = cy + Math.sin(angle) * dist * (0.9 + Math.random()*0.2);
+      nodes.push({
+        x, y, baseX: x, baseY: y,
+        r: 3 + Math.random()*3.5,
+        vx: (Math.random()-0.5)*0.15,
+        vy: (Math.random()-0.5)*0.15,
+        hub: false,
+        phase: Math.random()*Math.PI*2
+      });
+    }
+
+    // Relier chaque nœud à ses 2-3 plus proches
+    for(let i = 0; i < nodes.length; i++){
+      const dists = [];
+      for(let j = 0; j < nodes.length; j++){
+        if(i === j) continue;
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        dists.push({ j, d: Math.hypot(dx, dy) });
+      }
+      dists.sort((a,b) => a.d - b.d);
+      const links = i === 0 ? 5 : (i < 9 ? 3 : 2);
+      dists.slice(0, links).forEach(({j}) => {
+        if(!edges.some(e => (e.a === i && e.b === j) || (e.a === j && e.b === i))){
+          edges.push({ a: i, b: j, pulse: Math.random(), speed: 0.003 + Math.random()*0.004 });
+        }
+      });
+    }
+  }
+
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+
+    // 1) Lignes (liaisons)
+    edges.forEach(e => {
+      const a = nodes[e.a], b = nodes[e.b];
+      if(!a || !b) return;
+      const isHubLink = (e.a === hubIndex || e.b === hubIndex);
+      const alpha = isHubLink ? 0.45 : 0.28;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = isHubLink
+        ? `rgba(${ORANGE}, ${alpha})`
+        : `rgba(${CYAN}, ${alpha})`;
+      ctx.lineWidth = isHubLink ? 1.8 : 1.1;
+      ctx.stroke();
+
+      // Impulsion lumineuse le long du lien
+      e.pulse += e.speed;
+      if(e.pulse > 1) e.pulse -= 1;
+      const px = a.x + (b.x - a.x) * e.pulse;
+      const py = a.y + (b.y - a.y) * e.pulse;
+      ctx.beginPath();
+      ctx.arc(px, py, isHubLink ? 2.4 : 1.6, 0, Math.PI*2);
+      ctx.fillStyle = isHubLink
+        ? `rgba(${ORANGE}, 0.95)`
+        : `rgba(${CYAN}, 0.85)`;
+      ctx.shadowColor = isHubLink ? `rgba(${ORANGE},1)` : `rgba(${CYAN},1)`;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    // 2) Nœuds
+    nodes.forEach((n, i) => {
+      const pulse = 1 + Math.sin(t*0.002 + n.phase) * 0.18;
+
+      if(n.hub){
+        // Halo orange + cœur
+        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3.2 * pulse);
+        grad.addColorStop(0, `rgba(${ORANGE}, 0.85)`);
+        grad.addColorStop(0.35, `rgba(${ORANGE}, 0.35)`);
+        grad.addColorStop(1, `rgba(${ORANGE}, 0)`);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 3.2 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
+        ctx.fillStyle = '#FFD2A3';
+        ctx.shadowColor = `rgba(${ORANGE}, 1)`;
+        ctx.shadowBlur = 25;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 0.55 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = '#FFF3E6';
+        ctx.fill();
+      } else {
+        // Nœud cyan + léger halo
+        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 2.6 * pulse);
+        grad.addColorStop(0, `rgba(${CYAN}, 0.55)`);
+        grad.addColorStop(1, `rgba(${CYAN}, 0)`);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 2.6 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${CYAN}, 0.95)`;
+        ctx.shadowColor = `rgba(${CYAN}, 1)`;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Rare nœud rouge (accent)
+        if(i % 7 === 0){
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * 0.55, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(${RED}, 0.95)`;
+          ctx.fill();
+        }
+      }
+
+      // Dérive douce
+      n.x += n.vx;
+      n.y += n.vy;
+      if(Math.abs(n.x - n.baseX) > 22) n.vx *= -1;
+      if(Math.abs(n.y - n.baseY) > 22) n.vy *= -1;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  buildGraph();
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', () => {
+    resize();
+    buildGraph();
+  });
+})();
 </script>
 </body>
 </html>
