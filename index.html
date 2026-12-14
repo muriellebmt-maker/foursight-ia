@@ -16,41 +16,56 @@
     --shadow: 0 4px 20px rgba(11,18,48,0.08);
   }
 
-  /* Mode Nuit */
+  /* Mode Nuit - Bordures adoucies */
   body.dark-mode {
-    --bg-main: #060B1F; --text-main: #E8EDF7; --navy-light: #1E2A55;
-    --card-bg: #0B1230; --border-color: #F58220; --gray: #94A3B8;
+    --bg-main: #060B1F; 
+    --text-main: #E8EDF7; 
+    --navy-light: #1E2A55;
+    --card-bg: #0B1230; 
+    --border-color: #334155; /* Gris bleuté au lieu de l'orange fluo */
+    --gray: #94A3B8;
     --shadow: 0 4px 20px rgba(0,0,0,0.4);
   }
 
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif; transition: background-color 0.3s, color 0.3s, border-color 0.3s;}
-  body{margin:0;background-color:var(--bg-main);color:var(--text-main);min-height:100vh;display:flex;flex-direction:column; position: relative; overflow-x: hidden;}
-
-  /* Logos en filigrane (Transparents) */
-  .watermark { position: fixed; pointer-events: none; z-index: 0; opacity: 0.03; }
-  body.dark-mode .watermark { opacity: 0.05; }
-  .wm-f { top: -5%; left: -5%; width: 600px; }
-  .wm-out { bottom: -10%; right: -5%; width: 700px; }
+  body{
+    margin:0;
+    background-color:var(--bg-main);
+    color:var(--text-main);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position: relative;
+    overflow-x: hidden;
+    /* Logos en filigrane via background-image */
+    background-image: 
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' opacity='0.06'%3E%3Cpath d='M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z' fill='%23F58220' stroke='%23FFFFFF' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='82' cy='82' r='11' fill='%23F5333F'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' opacity='0.06'%3E%3Cpath d='M 100 10 C 50 10 10 50 10 100 C 10 150 50 190 100 190 C 150 190 190 150 190 100 C 190 85 185 70 175 60 L 160 75 C 165 85 170 92 170 100 C 170 138 138 170 100 170 C 62 170 30 138 30 100 C 30 62 62 30 100 30 C 115 30 130 35 140 45 L 150 30 C 135 20 118 10 100 10 Z' fill='%23F58220'/%3E%3Ccircle cx='100' cy='100' r='30' fill='%23F5333F'/%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat;
+    background-position: -100px -100px, calc(100% + 100px) calc(100% + 100px);
+    background-size: 600px, 700px;
+    background-attachment: fixed;
+  }
 
   header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:2px solid var(--border-color);background:var(--card-bg);position:sticky;top:0;z-index:10;box-shadow: var(--shadow);}
-  .brand{display:flex;align-items:center;gap:16px; z-index: 1;}
+  .brand{display:flex;align-items:center;gap:16px;}
   .brand img { height: 40px; }
   .brand .sep{width:2px;height:35px;background:var(--border-color);border-radius:2px}
   .brand .fs{font-weight:800;font-size:1.15rem;letter-spacing:.5px;line-height:1.1;}
   .brand .fs span{color:var(--orange)}
   .brand .tag{font-size:.65rem;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
   
-  .theme-toggle { background: var(--navy-light); border: 2px solid var(--border-color); color: var(--text-main); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; z-index: 1; }
+  .theme-toggle { background: var(--navy-light); border: 2px solid var(--border-color); color: var(--text-main); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 8px; }
   .theme-toggle:hover { border-color: var(--orange); color: var(--orange); }
 
-  nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--border-color);background:var(--bg-main); z-index: 1;}
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--border-color);background:var(--bg-main);}
   @media(max-width:860px){nav.tabs{grid-template-columns:1fr}}
   .tab{background:var(--navy-light);border:2px solid var(--border-color);color:var(--text-main);padding:12px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
   .tab:hover{border-color:var(--orange)}
   .tab.active{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border-color:var(--border-color);box-shadow:var(--shadow);}
   .tab .num{background:var(--navy);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#FFFFFF;font-weight:800;}
 
-  main{padding:22px 28px;max-width:1280px;margin:0 auto;width:100%;flex:1; z-index: 1;}
+  main{padding:22px 28px;max-width:1280px;margin:0 auto;width:100%;flex:1; position: relative; z-index: 1;}
   .panel{display:none;animation:fade .25s ease}
   .panel.active{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -116,21 +131,12 @@
   .msg.system{background:#FEF2F2;color:var(--red);border:1px solid var(--red);align-self:center;font-size:.75rem;padding:4px 10px;border-radius:99px;}
   .chat-input-row{display:flex;gap:8px;}
 
-  footer{padding:16px 28px;color:var(--gray);font-size:.75rem;text-align:center;background:var(--card-bg);margin-top:24px;font-weight:500;border-top:2px solid var(--border-color); z-index: 1;}
+  footer{padding:16px 28px;color:var(--gray);font-size:.75rem;text-align:center;background:var(--card-bg);margin-top:24px;font-weight:500;border-top:2px solid var(--border-color);}
   footer b{color:var(--orange)}
   footer .r{color:var(--red)}
 </style>
 </head>
 <body>
-
-<svg class="watermark wm-f" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z" fill="#F58220" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="82" cy="82" r="11" fill="#F5333F"/>
-</svg>
-<svg class="watermark wm-out" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M 100 10 C 50 10 10 50 10 100 C 10 150 50 190 100 190 C 150 190 190 150 190 100 C 190 85 185 70 175 60 L 160 75 C 165 85 170 92 170 100 C 170 138 138 170 100 170 C 62 170 30 138 30 100 C 30 62 62 30 100 30 C 115 30 130 35 140 45 L 150 30 C 135 20 118 10 100 10 Z" fill="#F58220"/>
-  <circle cx="100" cy="100" r="30" fill="#F5333F"/>
-</svg>
 
 <header>
   <div class="brand">
@@ -337,7 +343,6 @@ document.querySelectorAll('.tab').forEach(t=>{
   };
 });
 
-// Le prompt exact qui fonctionnait pour Telma / Shopmium / Starlink
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
 Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle.
@@ -810,16 +815,12 @@ function runDefi3IA(){
   if (currentMode === 'vision') {
     finalContent = question;
   } else {
-    // 1. NETTOYAGE RADICAL
     let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
     docPropre = docPropre.replace(/\s+/g, ' ').trim();
 
-    // 2. SI LE TEXTE EST COURT, ON L'ENVOIE EN ENTIER
     if (docPropre.length <= 15000) {
       finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
-    } 
-    // 3. SI LE TEXTE EST LONG (Telma), ON DÉCOUPE AVEC OVERLAP
-    else {
+    } else {
       const chunkSize = 2500;
       const overlap = 500;
       let chunks = [];
@@ -827,7 +828,6 @@ function runDefi3IA(){
         chunks.push(docPropre.substring(i, i + chunkSize));
       }
 
-      // 4. RECHERCHE SOUPLE (Fuzzy Search)
       const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
       const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
       
@@ -841,7 +841,6 @@ function runDefi3IA(){
         return { text: chunk, score: score };
       });
 
-      // 5. On prend les 6 meilleurs passages
       scoredChunks.sort((a, b) => b.score - a.score);
       let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
