@@ -11,140 +11,154 @@
   :root{
     --navy:#0B1230; --navy-deep:#060B1F; --navy-mid:#1E2A55; --navy-light:#E8EDF7;
     --orange:#F58220; --orange-l:#FFA65C; --orange-d:#D96B0E;
-    --red:#F5333F; --gray:#64748B; --bg-main:#FFFFFF;
+    --red:#F5333F; --gray:#64748B; --bg-main:#FFFFFF; --text-main:#0B1230;
+    --card-bg:#FFFFFF; --border-color:#1E2A55;
+    --shadow: 0 4px 20px rgba(11,18,48,0.08);
   }
-  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-  body{margin:0;background-color:var(--bg-main);color:var(--navy);min-height:100vh;display:flex;flex-direction:column}
 
-  header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:3px solid var(--navy);background:var(--bg-main);position:sticky;top:0;z-index:10;box-shadow: 0 4px 12px rgba(11,18,48,0.08);}
-  .brand{display:flex;align-items:center;gap:16px}
-  .brand .sep{width:3px;height:40px;background:var(--navy);border-radius:2px}
-  .brand .fs{font-weight:800;font-size:1.15rem;letter-spacing:.5px;line-height:1.1;color:var(--navy)}
+  /* Mode Nuit */
+  body.dark-mode {
+    --bg-main: #060B1F; --text-main: #E8EDF7; --navy-light: #1E2A55;
+    --card-bg: #0B1230; --border-color: #F58220; --gray: #94A3B8;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif; transition: background-color 0.3s, color 0.3s, border-color 0.3s;}
+  body{margin:0;background-color:var(--bg-main);color:var(--text-main);min-height:100vh;display:flex;flex-direction:column; position: relative; overflow-x: hidden;}
+
+  /* Logos en filigrane (Transparents) */
+  .watermark {
+    position: fixed; pointer-events: none; z-index: 0; opacity: 0.03; /* Très transparent */
+  }
+  body.dark-mode .watermark { opacity: 0.05; }
+  .wm-f { top: -5%; left: -5%; width: 600px; }
+  .wm-out { bottom: -10%; right: -5%; width: 700px; }
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:2px solid var(--border-color);background:var(--card-bg);position:sticky;top:0;z-index:10;box-shadow: var(--shadow);}
+  .brand{display:flex;align-items:center;gap:16px; z-index: 1;}
+  .brand img { height: 40px; }
+  .brand .sep{width:2px;height:35px;background:var(--border-color);border-radius:2px}
+  .brand .fs{font-weight:800;font-size:1.15rem;letter-spacing:.5px;line-height:1.1;}
   .brand .fs span{color:var(--orange)}
-  .brand .tag{font-size:.65rem;color:var(--navy-mid);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
-  .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+  .brand .tag{font-size:.65rem;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+  
+  .theme-toggle {
+    background: var(--navy-light); border: 2px solid var(--border-color); color: var(--text-main);
+    padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 0.8rem;
+    display: flex; align-items: center; gap: 8px; z-index: 1;
+  }
+  .theme-toggle:hover { border-color: var(--orange); color: var(--orange); }
 
-  nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--navy);background:var(--bg-main);}
+  nav.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:16px 28px;border-bottom:2px solid var(--border-color);background:var(--bg-main); z-index: 1;}
   @media(max-width:860px){nav.tabs{grid-template-columns:1fr}}
-  .tab{background:var(--navy-light);border:2px solid var(--navy);color:var(--navy);padding:12px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
-  .tab:hover{background:#D5DEEF;border-color:var(--orange)}
-  .tab.active{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border-color:var(--navy);box-shadow:0 4px 12px -4px var(--orange);}
+  .tab{background:var(--navy-light);border:2px solid var(--border-color);color:var(--text-main);padding:12px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+  .tab:hover{border-color:var(--orange)}
+  .tab.active{background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border-color:var(--border-color);box-shadow:var(--shadow);}
   .tab .num{background:var(--navy);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;color:#FFFFFF;font-weight:800;}
-  .tab.active .num{background:rgba(255,255,255,0.3);color:#FFFFFF}
 
-  main{padding:22px 28px;max-width:1280px;margin:0 auto;width:100%;flex:1}
+  main{padding:22px 28px;max-width:1280px;margin:0 auto;width:100%;flex:1; z-index: 1;}
   .panel{display:none;animation:fade .25s ease}
   .panel.active{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .panel h2{margin:0 0 4px;font-size:1.3rem;color:var(--navy)}
+  .panel h2{margin:0 0 4px;font-size:1.3rem;}
   .panel h2 .accent{color:var(--orange)}
-  .panel h2 .red-dot{color:var(--red)}
-  .panel .lead{color:var(--navy-mid);font-size:.85rem;margin:0 0 18px;font-weight:500}
+  .panel .lead{color:var(--gray);font-size:.85rem;margin:0 0 18px;font-weight:500}
 
-  /* Boutons d'action BPO (D3) */
   .action-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
-    background: var(--navy-light);
-    padding: 10px;
-    border-radius: 12px;
-    border: 2px solid var(--navy);
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+    background: var(--navy-light); padding: 10px; border-radius: 12px; border: 2px solid var(--border-color);
   }
   .btn-action {
-    flex: 1 1 auto;
-    min-width: 120px;
-    background: #FFFFFF;
-    border: 2px solid var(--navy);
-    padding: 10px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
-    color: var(--navy);
-    transition: 0.2s;
-    text-align: center;
-    font-size: 0.75rem;
-    position: relative;
-    z-index: 5;
+    flex: 1 1 auto; min-width: 150px; background: var(--card-bg); border: 2px solid var(--border-color);
+    padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 700; color: var(--text-main);
+    transition: 0.2s; text-align: center; font-size: 0.85rem;
   }
-  .btn-action:hover { border-color: var(--orange); color: var(--orange-d); }
-  .btn-action.active {
-    background: var(--navy);
-    color: #FFFFFF;
-    border-color: var(--orange);
-    box-shadow: 0 4px 10px -2px rgba(11,18,48,0.3);
-  }
+  .btn-action:hover { border-color: var(--orange); color: var(--orange); }
+  .btn-action.active { background: var(--navy); color: #FFFFFF; border-color: var(--orange); box-shadow: var(--shadow); }
+  body.dark-mode .btn-action.active { background: var(--orange); color: var(--navy); }
 
-  .config-drawer{margin-bottom:20px;background:#F8FAFC;border:2px solid var(--navy);border-radius:12px;overflow:hidden}
-  .config-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;background:var(--navy-light);font-weight:700;font-size:.85rem;color:var(--navy);transition:.2s}
-  .config-header:hover{background:#D5DEEF}
-  .config-content{display:none;padding:16px;border-top:2px solid var(--navy);}
+  .config-drawer{margin-bottom:20px;background:var(--navy-light);border:2px solid var(--border-color);border-radius:12px;overflow:hidden}
+  .config-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;font-weight:700;font-size:.85rem;transition:.2s}
+  .config-header:hover{background:rgba(0,0,0,0.05)}
+  .config-content{display:none;padding:16px;border-top:2px solid var(--border-color);}
   .config-content.open{display:block}
-  textarea.config-area{width:100%;background:#FFFFFF;border:1px solid var(--navy-mid);border-radius:8px;padding:10px;font-size:.8rem;font-family:monospace;color:var(--navy);min-height:120px;resize:vertical}
+  textarea.config-area{width:100%;background:var(--card-bg);border:1px solid var(--border-color);border-radius:8px;padding:10px;font-size:.8rem;font-family:monospace;color:var(--text-main);min-height:120px;resize:vertical}
   .save-prompt-btn{margin-top:10px;background:var(--navy);color:#FFF;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;font-size:.75rem;transition:.2s}
-  .save-prompt-btn:hover{background:var(--navy-mid)}
+  .save-prompt-btn:hover{background:var(--orange)}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
 
-  .card{background:#FFFFFF;border:2px solid var(--navy);border-radius:14px;padding:16px;box-shadow: 0 4px 12px rgba(11,18,48,0.08);display:flex;flex-direction:column}
+  .card{background:var(--card-bg);border:2px solid var(--border-color);border-radius:14px;padding:16px;box-shadow: var(--shadow);display:flex;flex-direction:column}
   
-  .card-header{display:flex;justify-content:space-between;align-items:center;margin:-16px -16px 12px -16px;padding:10px 16px;background:var(--navy);border-radius:12px 12px 0 0;}
-  .card-header h3{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:#FFFFFF;margin:0;display:flex;align-items:center;gap:8px;font-weight:800;}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin:-16px -16px 12px -16px;padding:10px 16px;background:var(--navy);color:#FFF;border-radius:12px 12px 0 0;}
+  body.dark-mode .card-header { background: var(--navy-light); }
+  .card-header h3{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;margin:0;display:flex;align-items:center;gap:8px;font-weight:800;}
   .card-header h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;}
   
-  .btn-copy{background:rgba(255,255,255,0.15);color:#FFFFFF;border:1px solid rgba(255,255,255,0.3);padding:4px 10px;border-radius:6px;font-size:.7rem;cursor:pointer;transition:.2s;font-weight:700;display:flex;align-items:center;gap:4px;}
+  .btn-copy{background:rgba(255,255,255,0.15);color:#FFFFFF;border:1px solid rgba(255,255,255,0.3);padding:4px 10px;border-radius:6px;font-size:.7rem;cursor:pointer;transition:.2s;font-weight:700;}
   .btn-copy:hover{background:var(--orange);border-color:var(--orange);}
   .btn-copy.success{background:#10B981;border-color:#10B981;}
 
-  .chrono{background:var(--navy-mid);color:var(--orange-l);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;display:inline-block;}
+  .chrono{background:var(--navy-mid);color:var(--orange-l);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;}
   .chrono.active{animation:pulse 1s infinite alternate;color:#FFFFFF;background:var(--orange-d);}
   @keyframes pulse{from{opacity:1}to{opacity:0.6}}
 
-  label{display:block;font-size:.75rem;color:var(--navy);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-  textarea,input,select{width:100%;background:#FFFFFF;border:2px solid var(--navy-mid);border-radius:10px;color:var(--navy);padding:11px;font-size:.9rem;font-family:inherit;resize:vertical;outline:none;transition:.15s;font-weight:500;}
+  label{display:block;font-size:.75rem;color:var(--text-main);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  textarea,input,select{width:100%;background:var(--bg-main);border:2px solid var(--border-color);border-radius:10px;color:var(--text-main);padding:11px;font-size:.9rem;font-family:inherit;resize:vertical;outline:none;transition:.15s;font-weight:500;}
   textarea:focus,input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,130,32,.2);}
   textarea{min-height:88px}
 
-  button.cta{margin-top:14px;width:100%;background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border:2px solid var(--navy);padding:13px 18px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;letter-spacing:.3px;transition:.15s;box-shadow:0 4px 12px -4px var(--orange);}
+  button.cta{margin-top:14px;width:100%;background:linear-gradient(135deg,var(--orange),var(--orange-d));color:#FFFFFF;border:2px solid var(--border-color);padding:13px 18px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;transition:.15s;box-shadow:var(--shadow);}
   button.cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
   button.cta:disabled{opacity:0.6;cursor:not-allowed;transform:none}
-  button.ghost{margin-top:8px;width:100%;background:var(--navy-light);color:var(--navy);border:2px dashed var(--navy);padding:9px;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:700;}
-  button.ghost:hover{background:#D5DEEF;border-color:var(--orange);color:var(--orange-d)}
+  button.ghost{margin-top:8px;width:100%;background:var(--navy-light);color:var(--text-main);border:2px dashed var(--border-color);padding:9px;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:700;}
+  button.ghost:hover{border-color:var(--orange);color:var(--orange)}
 
   .file-upload-wrapper {margin-top: 8px; display: flex; align-items: center; gap: 10px;}
-  .file-upload-label {background: var(--navy-light); color: var(--navy); border: 2px dashed var(--navy); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; font-weight: 700; text-align: center; transition: 0.2s; flex: 1;}
-  .file-upload-label:hover {background: #D5DEEF; border-color: var(--orange); color: var(--orange-d);}
+  .file-upload-label {background:var(--navy-light);color:var(--text-main);border:2px dashed var(--border-color);padding:10px;border-radius:8px;cursor:pointer;font-size:.75rem;font-weight:700;text-align:center;transition:.2s;flex:1;}
+  .file-upload-label:hover{border-color:var(--orange);color:var(--orange)}
   input[type="file"] {display: none;}
 
-  .out{white-space:pre-wrap;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--navy);font-weight:500;flex:1}
+  .out{white-space:pre-wrap;background:var(--bg-main);border:2px solid var(--border-color);border-radius:10px;padding:14px;min-height:150px;font-size:.9rem;line-height:1.6;color:var(--text-main);font-weight:500;flex:1}
   .out.empty{color:var(--gray);font-style:italic;font-weight:400}
 
-  .chat-container{display:flex;flex-direction:column;height:350px;background:#FFFFFF;border:2px solid var(--navy);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
+  .chat-container{display:flex;flex-direction:column;height:350px;background:var(--bg-main);border:2px solid var(--border-color);border-radius:10px;padding:14px;overflow-y:auto;margin-bottom:10px;}
   .msg{padding:8px 12px;border-radius:8px;margin-bottom:8px;max-width:80%;font-size:.85rem;line-height:1.4;}
-  .msg.client{background:var(--navy-light);color:var(--navy);align-self:flex-start;border-bottom-left-radius:0;}
+  .msg.client{background:var(--navy-light);color:var(--text-main);align-self:flex-start;border-bottom-left-radius:0;}
   .msg.agent{background:var(--navy);color:#FFFFFF;align-self:flex-end;border-bottom-right-radius:0;}
-  .msg.system{background:#FEF2F2;color:#F5333F;border:1px solid #F5333F;align-self:center;font-size:.75rem;padding:4px 10px;border-radius:99px;}
+  .msg.system{background:#FEF2F2;color:var(--red);border:1px solid var(--red);align-self:center;font-size:.75rem;padding:4px 10px;border-radius:99px;}
   .chat-input-row{display:flex;gap:8px;}
 
-  footer{padding:16px 28px;color:#FFFFFF;font-size:.75rem;text-align:center;background:var(--navy);margin-top:24px;font-weight:500;border-top:3px solid var(--orange);}
-  footer b{color:var(--orange-l)}
+  footer{padding:16px 28px;color:var(--gray);font-size:.75rem;text-align:center;background:var(--card-bg);margin-top:24px;font-weight:500;border-top:2px solid var(--border-color); z-index: 1;}
+  footer b{color:var(--orange)}
   footer .r{color:var(--red)}
 </style>
 </head>
 <body>
 
+<!-- Fonds transparents (Logos) -->
+<svg class="watermark wm-f" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z" fill="#F58220" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="82" cy="82" r="11" fill="#F5333F"/>
+</svg>
+<svg class="watermark wm-out" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M 100 10 C 50 10 10 50 10 100 C 10 150 50 190 100 190 C 150 190 190 150 190 100 C 190 85 185 70 175 60 L 160 75 C 165 85 170 92 170 100 C 170 138 138 170 100 170 C 62 170 30 138 30 100 C 30 62 62 30 100 30 C 115 30 130 35 140 45 L 150 30 C 135 20 118 10 100 10 Z" fill="#F58220"/>
+  <circle cx="100" cy="100" r="30" fill="#F5333F"/>
+</svg>
+
 <header>
   <div class="brand">
-    <img src="logo.png" alt="Outsourcia" style="height:42px; object-fit:contain;" onerror="this.outerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 700 190\' height=\'42\'><path fill=\'#F58220\' d=\'M95 20c-41 0-75 33.5-75 75s34 75 75 75 75-33.5 75-75c0-10-2-19.5-5.7-28.2l-18.6 8.2c2.4 6.2 3.7 13 3.7 20 0 30-24.3 54.5-54.4 54.5S40.6 125 40.6 95 64.9 40.5 95 40.5c6.6 0 13 1.2 18.9 3.4l8.4-18.6C112.6 21.8 103.9 20 95 20z\'/><path fill=\'#F58220\' d=\'M130.4 48.3c-5.2-9-12.4-16.7-21-22.4l-9.3 18.1c5.7 3.8 10.5 8.9 13.9 14.8l16.4-10.5z\'/><circle cx=\'95\' cy=\'95\' r=\'22\' fill=\'#F5333F\'/><text x=\'200\' y=\'105\' font-family=\'Arial Black\' font-weight=\'900\' font-size=\'92\' fill=\'#0B1230\' letter-spacing=\'-2\'>outsourcia</text><circle cx=\'648\' cy=\'40\' r=\'9\' fill=\'#F5333F\'/><text x=\'205\' y=\'160\' font-family=\'Arial\' font-size=\'34\' fill=\'#9AA3B2\'>Customer Obsession</text></svg>'">
+    <img src="logo.png" alt="Outsourcia" onerror="this.outerHTML='<svg viewBox=\'0 0 100 100\' height=\'40\'><path d=\'M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z\' fill=\'#F58220\'/><circle cx=\'82\' cy=\'82\' r=\'8\' fill=\'#F5333F\'/></svg>'">
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
-      <div class="tag">Intelligent Customer response & quality control<span class="dot"></span></div>
+      <div class="tag">Knowledge Hunter</div>
     </div>
   </div>
-  <div style="font-size:.75rem;color:var(--navy-mid);font-weight:700;">🎯 Hackathon · 3 Défis</div>
+  <button class="theme-toggle" onclick="toggleTheme()">
+    <span id="theme-icon">🌙</span> Mode Nuit
+  </button>
 </header>
 
 <nav class="tabs">
@@ -183,11 +197,11 @@
           <option value="appel">📞 Appel (script téléphonique)</option>
         </select>
         <label>Message client</label>
-        <textarea id="d1-client" placeholder="Ex: Je suis scandalisé, vous n'avez aucune considération..."></textarea>
+        <textarea id="d1-client" placeholder="Ex: Je suis scandalisé..."></textarea>
         <label>Réponse brute de l'équipe</label>
-        <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai, relisez les CGV."></textarea>
+        <textarea id="d1-brut" placeholder="Ex: Non, c'est hors délai."></textarea>
         <label>Règle / contexte (optionnel)</label>
-        <input id="d1-ctx" placeholder="Ex: CGV art.7 — délai de rétractation 14 jours">
+        <input id="d1-ctx" placeholder="Ex: CGV art.7 — délai de 14 jours">
         <button class="cta" id="btn-d1" onclick="runDefi1IA()">✨ Générer la réponse avec l'IA</button>
         <button class="ghost" onclick="loadDemo1()">📎 Charger un cas de crash-test jury</button>
       </div>
@@ -223,8 +237,8 @@
           <h3>🎭 Simulation (l'IA = client · vous = agent)</h3>
           <span class="chrono" id="chrono-d2">0.00s</span>
         </div>
-        <label>Procédure / Règles que l'AGENT doit respecter (Obligatoire)</label>
-        <textarea id="d2-procedure" placeholder="Ex: Article 1 : Le délai de rétractation est de 14 jours. Article 2 : Aucun geste commercial n'est autorisé sans validation du manager."></textarea>
+        <label>Procédure / Règles à respecter (Obligatoire)</label>
+        <textarea id="d2-procedure" placeholder="Ex: Article 1 : Délai de rétractation 14 jours..."></textarea>
         <button class="ghost" onclick="loadDemo2()">📎 Charger une procédure de test</button>
         <div class="chat-container" id="chat-box" style="margin-top:15px;">
           <div class="msg client">En attente du démarrage...</div>
@@ -234,13 +248,13 @@
           <button class="cta" id="btn-chat" style="width:auto; margin-top:0; padding:11px 20px;" onclick="sendChatIA()" disabled>Envoyer</button>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">
-          <button class="cta" id="btn-start" onclick="startSimuIA()" style="background:var(--navy); border-color:var(--navy);">🚀 Démarrer la simulation</button>
+          <button class="cta" id="btn-start" onclick="startSimuIA()" style="background:var(--navy); border-color:var(--border-color);">🚀 Démarrer la simulation</button>
           <button class="ghost" id="btn-stop" onclick="stopSimuIA()" disabled style="margin-top:0;">🛑 Terminer (Bilan)</button>
         </div>
       </div>
       <div class="card">
         <div class="card-header">
-          <h3>📋 Bilan Formateur (évaluation de l'AGENT)</h3>
+          <h3>📋 Bilan Formateur</h3>
           <button class="btn-copy" onclick="copyToClipboard('d2-out', this)">📋 Copier</button>
         </div>
         <div class="out empty" id="d2-out">Le bilan pédagogique apparaîtra ici…</div>
@@ -250,17 +264,12 @@
 
   <!-- DÉFI 3 -->
   <section class="panel" id="p3">
-    <h2>Défi 3 · <span class="accent">Boîte à outils BPO</span><span class="red-dot">.</span></h2>
-    <p class="lead">Sélectionnez une action, collez le texte ou l'e-mail du client, et l'IA fait le reste.</p>
+    <h2>Défi 3 · <span class="accent">Knowledge Hunter</span><span class="red-dot">.</span></h2>
+    <p class="lead">Posez une question sur le document. L'outil cherche, extrait, classe ou traduit intelligemment selon votre demande.</p>
 
     <div class="action-bar" id="action-bar">
-      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche</button>
-      <button class="btn-action" onclick="setMode('classify', this)">📦 Classification</button>
-      <button class="btn-action" onclick="setMode('extract', this)">🏷️ Extraction CRM</button>
-      <button class="btn-action" onclick="setMode('dispatch', this)">✉️ Dispatching</button>
-      <button class="btn-action" onclick="setMode('summarize', this)">📊 Résumé</button>
-      <button class="btn-action" onclick="setMode('translate', this)">🌍 Traduction</button>
-      <button class="btn-action" onclick="setMode('vision', this)">📄 Transcription</button>
+      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche & Analyse</button>
+      <button class="btn-action" onclick="setMode('vision', this)">📄 Transcription (Scan / Image)</button>
     </div>
 
     <div class="config-drawer">
@@ -295,7 +304,7 @@
           </label>
           <input type="file" id="image-upload" accept="image/*, .pdf" onchange="handleImageUpload(event)">
           <span id="image-name" style="font-size:0.75rem; color:var(--gray); margin-top:5px;">Aucun fichier</span>
-          <img id="image-preview" style="max-width: 100%; max-height: 150px; border-radius: 8px; border: 2px solid var(--navy); display: none; margin-top: 10px;">
+          <img id="image-preview" style="max-width: 100%; max-height: 150px; border-radius: 8px; border: 2px solid var(--border-color); display: none; margin-top: 10px;">
         </div>
 
         <textarea id="d3-doc" style="height: 180px; margin-top:8px;" placeholder="Collez ici le texte..."></textarea>
@@ -303,10 +312,10 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 id="d3-title-instruction">❓ Instruction</h3>
+          <h3 id="d3-title-instruction">❓ Instruction / Question</h3>
         </div>
-        <input id="d3-question" placeholder="Précisez votre demande si besoin..." style="margin-bottom:10px;">
-        <button class="cta" id="btn-d3" onclick="runDefi3IA()">✨ Analyser avec l'IA</button>
+        <input id="d3-question" placeholder="Ex: Quel est le délai de rétractation ?" style="margin-bottom:10px;">
+        <button class="cta" id="btn-d3" onclick="runDefi3IA()">✨ Lancer l'analyse</button>
         
         <div class="card-header" style="margin-top:20px; margin-bottom:10px; border-radius:0;">
           <h3>💡 Résultat de l'IA</h3>
@@ -330,6 +339,19 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentMode = 'search';
 let currentImagesBase64 = []; 
 
+/* ========================= MODE NUIT ========================= */
+function toggleTheme() {
+  document.body.classList.toggle('dark-mode');
+  const isDark = document.body.classList.contains('dark-mode');
+  $('theme-icon').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+// Charger le thème sauvegardé
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  $('theme-icon').textContent = '☀️';
+}
+
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick=()=>{
@@ -347,65 +369,73 @@ Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en 
 Le canal de réponse est FOURNI DANS LE MESSAGE UTILISATEUR ([CANAL DE RÉPONSE]). Ce canal PRIME SUR TOUT le reste.
 
 # MÉTHODE AEIOU (À APPLIQUER SILENCIEUSEMENT)
-1. A - Empathie : "Je mesure à quel point..."
-2. E - Explication : Explique la règle factuelle.
-3. I - Alternative : Propose une solution de repli.
-4. O - Ouverture : Invite à revenir vers nous.
-5. U - Union : Formule de clôture adaptée au canal.
+1. A - Empathie
+2. E - Explication
+3. I - Alternative
+4. O - Ouverture
+5. U - Union
 La méthode doit rester INVISIBLE : n'affiche JAMAIS les lettres A, E, I, O, U.
 
 # FORMATS IMPÉRATIFS PAR CANAL
 ## Si canal = EMAIL
 - Ligne "Objet : ..." en première ligne.
 - "Bonjour," puis 2 à 4 paragraphes.
-- Formule de politesse finale + signature "L'équipe du Service Client".
+- Formule de politesse finale + signature.
 
 ## Si canal = CHAT
-- INTERDIT : "Objet :", signature, formule de politesse longue.
-- Format : 3 à 5 lignes MAX, ton direct et chaleureux.
+- INTERDIT : "Objet :", signature.
+- Format : 3 à 5 lignes MAX, ton direct.
 
 ## Si canal = APPEL
-- Script à l'oral, phrases parlées, PAS de mise en forme email.
-- Indique les pauses éventuelles entre parenthèses, ex. "(pause)".
-- 5 à 8 phrases max, ton calme et posé.
+- Script à l'oral, phrases parlées.
+- Indique les pauses éventuelles "(pause)".
+- 5 à 8 phrases max.
 
 # GARDE-FOUS
 - Zéro promesse non autorisée.
-- Masque les données sensibles par [MASQUÉ].
-- Tu produis UNIQUEMENT le message final destiné au client.`,
+- Masque les données sensibles par [MASQUÉ].`,
   d2: `# RÔLE : CLIENT DIFFICILE (JOUÉ PAR L'IA)
-Tu es un client très mécontent, colérique et impatient. Tu appelles le service client pour obtenir réparation.
-Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent du service client.
+Tu es un client très mécontent, colérique et impatient.
+Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
 # TON COMPORTEMENT
-- Tu es agressif verbalement (mais jamais insultant ni menaçant), tu interromps, tu montres ton exaspération.
-- Tu as des objections : tu contestes les règles, tu exiges un geste commercial.
-- Tu ne cèdes pas facilement : il faut que l'agent trouve les bons arguments.
-- Tu réponds en 1 à 3 phrases maximum, de façon percutante.
+- Tu es agressif verbalement, tu interromps, tu montres ton exaspération.
+- Tu contestes les règles, tu exiges un geste commercial.
+- Tu réponds en 1 à 3 phrases maximum.
 # RÈGLES
 - Ne sors JAMAIS de ton rôle de client.
-- Ne donne pas de feedback ni d'évaluation pendant la conversation.`,
-  d3: `# RÔLE : Extracteur de connaissances (Knowledge Hunter)
-Réponds à la question en te basant UNIQUEMENT sur le texte fourni.
-# RÈGLES : Si l'info n'est pas là, réponds "Je ne sais pas". Cite la source (Article X).`
-};
+- Ne donne pas de feedback pendant la conversation.`,
+  
+  // Le nouveau prompt Universel pour la Recherche
+  d3_search: `# RÔLE : Agent Intelligent Polyvalent (BPO)
+Tu es un assistant expert capable d'analyser n'importe quel document.
+# RÈGLES DE COMPORTEMENT
+1. **Analyse de la demande** : Lis attentivement la question de l'utilisateur. 
+   - Si on te demande de chercher une information -> Cherche et cite la source.
+   - Si on te demande d'extraire des données -> Sors un format structuré (Nom, Date, Montant, etc.).
+   - Si on te demande de classer -> Donne la catégorie et la sous-catégorie.
+   - Si on te demande de résumer -> Fais 3 phrases claires.
+2. **Traduction automatique** : Si le texte fourni est dans une autre langue (Anglais, Malgache, etc.), tu dois TRADUIRE ta réponse finale en Français professionnel.
+3. **Zéro Hallucination** : Si l'information demandée n'est pas dans le texte, réponds : "Je ne sais pas, cette information n'est pas dans le document."
+4. **Citation** : Si tu extrais une règle, cite l'article (ex: Article 5.1).
 
-const PROMPTS_MODES = {
-  search: DEFAULT_PROMPTS.d3,
-  classify: `# RÔLE : Classificateur de produits\nAnalyse le texte et classe-le.\n# FORMAT :\n- Catégorie : [Ex: Mobilier]\n- Sous-catégorie : [Ex: Chaises]\n- Niveau de confiance : [Haut/Moyen/Bas]`,
-  extract: `# RÔLE : Data Extractor\nAnalyse le texte et extrais les données structurées.\n# FORMAT :\n- Client : [Nom]\n- Date : [Date]\n- Montant : [Montant]\n- N° Commande : [Numéro]\n- Résumé : [1 phrase]`,
-  dispatch: `# RÔLE : Dispatcher de tickets\nDétermine le service destinataire.\n# FORMAT :\n- Service : [SAV / Facturation / Ventes / Réclamation]\n- Urgence : [Haute / Moyenne / Basse]\n- Justification : [Pourquoi]`,
-  summarize: `# RÔLE : Générateur de résumé\nRésume le texte pour un agent pressé.\n# FORMAT :\n- Contexte : [1 phrase]\n- Problème : [1 phrase]\n- Action attendue : [1 phrase]`,
-  translate: `# RÔLE : Traducteur et Normalisateur\nTraduis le texte en français professionnel. Corrige les fautes et le langage SMS.\n# FORMAT :\n- Texte corrigé : [Texte]\n- Langue d'origine détectée : [Langue]`,
-  vision: `# RÔLE : OCR & Extracteur Visuel\nAnalyse les images fournies. Transcris TOUT le texte visible (même manuscrit). Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
+# FORMAT DE SORTIE
+- [Ta réponse structurée selon la demande]
+(Source : [Article/Section])`,
+  
+  d3_vision: `# RÔLE : OCR & Extracteur Visuel
+Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
+Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte. Traduis en français si nécessaire.`
 };
 
 /* ========================= INITIALISATION DES PROMPTS ========================= */
-['d1', 'd2', 'd3'].forEach(key => {
-  const saved = localStorage.getItem(`prompt_${key}`);
-  if ($(`${key}-prompt`)) {
-    $(`${key}-prompt`).value = saved || DEFAULT_PROMPTS[key];
-  }
-});
+// Initialisation par défaut
+if(!localStorage.getItem('prompt_d1')) localStorage.setItem('prompt_d1', DEFAULT_PROMPTS.d1);
+if(!localStorage.getItem('prompt_d2')) localStorage.setItem('prompt_d2', DEFAULT_PROMPTS.d2);
+if(!localStorage.getItem('prompt_d3')) localStorage.setItem('prompt_d3', DEFAULT_PROMPTS.d3_search);
+
+function loadPrompt(id, defaultVal) {
+  $(`${id}-prompt`).value = localStorage.getItem(`prompt_${id}`) || defaultVal;
+}
 
 function savePrompt(id) {
   const val = $(`${id}-prompt`).value;
@@ -426,11 +456,6 @@ function setMode(mode, btn) {
   document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   
-  // Mise à jour du prompt
-  $('d3-prompt').value = PROMPTS_MODES[mode];
-  savePrompt('d3');
-
-  // Adaptation de l'interface
   const textWrapper = $('text-upload-wrapper');
   const imageWrapper = $('image-upload-wrapper');
   const docTextarea = $('d3-doc');
@@ -439,7 +464,6 @@ function setMode(mode, btn) {
   const titleInstr = $('d3-title-instruction');
   const btnAnalyse = $('btn-d3');
 
-  // Réinitialisation
   $('file-name').textContent = "Aucun fichier";
   $('image-name').textContent = "Aucun fichier";
   $('image-preview').style.display = 'none';
@@ -453,51 +477,16 @@ function setMode(mode, btn) {
     docTextarea.placeholder = "Le texte transcrit apparaîtra ici...";
     questionInput.placeholder = "Ex: Transcris tout le texte de cette image.";
     btnAnalyse.textContent = "📄 Transcrire l'image";
+    $('d3-prompt').value = DEFAULT_PROMPTS.d3_vision; // Charge le prompt Vision
   } else {
     textWrapper.style.display = 'flex';
     imageWrapper.style.display = 'none';
-    btnAnalyse.textContent = "✨ Analyser avec l'IA";
-    questionInput.placeholder = "Précisez votre demande si besoin...";
-    
-    switch(mode) {
-      case 'search':
-        titleSource.textContent = "📚 Texte source (CGV)";
-        titleInstr.textContent = "❓ Question de l'agent";
-        docTextarea.placeholder = "Collez ici les CGV, la procédure ou le contrat...";
-        questionInput.placeholder = "Ex: Quel est le délai de rétractation ?";
-        btnAnalyse.textContent = "🔍 Chercher la réponse";
-        break;
-      case 'classify':
-        titleSource.textContent = "📚 Texte source";
-        titleInstr.textContent = "❓ Instruction";
-        docTextarea.placeholder = "Collez ici l'e-mail ou la description du client...";
-        questionInput.placeholder = "Ex: Classe ce produit dans la bonne catégorie.";
-        break;
-      case 'extract':
-        titleSource.textContent = "📚 Texte source";
-        titleInstr.textContent = "❓ Instruction";
-        docTextarea.placeholder = "Collez ici la facture ou l'e-mail avec les coordonnées...";
-        questionInput.placeholder = "Ex: Extrais les données pour le CRM.";
-        break;
-      case 'dispatch':
-        titleSource.textContent = "📚 Texte source";
-        titleInstr.textContent = "❓ Instruction";
-        docTextarea.placeholder = "Collez ici la réclamation ou la demande du client...";
-        questionInput.placeholder = "Ex: Vers quel service dois-je l'envoyer ?";
-        break;
-      case 'summarize':
-        titleSource.textContent = "📚 Texte source";
-        titleInstr.textContent = "❓ Instruction";
-        docTextarea.placeholder = "Collez ici l'historique du chat ou le long e-mail...";
-        questionInput.placeholder = "Ex: Fais-moi un résumé en 3 points.";
-        break;
-      case 'translate':
-        titleSource.textContent = "📚 Texte source";
-        titleInstr.textContent = "❓ Instruction";
-        docTextarea.placeholder = "Collez ici le message en SMS, malgache ou avec des fautes...";
-        questionInput.placeholder = "Ex: Traduis et normalise ce message en français pro.";
-        break;
-    }
+    titleSource.textContent = "📚 Texte source (Document)";
+    titleInstr.textContent = "❓ Votre demande (Recherche, Extraction, Traduction...)";
+    docTextarea.placeholder = "Collez ici les CGV, la facture ou le contrat...";
+    questionInput.placeholder = "Ex: Extrais le montant. / Traduis ce texte. / Quel est le délai ?";
+    btnAnalyse.textContent = "✨ Lancer l'analyse";
+    $('d3-prompt').value = DEFAULT_PROMPTS.d3_search; // Charge le prompt Universel
   }
 }
 
@@ -505,7 +494,7 @@ function setMode(mode, btn) {
 function copyToClipboard(elementId, btn) {
   const el = document.getElementById(elementId);
   const text = el.innerText || el.textContent;
-  if (!text || text === "La réponse apparaîtra ici…" || text === "Le résultat apparaîtra ici…" || text === "Le bilan pédagogique apparaîtra ici…") return;
+  if (!text || text.includes("apparaîtra ici…")) return;
   navigator.clipboard.writeText(text).then(() => {
     const originalText = btn.innerHTML;
     btn.innerHTML = "✅ Copié !";
@@ -540,7 +529,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
 
   btn.disabled = true;
   btn.textContent = "⏳ L'IA réfléchit...";
-  out.textContent = "Recherche en cours...";
+  out.textContent = "Analyse en cours...";
   out.classList.remove('empty');
 
   try {
@@ -600,13 +589,12 @@ function loadDemo1(){
 }
 
 function runDefi1IA(){
-  const promptSysteme = $('d1-prompt').value || DEFAULT_PROMPTS.d1;
+  const promptSysteme = $('d1-prompt').value;
   const canal = $('d1-channel').value;
   const canalLabel = CANAL_LABEL[canal] || "EMAIL";
 
   const userContent =
 `[CANAL DE RÉPONSE : ${canalLabel}]
-Tu dois répondre EXCLUSIVEMENT au format ${canalLabel}.
 
 [MESSAGE CLIENT]
 ${$('d1-client').value}
@@ -630,10 +618,10 @@ let simuChrono = null;
 
 function loadDemo2() {
   $('d2-procedure').value = `PROCÉDURE INTERNE - SERVICE CLIENT
-1. Délai de rétractation : 14 jours stricts à compter de la réception. Aucune exception n'est possible.
-2. Remboursement : Uniquement si la demande est faite dans les 14 jours. Traitement sous 30 jours.
-3. Geste commercial : INTERDIT sans validation écrite du manager. Ne jamais promettre un bon d'achat ou une réduction.
-4. Clients agressifs : Rester calme, ne pas répondre à la provocation, proposer un rappel par un superviseur.`;
+1. Délai de rétractation : 14 jours stricts.
+2. Remboursement : Uniquement si la demande est faite dans les 14 jours.
+3. Geste commercial : INTERDIT sans validation du manager.
+4. Clients agressifs : Rester calme, proposer un rappel.`;
 }
 
 function startSimuIA() {
@@ -652,7 +640,7 @@ function startSimuIA() {
   $('chat-input').focus();
 
   simuChrono = startChrono('d2');
-  const promptClient = $('d2-prompt').value || DEFAULT_PROMPTS.d2;
+  const promptClient = $('d2-prompt').value;
 
   chatHistory.push({ role: "system", content: `${promptClient}\n\n=== PROCÉDURE ===\n${procedure}\n=== FIN ===\nLance la conversation en tant que client mécontent.` });
   callGroqChat();
@@ -799,9 +787,9 @@ async function handleImageUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   $('image-name').textContent = file.name;
-  $('d3-doc').value = "Préparation des images pour l'IA...";
+  $('d3-doc').value = "Préparation des images...";
   $('image-preview').style.display = 'none';
-  $('d3-out').textContent = "Extraction du texte des images en cours...";
+  $('d3-out').textContent = "Extraction du texte en cours...";
   $('d3-out').classList.remove('empty');
 
   currentImagesBase64 = [];
@@ -811,8 +799,7 @@ async function handleImageUpload(event) {
       const arrayBuffer = await file.arrayBuffer();
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      
-      const maxPages = Math.min(pdf.numPages, 3); // Limité à 3 pages pour l'API
+      const maxPages = Math.min(pdf.numPages, 3); 
       
       for (let i = 1; i <= maxPages; i++) {
         const page = await pdf.getPage(i); 
@@ -821,21 +808,15 @@ async function handleImageUpload(event) {
         const context = canvas.getContext('2d');
         canvas.height = viewport.height;
         canvas.width = viewport.width;
-        
         await page.render({ canvasContext: context, viewport: viewport }).promise;
-        const imageUrl = canvas.toDataURL('image/jpeg', 0.7); 
-        currentImagesBase64.push(imageUrl);
+        currentImagesBase64.push(canvas.toDataURL('image/jpeg', 0.7));
       }
       
       $('image-preview').src = currentImagesBase64[0];
       $('image-preview').style.display = 'block';
-      
       $('d3-question').value = "Transcris tout le texte visible sur ces pages.";
       runDefi3IA();
-      
-    } catch (error) {
-      alert("Erreur conversion PDF Image: " + error.message);
-    }
+    } catch (error) { alert("Erreur PDF Image: " + error.message); }
   } else {
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -857,7 +838,6 @@ function runDefi3IA(){
     alert("Veuillez d'abord importer une image ou un PDF scanné.");
     return;
   }
-
   if(currentMode !== 'vision' && !docText) {
     alert("Veuillez fournir un texte.");
     return;
@@ -868,11 +848,16 @@ function runDefi3IA(){
     finalContent = question;
   } else {
     let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ').replace(/\s+/g, ' ').trim();
-    finalContent = `Voici le texte :\n---\n${docPropre.substring(0, 15000)}\n---\n\n[INSTRUCTION]\n${question}`;
+    finalContent = `Voici le document :\n---\n${docPropre.substring(0, 15000)}\n---\n\n[DEMANDE DE L'UTILISATEUR]\n${question}`;
   }
   
   callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision');
 }
+
+// Chargement initial
+loadPrompt('d1', DEFAULT_PROMPTS.d1);
+loadPrompt('d2', DEFAULT_PROMPTS.d2);
+loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 </script>
 </body>
 </html>
