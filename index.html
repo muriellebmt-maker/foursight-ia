@@ -265,10 +265,10 @@
   <!-- DÉFI 3 -->
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Knowledge Hunter</span><span class="red-dot">.</span></h2>
-    <p class="lead">Posez une question sur le document. L'outil cherche, extrait, classe ou traduit intelligemment selon votre demande.</p>
+    <p class="lead">Posez une question sur le document. L'outil cherche l'information exacte.</p>
 
     <div class="action-bar" id="action-bar">
-      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche & Analyse</button>
+      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche</button>
       <button class="btn-action" onclick="setMode('vision', this)">📄 Transcription (Scan / Image)</button>
     </div>
 
@@ -312,10 +312,10 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 id="d3-title-instruction">❓ Instruction / Question</h3>
+          <h3 id="d3-title-instruction">❓ Question</h3>
         </div>
         <input id="d3-question" placeholder="Ex: Quel est le délai de rétractation ?" style="margin-bottom:10px;">
-        <button class="cta" id="btn-d3" onclick="runDefi3IA()">✨ Lancer l'analyse</button>
+        <button class="cta" id="btn-d3" onclick="runDefi3IA()">🔍 Chercher la réponse</button>
         
         <div class="card-header" style="margin-top:20px; margin-bottom:10px; border-radius:0;">
           <h3>💡 Résultat de l'IA</h3>
@@ -346,7 +346,6 @@ function toggleTheme() {
   $('theme-icon').textContent = isDark ? '☀️' : '🌙';
   localStorage.setItem('theme', isDark ? 'dark' : 'light');
 }
-// Charger le thème sauvegardé
 if (localStorage.getItem('theme') === 'dark') {
   document.body.classList.add('dark-mode');
   $('theme-icon').textContent = '☀️';
@@ -405,39 +404,36 @@ Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
 - Ne sors JAMAIS de ton rôle de client.
 - Ne donne pas de feedback pendant la conversation.`,
   
-  // Le nouveau prompt Universel pour la Recherche
-  d3_search: `# RÔLE : Agent Intelligent Polyvalent (Knowledge Hunter & BPO)
-Tu es un assistant expert capable d'analyser n'importe quel document.
-Tu t'adaptes à la demande de l'utilisateur. 
+  // Prompt Recherche Pure (avec dictionnaire de synonymes)
+  d3_search: `# RÔLE : Extracteur de connaissances (Knowledge Hunter)
+Réponds à la question en te basant UNIQUEMENT sur le texte fourni.
 
-# RÈGLES DE RAISONNEMENT (Très important)
+# DICTIONNAIRE DE SYNONYMES (Très important)
 Le client utilise ses propres mots, le texte utilise un langage juridique. Tu dois faire le lien logique :
 - "prélèvement bancaire / payer par banque" = "caution / 2 mois / 3 mois"
 - "VPN / réseau privé" = "Grand Compte / suspendre / résilier"
+- "âge / avoir quel âge" = "16 ans / 18 ans / mineur"
+- "délai / virement" = "jours ouvrés / PayPal / IBAN"
 - "déménager / pas de réseau" = "changement de domicile / service non disponible / résiliation"
 - "caution" = "dépôt de garantie"
 
-# RÈGLES DE COMPORTEMENT
-1. **Analyse de la demande** : Lis attentivement la question.
-   - Si on te demande une information -> Cherche, déduis et cite la source.
-   - Si on te demande d'extraire -> Sors un format structuré.
-   - Si on te demande de résumer -> Fais 3 phrases claires.
-   - Si on te demande de traduire -> Traduis automatiquement (Anglais, Malgache, SMS) en Français professionnel.
-2. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte.
-3. **Zéro Hallucination** : Si l'information n'est VRAIMENT PAS dans le texte, réponds : "Je ne sais pas, cette information n'est pas dans le document."
-4. **Citation** : Termine par (Source : Article X).
+# RÈGLES ABSOLUES
+1. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte.
+2. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
+3. **Interdiction de dire "Je ne sais pas"** si un mot-clé du dictionnaire est présent dans le texte.
+4. **Zéro invention** : Si l'info n'est VRAIMENT pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
+5. **Citation** : Termine par (Source : Article X).
 
-# FORMAT DE SORTIE
-[Ta réponse structurée selon la demande]
-(Source : [Article/Section])`,
+# FORMAT
+[Ta réponse]
+(Source : [Article])`,
   
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
-Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte. Traduis en français si nécessaire.`
+Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
 };
 
 /* ========================= INITIALISATION DES PROMPTS ========================= */
-// Initialisation par défaut
 if(!localStorage.getItem('prompt_d1')) localStorage.setItem('prompt_d1', DEFAULT_PROMPTS.d1);
 if(!localStorage.getItem('prompt_d2')) localStorage.setItem('prompt_d2', DEFAULT_PROMPTS.d2);
 if(!localStorage.getItem('prompt_d3')) localStorage.setItem('prompt_d3', DEFAULT_PROMPTS.d3_search);
@@ -486,16 +482,16 @@ function setMode(mode, btn) {
     docTextarea.placeholder = "Le texte transcrit apparaîtra ici...";
     questionInput.placeholder = "Ex: Transcris tout le texte de cette image.";
     btnAnalyse.textContent = "📄 Transcrire l'image";
-    $('d3-prompt').value = DEFAULT_PROMPTS.d3_vision; // Charge le prompt Vision
+    $('d3-prompt').value = DEFAULT_PROMPTS.d3_vision;
   } else {
     textWrapper.style.display = 'flex';
     imageWrapper.style.display = 'none';
     titleSource.textContent = "📚 Texte source (Document)";
-    titleInstr.textContent = "❓ Votre demande (Recherche, Extraction, Traduction...)";
+    titleInstr.textContent = "❓ Question";
     docTextarea.placeholder = "Collez ici les CGV, la facture ou le contrat...";
-    questionInput.placeholder = "Ex: Extrais le montant. / Traduis ce texte. / Quel est le délai ?";
-    btnAnalyse.textContent = "✨ Lancer l'analyse";
-    $('d3-prompt').value = DEFAULT_PROMPTS.d3_search; // Charge le prompt Universel
+    questionInput.placeholder = "Ex: Quel est le délai de rétractation ?";
+    btnAnalyse.textContent = "🔍 Chercher la réponse";
+    $('d3-prompt').value = DEFAULT_PROMPTS.d3_search;
   }
 }
 
