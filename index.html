@@ -46,22 +46,22 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE CENTRAL : LOGO OUTSOURCIA + LOGO FOURSIGHT ===== */
+  /* ===== FILIGRANE CENTRAL : LES DEUX LOGOS AGRANDIS ===== */
   body::after{
     content:"";
     position:fixed;
     top:50%; left:50%;
     transform:translate(-50%,-50%);
-    width:100vw;               /* prend toute la largeur */
-    height:100vh;              /* prend toute la hauteur de l'écran */
-    max-width:100vw;
-    max-height:100vh;
+    width:100vw;
+    height:100vh;
     background-image:
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
-    background-position:center 28%, center 72%;  /* ajustez les % pour l'espace entre les 2 logos */
-    background-size:auto 42vh, auto 32vh;        /* taille proportionnelle à la hauteur d'écran */
+    /* Centré, le premier logo légèrement au-dessus du centre, le second légèrement en-dessous */
+    background-position:center 34%, center 66%;
+    /* Taille proportionnelle à la hauteur de l'écran pour remplir la hauteur */
+    background-size:auto 42vh, auto 34vh;
     opacity:0.16;
     pointer-events:none;
     z-index:0;
@@ -326,7 +326,7 @@
 
 <header>
   <div class="brand">
-    <img src="logo.png" alt="Outsourcia" onerror="this.outerHTML='<svg viewBox=\'0 0 100 100\' height=\'38\'><path d=\'M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z\' fill=\'#F58220\'/><circle cx=\'82\' cy=\'82\' r=\'8\' fill=\'#F5333F\'/></svg>'">
+    <img src="logo-outsourcia.png" alt="Outsourcia" onerror="this.outerHTML='<svg viewBox=\'0 0 100 100\' height=\'38\'><path d=\'M 30 20 L 75 20 L 75 38 L 48 38 L 48 50 L 68 50 L 68 68 L 48 68 L 48 85 L 30 85 Z\' fill=\'#F58220\'/><circle cx=\'82\' cy=\'82\' r=\'8\' fill=\'#F5333F\'/></svg>'">
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
