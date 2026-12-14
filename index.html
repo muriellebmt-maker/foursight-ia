@@ -46,37 +46,37 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE BAS-GAUCHE, GÉANT, COUPÉ ~20% ===== */
+  /* ===== FILIGRANE BAS-GAUCHE : ENCORE PLUS À GAUCHE + GÉANT ===== */
   body::before{
     content:"";
     position:fixed;
-    left:-9vw;        /* coupé à gauche (~20% max) */
-    bottom:-12vh;     /* coupé en bas (~20% max) */
-    width:78vw;
-    height:78vh;
+    left:-28vw;       /* poussé très à gauche (~20% coupé max) */
+    bottom:-22vh;     /* poussé en bas (~20% coupé max) */
+    width:128vw;      /* très grand */
+    height:128vh;
     background-image:
       url("logo-outsourcia.png"),
       url("Logo-f.png");
     background-repeat:no-repeat, no-repeat;
     background-position:center 32%, center 68%;
-    background-size:auto 42vh, auto 34vh;
+    background-size:auto 66vh, auto 54vh;
     opacity:0.10;
     pointer-events:none;
     z-index:0;
   }
 
-  /* ===== CANVAS NEURONES À DROITE ===== */
+  /* ===== CANVAS NEURONES À DROITE : MAXIMUM ===== */
   #neural-canvas{
     position:fixed;
-    right:-2vw;
-    bottom:-4vh;
-    width:58vw;
-    height:82vh;
+    right:-14vw;      /* déborde à droite, occupe tout le côté droit */
+    top:-8vh;
+    width:96vw;       /* quasiment toute la largeur */
+    height:118vh;     /* dépasse en haut et en bas */
     pointer-events:none;
     z-index:0;
-    opacity:0.75;
-    mask-image: linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
-    -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
+    opacity:0.88;
+    mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
   }
 
   header{
@@ -336,7 +336,6 @@
 </head>
 <body>
 
-<!-- Canvas neurones à droite -->
 <canvas id="neural-canvas"></canvas>
 
 <header>
@@ -1040,6 +1039,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
+   - Nœuds & liaisons : ORANGE
+   - Noyau central : BLEU MARINE
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1047,13 +1048,13 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-  // Couleurs de la palette
-  const CYAN = '45, 212, 191';
+  // Palette
   const ORANGE = '245, 130, 32';
-  const RED = '245, 51, 63';
+  const ORANGE_LIGHT = '255, 200, 140';
+  const NAVY = '11, 18, 48';       // #0B1230
+  const NAVY_SOFT = '30, 42, 85';  // #1E2A55
 
-  // Configuration du graphe
-  const NODE_COUNT = 26;
+  const NODE_COUNT = 32;
   const nodes = [];
   const edges = [];
   let hubIndex = 0;
@@ -1070,31 +1071,32 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
     nodes.length = 0; edges.length = 0;
     const cx = W * 0.62, cy = H * 0.50;
 
-    // Cœur central orange
+    // Noyau central BLEU MARINE
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
-      r: 14, vx: 0, vy: 0, hub: true, phase: Math.random()*Math.PI*2
+      r: 18, vx: 0, vy: 0, hub: true, phase: Math.random()*Math.PI*2
     });
     hubIndex = 0;
 
-    // Anneaux de nœuds autour du cœur
+    // Anneaux de nœuds ORANGE autour du noyau
     for(let i = 0; i < NODE_COUNT; i++){
-      const ring = i < 8 ? 1 : (i < 18 ? 2 : 3);
-      const angle = (i / (ring === 1 ? 8 : (ring === 2 ? 10 : 8))) * Math.PI * 2 + Math.random()*0.5;
-      const dist = (ring === 1 ? 0.20 : ring === 2 ? 0.36 : 0.50) * Math.min(W, H);
-      const x = cx + Math.cos(angle) * dist * (0.9 + Math.random()*0.2);
-      const y = cy + Math.sin(angle) * dist * (0.9 + Math.random()*0.2);
+      const ring = i < 10 ? 1 : (i < 22 ? 2 : 3);
+      const count = ring === 1 ? 10 : (ring === 2 ? 12 : 10);
+      const angle = (i / count) * Math.PI * 2 + Math.random()*0.4;
+      const dist = (ring === 1 ? 0.22 : ring === 2 ? 0.40 : 0.56) * Math.min(W, H);
+      const x = cx + Math.cos(angle) * dist * (0.92 + Math.random()*0.16);
+      const y = cy + Math.sin(angle) * dist * (0.92 + Math.random()*0.16);
       nodes.push({
         x, y, baseX: x, baseY: y,
-        r: 3 + Math.random()*3.5,
-        vx: (Math.random()-0.5)*0.15,
-        vy: (Math.random()-0.5)*0.15,
+        r: 3.5 + Math.random()*4,
+        vx: (Math.random()-0.5)*0.18,
+        vy: (Math.random()-0.5)*0.18,
         hub: false,
         phase: Math.random()*Math.PI*2
       });
     }
 
-    // Relier chaque nœud à ses 2-3 plus proches
+    // Relier chaque nœud aux plus proches
     for(let i = 0; i < nodes.length; i++){
       const dists = [];
       for(let j = 0; j < nodes.length; j++){
@@ -1104,7 +1106,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         dists.push({ j, d: Math.hypot(dx, dy) });
       }
       dists.sort((a,b) => a.d - b.d);
-      const links = i === 0 ? 5 : (i < 9 ? 3 : 2);
+      const links = i === 0 ? 6 : (i < 11 ? 3 : 2);
       dists.slice(0, links).forEach(({j}) => {
         if(!edges.some(e => (e.a === i && e.b === j) || (e.a === j && e.b === i))){
           edges.push({ a: i, b: j, pulse: Math.random(), speed: 0.003 + Math.random()*0.004 });
@@ -1116,33 +1118,43 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function draw(t){
     ctx.clearRect(0, 0, W, H);
 
-    // 1) Lignes (liaisons)
+    // 1) Liaisons
     edges.forEach(e => {
       const a = nodes[e.a], b = nodes[e.b];
       if(!a || !b) return;
       const isHubLink = (e.a === hubIndex || e.b === hubIndex);
-      const alpha = isHubLink ? 0.45 : 0.28;
+
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = isHubLink
-        ? `rgba(${ORANGE}, ${alpha})`
-        : `rgba(${CYAN}, ${alpha})`;
-      ctx.lineWidth = isHubLink ? 1.8 : 1.1;
+
+      // Liaisons au noyau = dégradé vers bleu marine ; autres = orange
+      if(isHubLink){
+        const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        g.addColorStop(0, `rgba(${NAVY}, 0.55)`);
+        g.addColorStop(1, `rgba(${ORANGE}, 0.55)`);
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2.2;
+      } else {
+        ctx.strokeStyle = `rgba(${ORANGE}, 0.34)`;
+        ctx.lineWidth = 1.2;
+      }
       ctx.stroke();
 
-      // Impulsion lumineuse le long du lien
+      // Impulsion lumineuse
       e.pulse += e.speed;
       if(e.pulse > 1) e.pulse -= 1;
       const px = a.x + (b.x - a.x) * e.pulse;
       const py = a.y + (b.y - a.y) * e.pulse;
       ctx.beginPath();
-      ctx.arc(px, py, isHubLink ? 2.4 : 1.6, 0, Math.PI*2);
+      ctx.arc(px, py, isHubLink ? 2.8 : 1.8, 0, Math.PI*2);
       ctx.fillStyle = isHubLink
-        ? `rgba(${ORANGE}, 0.95)`
-        : `rgba(${CYAN}, 0.85)`;
-      ctx.shadowColor = isHubLink ? `rgba(${ORANGE},1)` : `rgba(${CYAN},1)`;
-      ctx.shadowBlur = 10;
+        ? `rgba(${NAVY}, 0.95)`
+        : `rgba(${ORANGE}, 0.90)`;
+      ctx.shadowColor = isHubLink
+        ? `rgba(${NAVY}, 1)`
+        : `rgba(${ORANGE}, 1)`;
+      ctx.shadowBlur = 12;
       ctx.fill();
       ctx.shadowBlur = 0;
     });
@@ -1152,60 +1164,68 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       const pulse = 1 + Math.sin(t*0.002 + n.phase) * 0.18;
 
       if(n.hub){
-        // Halo orange + cœur
-        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3.2 * pulse);
-        grad.addColorStop(0, `rgba(${ORANGE}, 0.85)`);
-        grad.addColorStop(0.35, `rgba(${ORANGE}, 0.35)`);
+        // === NOYAU CENTRAL BLEU MARINE ===
+        // Halo bleu marine
+        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 4 * pulse);
+        grad.addColorStop(0, `rgba(${NAVY}, 0.95)`);
+        grad.addColorStop(0.35, `rgba(${NAVY_SOFT}, 0.55)`);
+        grad.addColorStop(1, `rgba(${NAVY}, 0)`);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 4 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Cœur bleu marine
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
+        ctx.fillStyle = `rgb(${NAVY})`;
+        ctx.shadowColor = `rgba(${NAVY}, 1)`;
+        ctx.shadowBlur = 28;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Reflet clair au centre
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 0.45 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(232, 237, 247, 0.9)'; // --navy-light
+        ctx.fill();
+
+        // Anneau orange fin autour du noyau (raccord palette)
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 1.25 * pulse, 0, Math.PI*2);
+        ctx.strokeStyle = `rgba(${ORANGE}, 0.75)`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else {
+        // === NŒUDS ORANGE ===
+        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3 * pulse);
+        grad.addColorStop(0, `rgba(${ORANGE}, 0.65)`);
         grad.addColorStop(1, `rgba(${ORANGE}, 0)`);
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 3.2 * pulse, 0, Math.PI*2);
+        ctx.arc(n.x, n.y, n.r * 3 * pulse, 0, Math.PI*2);
         ctx.fillStyle = grad;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
-        ctx.fillStyle = '#FFD2A3';
+        ctx.fillStyle = `rgba(${ORANGE}, 0.98)`;
         ctx.shadowColor = `rgba(${ORANGE}, 1)`;
-        ctx.shadowBlur = 25;
+        ctx.shadowBlur = 14;
         ctx.fill();
         ctx.shadowBlur = 0;
 
+        // Petit point clair
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 0.55 * pulse, 0, Math.PI*2);
-        ctx.fillStyle = '#FFF3E6';
+        ctx.arc(n.x, n.y, n.r * 0.45 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${ORANGE_LIGHT}, 0.95)`;
         ctx.fill();
-      } else {
-        // Nœud cyan + léger halo
-        const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 2.6 * pulse);
-        grad.addColorStop(0, `rgba(${CYAN}, 0.55)`);
-        grad.addColorStop(1, `rgba(${CYAN}, 0)`);
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 2.6 * pulse, 0, Math.PI*2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(${CYAN}, 0.95)`;
-        ctx.shadowColor = `rgba(${CYAN}, 1)`;
-        ctx.shadowBlur = 12;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Rare nœud rouge (accent)
-        if(i % 7 === 0){
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r * 0.55, 0, Math.PI*2);
-          ctx.fillStyle = `rgba(${RED}, 0.95)`;
-          ctx.fill();
-        }
       }
 
       // Dérive douce
       n.x += n.vx;
       n.y += n.vy;
-      if(Math.abs(n.x - n.baseX) > 22) n.vx *= -1;
-      if(Math.abs(n.y - n.baseY) > 22) n.vy *= -1;
+      if(Math.abs(n.x - n.baseX) > 26) n.vx *= -1;
+      if(Math.abs(n.y - n.baseY) > 26) n.vy *= -1;
     });
 
     requestAnimationFrame(draw);
