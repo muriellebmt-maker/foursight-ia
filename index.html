@@ -380,26 +380,21 @@ Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
 - Ne sors JAMAIS de ton rôle de client.
 - Ne donne pas de feedback pendant la conversation.`,
   d3_search: `# RÔLE
-Tu es un Extracteur de connaissances. Tu réponds aux questions en te basant UNIQUEMENT sur le texte fourni.
-
-# DICTIONNAIRE DE SYNONYMES
-- "prélèvement bancaire / payer par banque" = "caution / 2 mois / 3 mois"
-- "VPN / réseau privé" = "Grand Compte / suspendre / résilier"
-- "âge / avoir quel âge" = "16 ans / 18 ans / mineur"
-- "délai / virement" = "jours ouvrés / PayPal / IBAN"
+Tu es un Extracteur de connaissances. Tu réponds à la question en te basant UNIQUEMENT sur le texte fourni.
 
 # RÈGLES ABSOLUES
-1. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact dans le texte.
-2. **Déduction** : Si le texte mentionne une règle qui correspond à la situation du client (même avec des mots différents), tu DOIS donner la réponse.
-3. **Interdiction de dire "Je ne sais pas"** si un mot-clé du dictionnaire est présent dans le texte.
-4. **Zéro invention** : Si l'info n'est VRAIMENT pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
-5. **CONCISION EXTRÊME** : Ne recopie JAMAIS de longs paragraphes. Fais une phrase courte et directe. 
-   - Exemple de MAUVAISE réponse : "L'article 5.1 dit que si le mode de paiement est le prélèvement bancaire, l'abonné devra verser une caution équivalente à deux mois..."
-   - Exemple de BONNE réponse : "Si vous payez par prélèvement bancaire, la caution est de **deux (2) mois d'abonnement**."
-6. **Citation** : Termine par (Source : Article X).
+1. **Réponse ultra-courte** : Tu dois répondre en UNE SEULE PHRASE. Interdiction de recopier le texte, de faire des listes, ou de corriger le texte.
+2. **Ne corrige JAMAIS le texte** : Ne fais pas de "Texte corrigé", ne fais pas de traduction, ne réécris pas l'article. Réponds directement à la question.
+3. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact.
+4. **Zéro invention** : Si l'info n'est pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
+5. **Citation** : Termine par (Source : Article X).
+
+# EXEMPLE DE RÉPONSE ATTENDUE
+Question : "Quel est le délai de rétractation ?"
+Bonne réponse : "Le délai de rétractation est de 14 jours (Source : Article 2)."
 
 # FORMAT
-[Ta réponse courte]
+[Une seule phrase courte]
 (Source : [Article])`,
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
