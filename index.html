@@ -66,7 +66,7 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE LOGO : EXACTEMENT comme avant ===== */
+  /* ===== FILIGRANE LOGO : comme avant ===== */
   body::after{
     content:"";
     position:fixed;
@@ -83,7 +83,7 @@
     opacity: 0.10;
   }
 
-  /* ===== CANVAS NEURONES À DROITE : OPACITÉ 0.4 ===== */
+  /* ===== CANVAS NEURONES À DROITE : position d'origine, opacité 0.4 ===== */
   #neural-canvas{
     position:fixed;
     right:-14vw;
@@ -590,7 +590,6 @@
         </div>
         <div class="out empty" id="d3-out" style="min-height:100px;">Le résultat apparaîtra ici…</div>
 
-        <!-- MODE PREUVE : chunks envoyés à l'IA -->
         <details class="proof-details" id="d3-proof">
           <summary>🔍 Voir les extraits envoyés à l'IA</summary>
           <div class="proof-content" id="d3-proof-content">
@@ -1075,14 +1074,26 @@ async function handleImageUpload(event) {
   }
 }
 
-/* ===== MODE PREUVE : met à jour le tiroir des chunks ===== */
+/* ===== MODE PREUVE : rendu différé ===== */
 function updateProofMeta(info){
+  const details = $('d3-proof');
   const content = $('d3-proof-content');
   if(!content) return;
+
   if(!info){
     content.innerHTML = '<div class="proof-meta">Aucun extrait — posez une question d\'abord.</div>';
+    details.dataset.pendingInfo = '';
     return;
   }
+  details.dataset.pendingInfo = JSON.stringify(info);
+  if(!details.open) return; // pas ouvert => on ne touche pas au DOM
+
+  renderProof(info);
+}
+
+function renderProof(info){
+  const content = $('d3-proof-content');
+  if(!content || !info) return;
   const { totalChunks, totalChars, selectedChunks, usedChunks } = info;
   let html = `<div class="proof-meta">
     Document : ${totalChars.toLocaleString('fr-FR')} caractères · ${totalChunks} blocs découpés<br>
@@ -1098,6 +1109,19 @@ function updateProofMeta(info){
   content.innerHTML = html;
 }
 
+document.addEventListener('DOMContentLoaded', () => {
+  const details = $('d3-proof');
+  if(!details) return;
+  details.addEventListener('toggle', () => {
+    if(details.open){
+      const raw = details.dataset.pendingInfo;
+      if(raw){
+        try { renderProof(JSON.parse(raw)); } catch(e){}
+      }
+    }
+  });
+});
+
 function runDefi3IA(){
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
@@ -1112,22 +1136,22 @@ function runDefi3IA(){
   }
 
   let finalContent = "";
+  let proofInfo = null;
 
   if (currentMode === 'vision') {
     finalContent = question;
-    updateProofMeta(null);
   } else {
     let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
     docPropre = docPropre.replace(/\s+/g, ' ').trim();
 
     if (docPropre.length <= 15000) {
       finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
-      updateProofMeta({
+      proofInfo = {
         totalChunks: 1,
         totalChars: docPropre.length,
         usedChunks: 1,
         selectedChunks: [{ text: docPropre.substring(0, 1400) + (docPropre.length > 1400 ? '…' : ''), score: 'document entier' }]
-      });
+      };
     } else {
       const chunkSize = 2500;
       const overlap = 500;
@@ -1136,7 +1160,7 @@ function runDefi3IA(){
         chunks.push(docPropre.substring(i, i + chunkSize));
       }
 
-      const stopWords = ["le", "la", "les", "un", "une", "des", "que", "qui", "est", "sont", "dans", "pour", "avec", "sur", "par", "je", "tu", "il", "elle", "nous", "vous", "ils", "elles", "si", "et", "ou", "mais", "donc", "or", "ni", "car", "à", "au", "aux", "en", "du", "de", "ce", "cet", "cette", "ces", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses"];
+      const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
       const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
 
       let scoredChunks = chunks.map(chunk => {
@@ -1152,17 +1176,14 @@ function runDefi3IA(){
       const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
       let top = scoredChunks.slice(0, 6);
-
       if (scoredChunks[0].score === 0) {
         top = chunks.slice(0, 6).map(t => ({ text: t, score: 0 }));
       }
 
       let bestPassages = top.map(c => c.text).join('\n\n[... suite ...]\n\n');
-
       finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page.`;
 
-      // Métadonnées pour le mode preuve
-      updateProofMeta({
+      proofInfo = {
         totalChunks,
         totalChars: docPropre.length,
         usedChunks: top.length,
@@ -1170,11 +1191,15 @@ function runDefi3IA(){
           text: c.text.substring(0, 400) + (c.text.length > 400 ? '…' : ''),
           score: c.score
         }))
-      });
+      };
     }
   }
 
+  // ⚡ Appel IA d'abord (aucun ralentissement)
   callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision');
+
+  // Puis préparation du mode preuve (rendu différé)
+  updateProofMeta(proofInfo);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
