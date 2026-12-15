@@ -1061,9 +1061,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
-   - Opacité des nerfs : 1.0
-   - Canvas global : opacity 0.75
-   - Noyau : cy = H * 0.32, halo n.r * 3
+   - Nerfs plus voyants (orange clair, épais, glow fort)
+   - Noyau moins opaque (0.55) mais MÊME emplacement (cy = H * 0.32)
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1076,8 +1075,9 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const NAVY = '11, 18, 48';
   const NAVY_SOFT = '30, 42, 85';
 
-  // Opacité des nerfs au maximum
   const NEURON_OPACITY = 1.0;
+  // 🔸 Opacité du noyau réduite (était 1.0) — emplacement inchangé
+  const HUB_OPACITY = 0.55;
 
   const NODE_COUNT = 32;
   const nodes = [];
@@ -1095,7 +1095,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function buildGraph(){
     nodes.length = 0; edges.length = 0;
 
-    // Noyau positionné à H * 0.32
+    // Noyau : MÊME emplacement (cy = H * 0.32)
     const cx = W * 0.62;
     const cy = H * 0.32;
 
@@ -1143,7 +1143,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function draw(t){
     ctx.clearRect(0, 0, W, H);
 
-    // Liaisons plus épaisses et plus lumineuses
+    // === LIAISONS : PLUS VOYANTES ===
     edges.forEach(e => {
       const a = nodes[e.a], b = nodes[e.b];
       if(!a || !b) return;
@@ -1155,41 +1155,44 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
       if(isHubLink){
         const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        g.addColorStop(0, `rgba(${NAVY}, 0.65)`);
-        g.addColorStop(1, `rgba(${ORANGE}, ${0.80 * NEURON_OPACITY})`);
+        g.addColorStop(0, `rgba(${NAVY}, ${0.60 * HUB_OPACITY})`);
+        g.addColorStop(1, `rgba(${ORANGE_LIGHT}, ${0.95 * NEURON_OPACITY})`);
         ctx.strokeStyle = g;
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 3.0;
       } else {
-        ctx.strokeStyle = `rgba(${ORANGE}, ${0.55 * NEURON_OPACITY})`;
-        ctx.lineWidth = 1.8;
+        // Orange clair et plus épais → bien visible
+        ctx.strokeStyle = `rgba(${ORANGE_LIGHT}, ${0.70 * NEURON_OPACITY})`;
+        ctx.lineWidth = 2.2;
       }
       ctx.stroke();
 
+      // Impulsion plus grosse et plus lumineuse
       e.pulse += e.speed;
       if(e.pulse > 1) e.pulse -= 1;
       const px = a.x + (b.x - a.x) * e.pulse;
       const py = a.y + (b.y - a.y) * e.pulse;
       ctx.beginPath();
-      ctx.arc(px, py, isHubLink ? 3.2 : 2.4, 0, Math.PI*2);
+      ctx.arc(px, py, isHubLink ? 3.4 : 2.8, 0, Math.PI*2);
       ctx.fillStyle = isHubLink
-        ? `rgba(${NAVY}, 1)`
-        : `rgba(${ORANGE}, ${1.0 * NEURON_OPACITY})`;
+        ? `rgba(${NAVY}, ${1.0 * HUB_OPACITY})`
+        : `rgba(${ORANGE_LIGHT}, ${1.0 * NEURON_OPACITY})`;
       ctx.shadowColor = isHubLink
         ? `rgba(${NAVY}, 1)`
-        : `rgba(${ORANGE}, 1)`;
-      ctx.shadowBlur = 18;
+        : `rgba(${ORANGE_LIGHT}, 1)`;
+      ctx.shadowBlur = 22;
       ctx.fill();
       ctx.shadowBlur = 0;
     });
 
+    // === NŒUDS ===
     nodes.forEach((n, i) => {
       const pulse = 1 + Math.sin(t*0.002 + n.phase) * 0.18;
 
       if(n.hub){
-        // Noyau central bleu marine — halo réduit à n.r * 3 pour ne pas écraser le reste
+        // 🔸 Noyau : MÊME emplacement, MAIS MOINS OPAQUE (0.55)
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3 * pulse);
-        grad.addColorStop(0, `rgba(${NAVY}, 0.95)`);
-        grad.addColorStop(0.35, `rgba(${NAVY_SOFT}, 0.55)`);
+        grad.addColorStop(0, `rgba(${NAVY}, ${0.95 * HUB_OPACITY})`);
+        grad.addColorStop(0.35, `rgba(${NAVY_SOFT}, ${0.55 * HUB_OPACITY})`);
         grad.addColorStop(1, `rgba(${NAVY}, 0)`);
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 3 * pulse, 0, Math.PI*2);
@@ -1198,26 +1201,27 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
-        ctx.fillStyle = `rgb(${NAVY})`;
-        ctx.shadowColor = `rgba(${NAVY}, 1)`;
+        ctx.fillStyle = `rgba(${NAVY}, ${1.0 * HUB_OPACITY})`;
+        ctx.shadowColor = `rgba(${NAVY}, ${HUB_OPACITY})`;
         ctx.shadowBlur = 28;
         ctx.fill();
         ctx.shadowBlur = 0;
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 0.45 * pulse, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(232, 237, 247, 0.9)';
+        ctx.fillStyle = `rgba(232, 237, 247, ${0.9 * HUB_OPACITY})`;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 1.25 * pulse, 0, Math.PI*2);
-        ctx.strokeStyle = `rgba(${ORANGE}, 0.75)`;
+        ctx.strokeStyle = `rgba(${ORANGE}, ${0.75 * HUB_OPACITY})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
       } else {
-        // Nœuds orange — plus gros, plus lumineux
+        // Nœuds orange : plus gros, glow plus fort
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 4 * pulse);
-        grad.addColorStop(0, `rgba(${ORANGE}, ${0.85 * NEURON_OPACITY})`);
+        grad.addColorStop(0, `rgba(${ORANGE}, ${0.95 * NEURON_OPACITY})`);
+        grad.addColorStop(0.5, `rgba(${ORANGE}, ${0.35 * NEURON_OPACITY})`);
         grad.addColorStop(1, `rgba(${ORANGE}, 0)`);
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 4 * pulse, 0, Math.PI*2);
@@ -1225,15 +1229,15 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 1.15 * pulse, 0, Math.PI*2);
+        ctx.arc(n.x, n.y, n.r * 1.2 * pulse, 0, Math.PI*2);
         ctx.fillStyle = `rgba(${ORANGE}, ${1.0 * NEURON_OPACITY})`;
         ctx.shadowColor = `rgba(${ORANGE}, ${NEURON_OPACITY})`;
-        ctx.shadowBlur = 22;
+        ctx.shadowBlur = 24;
         ctx.fill();
         ctx.shadowBlur = 0;
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 0.5 * pulse, 0, Math.PI*2);
+        ctx.arc(n.x, n.y, n.r * 0.55 * pulse, 0, Math.PI*2);
         ctx.fillStyle = `rgba(${ORANGE_LIGHT}, ${1.0 * NEURON_OPACITY})`;
         ctx.fill();
       }
