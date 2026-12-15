@@ -1075,9 +1075,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const NAVY = '11, 18, 48';
   const NAVY_SOFT = '30, 42, 85';
 
-  const NEURON_OPACITY = 1.0;
-  // 🔸 Opacité du noyau réduite (était 1.0) — emplacement inchangé
-  const HUB_OPACITY = 0.55;
+  const NEURON_OPACITY = 0.85;  // 🔸 réduit (était 1.0)
+  const HUB_OPACITY = 0.55;     // inchangé
 
   const NODE_COUNT = 32;
   const nodes = [];
@@ -1095,9 +1094,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function buildGraph(){
     nodes.length = 0; edges.length = 0;
 
-    // Noyau : MÊME emplacement (cy = H * 0.32)
     const cx = W * 0.62;
-    const cy = H * 0.32;
+    const cy = H * 0.32; // noyau inchangé
 
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
@@ -1143,7 +1141,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function draw(t){
     ctx.clearRect(0, 0, W, H);
 
-    // === LIAISONS : PLUS VOYANTES ===
     edges.forEach(e => {
       const a = nodes[e.a], b = nodes[e.b];
       if(!a || !b) return;
@@ -1160,13 +1157,11 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.strokeStyle = g;
         ctx.lineWidth = 3.0;
       } else {
-        // Orange clair et plus épais → bien visible
         ctx.strokeStyle = `rgba(${ORANGE_LIGHT}, ${0.70 * NEURON_OPACITY})`;
         ctx.lineWidth = 2.2;
       }
       ctx.stroke();
 
-      // Impulsion plus grosse et plus lumineuse
       e.pulse += e.speed;
       if(e.pulse > 1) e.pulse -= 1;
       const px = a.x + (b.x - a.x) * e.pulse;
@@ -1184,12 +1179,10 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       ctx.shadowBlur = 0;
     });
 
-    // === NŒUDS ===
     nodes.forEach((n, i) => {
       const pulse = 1 + Math.sin(t*0.002 + n.phase) * 0.18;
 
       if(n.hub){
-        // 🔸 Noyau : MÊME emplacement, MAIS MOINS OPAQUE (0.55)
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3 * pulse);
         grad.addColorStop(0, `rgba(${NAVY}, ${0.95 * HUB_OPACITY})`);
         grad.addColorStop(0.35, `rgba(${NAVY_SOFT}, ${0.55 * HUB_OPACITY})`);
@@ -1218,7 +1211,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.lineWidth = 1.6;
         ctx.stroke();
       } else {
-        // Nœuds orange : plus gros, glow plus fort
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 4 * pulse);
         grad.addColorStop(0, `rgba(${ORANGE}, ${0.95 * NEURON_OPACITY})`);
         grad.addColorStop(0.5, `rgba(${ORANGE}, ${0.35 * NEURON_OPACITY})`);
