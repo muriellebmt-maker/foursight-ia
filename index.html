@@ -83,7 +83,7 @@
     opacity: 0.10;
   }
 
-  /* ===== CANVAS NEURONES À DROITE ===== */
+  /* ===== CANVAS NEURONES À DROITE : OPACITÉ 0.4 ===== */
   #neural-canvas{
     position:fixed;
     right:-14vw;
@@ -92,7 +92,7 @@
     height:118vh;
     pointer-events:none;
     z-index:0;
-    opacity:0.88;
+    opacity:0.4;
     mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
     -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
   }
@@ -301,6 +301,74 @@
   }
   .out.empty{ color:var(--gray); font-style:italic; }
 
+  /* ===== MODE PREUVE (chunks envoyés à l'IA) ===== */
+  .proof-details{
+    margin-top: 12px;
+    background: var(--panel);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .proof-details summary{
+    cursor: pointer;
+    padding: 11px 14px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--gray);
+    list-style: none;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .proof-details summary::-webkit-details-marker{ display:none; }
+  .proof-details summary::before{
+    content: "▸";
+    font-size: .8rem;
+    transition: transform .2s;
+  }
+  .proof-details[open] summary::before{ transform: rotate(90deg); }
+  .proof-details summary:hover{ color: var(--orange); }
+  .proof-details .proof-content{
+    padding: 0 14px 14px;
+    border-top: 1.5px solid var(--border-soft);
+  }
+  .proof-meta{
+    font-size: .7rem;
+    color: var(--gray);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 10px 0 12px;
+    line-height: 1.6;
+  }
+  .proof-chunk{
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    line-height: 1.55;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .proof-chunk .chunk-num{
+    display: inline-block;
+    font-weight: 700;
+    color: var(--orange);
+    margin-right: 6px;
+  }
+  .proof-chunk .chunk-score{
+    float: right;
+    font-size: .66rem;
+    color: var(--gray);
+    opacity: .8;
+  }
+
   .chat-container{
     display:flex; flex-direction:column; height:360px;
     background:var(--out-bg);
@@ -366,7 +434,7 @@
     <div class="sep"></div>
     <div>
       <div class="fs">FourSight <span>IA</span></div>
-      <div class="tag">AI checks. You approve</div>
+      <div class="tag">Knowledge Hunter</div>
     </div>
   </div>
 </header>
@@ -521,6 +589,14 @@
           <button class="btn-copy" onclick="copyToClipboard('d3-out', this)">📋 Copier</button>
         </div>
         <div class="out empty" id="d3-out" style="min-height:100px;">Le résultat apparaîtra ici…</div>
+
+        <!-- MODE PREUVE : chunks envoyés à l'IA -->
+        <details class="proof-details" id="d3-proof">
+          <summary>🔍 Voir les extraits envoyés à l'IA</summary>
+          <div class="proof-content" id="d3-proof-content">
+            <div class="proof-meta">Aucun extrait — posez une question d'abord.</div>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -597,15 +673,15 @@ Tu es un Extracteur de connaissances. Tu réponds à la question en te basant UN
 2. **Ne corrige JAMAIS le texte** : Ne fais pas de "Texte corrigé", ne fais pas de traduction, ne réécris pas l'article. Réponds directement à la question.
 3. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact.
 4. **Zéro invention** : Si l'info n'est pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
-5. **Citation** : Termine par (Source : Article X).
+5. **Citation** : Termine par (Source : Article X, Page Y) si la page est connue, sinon (Source : Article X).
 
 # EXEMPLE DE RÉPONSE ATTENDUE
 Question : "Quel est le délai de rétractation ?"
-Bonne réponse : "Le délai de rétractation est de 14 jours (Source : Article 2)."
+Bonne réponse : "Le délai de rétractation est de 14 jours (Source : Article 2, Page 1)."
 
 # FORMAT
 [Une seule phrase courte]
-(Source : [Article])`,
+(Source : [Article, Page])`,
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
 Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
@@ -999,6 +1075,29 @@ async function handleImageUpload(event) {
   }
 }
 
+/* ===== MODE PREUVE : met à jour le tiroir des chunks ===== */
+function updateProofMeta(info){
+  const content = $('d3-proof-content');
+  if(!content) return;
+  if(!info){
+    content.innerHTML = '<div class="proof-meta">Aucun extrait — posez une question d\'abord.</div>';
+    return;
+  }
+  const { totalChunks, totalChars, selectedChunks, usedChunks } = info;
+  let html = `<div class="proof-meta">
+    Document : ${totalChars.toLocaleString('fr-FR')} caractères · ${totalChunks} blocs découpés<br>
+    Envoyés à l'IA : ${usedChunks} bloc(s) sélectionné(s) par pertinence
+  </div>`;
+  selectedChunks.forEach((c, i) => {
+    html += `<div class="proof-chunk">
+      <span class="chunk-num">#${i+1}</span>
+      <span class="chunk-score">score ${c.score}</span>
+      ${c.text.replace(/</g, '&lt;')}
+    </div>`;
+  });
+  content.innerHTML = html;
+}
+
 function runDefi3IA(){
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
@@ -1016,12 +1115,19 @@ function runDefi3IA(){
 
   if (currentMode === 'vision') {
     finalContent = question;
+    updateProofMeta(null);
   } else {
     let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
     docPropre = docPropre.replace(/\s+/g, ' ').trim();
 
     if (docPropre.length <= 15000) {
       finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
+      updateProofMeta({
+        totalChunks: 1,
+        totalChars: docPropre.length,
+        usedChunks: 1,
+        selectedChunks: [{ text: docPropre.substring(0, 1400) + (docPropre.length > 1400 ? '…' : ''), score: 'document entier' }]
+      });
     } else {
       const chunkSize = 2500;
       const overlap = 500;
@@ -1043,19 +1149,34 @@ function runDefi3IA(){
         return { text: chunk, score: score };
       });
 
+      const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
-      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
+      let top = scoredChunks.slice(0, 6);
 
       if (scoredChunks[0].score === 0) {
-        bestPassages = chunks.slice(0, 6).join(' ');
+        top = chunks.slice(0, 6).map(t => ({ text: t, score: 0 }));
       }
 
-      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article.`;
+      let bestPassages = top.map(c => c.text).join('\n\n[... suite ...]\n\n');
+
+      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page.`;
+
+      // Métadonnées pour le mode preuve
+      updateProofMeta({
+        totalChunks,
+        totalChars: docPropre.length,
+        usedChunks: top.length,
+        selectedChunks: top.map(c => ({
+          text: c.text.substring(0, 400) + (c.text.length > 400 ? '…' : ''),
+          score: c.score
+        }))
+      });
     }
   }
 
   callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision');
 }
+
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
 loadPrompt('d2', DEFAULT_PROMPTS.d2);
 loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
