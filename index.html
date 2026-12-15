@@ -1060,9 +1060,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
-   - Nœuds & liaisons : opacité augmentée (NEURON_OPACITY = 0.90)
-   - Noyau central : pleine intensité, au niveau de la carte
-     "Configuration du Prompt Système Actif"
+   - Nœuds & liaisons : opacité maximale (NEURON_OPACITY = 1.0)
+   - Noyau central : pleine intensité, descendu à cy = H * 0.34
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1075,9 +1074,9 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const NAVY = '11, 18, 48';
   const NAVY_SOFT = '30, 42, 85';
 
-  // 🔸 Opacité des neurones (nœuds orange + liaisons) — augmentée
+  // 🔸 Opacité des neurones (nœuds orange + liaisons) — au maximum
   //    Le noyau central n'est PAS concerné par ce facteur.
-  const NEURON_OPACITY = 0.90;
+  const NEURON_OPACITY = 1.0;
 
   const NODE_COUNT = 32;
   const nodes = [];
@@ -1095,9 +1094,9 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function buildGraph(){
     nodes.length = 0; edges.length = 0;
 
-    // 🔸 Noyau repositionné au niveau de la carte "Configuration du Prompt Système Actif"
+    // 🔸 Noyau descendu un peu plus bas (était 0.28)
     const cx = W * 0.62;
-    const cy = H * 0.28;   // ⬅️ ajusté (était 0.10 / 0.395)
+    const cy = H * 0.34;
 
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
@@ -1214,7 +1213,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.lineWidth = 1.6;
         ctx.stroke();
       } else {
-        // Nœuds orange — opacité augmentée
+        // Nœuds orange — opacité maximale
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3 * pulse);
         grad.addColorStop(0, `rgba(${ORANGE}, ${0.65 * NEURON_OPACITY})`);
         grad.addColorStop(1, `rgba(${ORANGE}, 0)`);
