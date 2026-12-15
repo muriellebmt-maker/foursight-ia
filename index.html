@@ -21,6 +21,44 @@
     --panel-2: rgba(11,18,48,0.075);
     --border-soft: rgba(11,18,48,0.16);
     --border-strong: rgba(11,18,48,0.28);
+    --header-bg: rgba(255,255,255,0.82);
+    --footer-bg: rgba(255,255,255,0.80);
+    --input-bg: #FFFFFF;
+    --input-border: rgba(11,18,48,0.22);
+    --out-bg: #FFFFFF;
+    --out-border: rgba(11,18,48,0.18);
+    --msg-client-bg: var(--panel-2);
+    --grid-line: rgba(11,18,48,0.03);
+    --glow-top: rgba(245,130,32,0.14);
+    --glow-bottom: rgba(11,18,48,0.10);
+    --glow-mid: rgba(245,51,63,0.05);
+    --logo-opacity: 0.10;
+  }
+
+  body.dark-mode{
+    --bg-main:#060B1F;
+    --text-main:#E8EDF7;
+    --navy-light:#1E2A55;
+    --card-bg:#0B1230;
+    --border-color:#334155;
+    --gray:#94A3B8;
+    --shadow:0 4px 20px rgba(0,0,0,0.4);
+    --panel: rgba(232,237,247,0.05);
+    --panel-2: rgba(232,237,247,0.09);
+    --border-soft: rgba(232,237,247,0.14);
+    --border-strong: rgba(232,237,247,0.25);
+    --header-bg: rgba(11,18,48,0.82);
+    --footer-bg: rgba(11,18,48,0.80);
+    --input-bg:#0B1230;
+    --input-border: rgba(232,237,247,0.20);
+    --out-bg:#0B1230;
+    --out-border: rgba(232,237,247,0.18);
+    --msg-client-bg: rgba(232,237,247,0.10);
+    --grid-line: rgba(232,237,247,0.035);
+    --glow-top: rgba(245,130,32,0.10);
+    --glow-bottom: rgba(11,18,48,0.55);
+    --glow-mid: rgba(245,51,63,0.06);
+    --logo-opacity: 0.07;
   }
 
   *{box-sizing:border-box;font-family:'Inter','Segoe UI',system-ui,sans-serif; transition: background-color .25s, color .25s, border-color .25s;}
@@ -34,56 +72,65 @@
     position:relative;
     overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
-    background-image:
-      radial-gradient(1100px 620px at 88% 6%, rgba(245,130,32,0.14), transparent 62%),
-      radial-gradient(1000px 600px at 8% 96%, rgba(11,18,48,0.10), transparent 62%),
-      radial-gradient(700px 450px at 70% 55%, rgba(245,51,63,0.05), transparent 65%),
-      linear-gradient(rgba(11,18,48,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(11,18,48,0.03) 1px, transparent 1px);
-    background-repeat:no-repeat, no-repeat, no-repeat, repeat, repeat;
-    background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
-    background-size: auto, auto, auto, 48px 48px, 48px 48px;
-    background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE COIN BAS-GAUCHE ===== */
+  /* ===== FOND UNIQUE : dégradés + grille + logo (un seul calque) ===== */
   body::before{
     content:"";
     position:fixed;
-    left:-2vw;
-    bottom:-46vh;       /* encore plus bas (était -38vh) */
-    width:128vw;
-    height:128vh;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
     background-image:
       url("logo-outsourcia.png"),
-      url("Logo-f.png");
-    background-repeat:no-repeat, no-repeat;
-    background-position:0% 32%, 0% 68%;
-    background-size:auto 66vh, auto 54vh;
-    opacity:0.10;
-    pointer-events:none;
+      radial-gradient(1100px 620px at 88% 6%, var(--glow-top), transparent 62%),
+      radial-gradient(1000px 600px at 8% 96%, var(--glow-bottom), transparent 62%),
+      radial-gradient(700px 450px at 70% 55%, var(--glow-mid), transparent 65%),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-repeat:no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+    background-position: 3% 92%, 0 0, 0 0, 0 0, 0 0, 0 0;
+    background-size: auto 62vh, auto, auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
+    opacity:1;
+  }
+  /* Le logo utilise sa propre opacité via un calque séparé */
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
     z-index:0;
+    pointer-events:none;
+    background-image: url("logo-outsourcia.png");
+    background-repeat:no-repeat;
+    background-position: 3% 92%;
+    background-size:auto 62vh;
+    background-attachment: fixed;
+    opacity: var(--logo-opacity);
   }
 
-  /* ===== CANVAS NEURONES À DROITE : MAXIMUM ===== */
+  /* ===== CANVAS NEURONES À DROITE ===== */
   #neural-canvas{
     position:fixed;
-    right:-14vw;      /* déborde à droite, occupe tout le côté droit */
+    right:-14vw;
     top:-8vh;
-    width:96vw;       /* quasiment toute la largeur */
-    height:118vh;     /* dépasse en haut et en bas */
+    width:96vw;
+    height:118vh;
     pointer-events:none;
     z-index:0;
     opacity:0.88;
     mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
     -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 100%);
   }
+  @media(max-width:860px){
+    #neural-canvas{ display:none; }
+  }
 
   header{
     display:flex; align-items:center; justify-content:space-between;
     padding:18px 32px;
     border-bottom:1.5px solid var(--border-soft);
-    background:rgba(255,255,255,0.82);
+    background:var(--header-bg);
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
     position:sticky; top:0; z-index:20;
     box-shadow:0 6px 24px -18px rgba(11,18,48,0.35);
@@ -94,6 +141,21 @@
   .brand .fs{font-weight:800; font-size:1rem; letter-spacing:-.01em; line-height:1.1;}
   .brand .fs span{color:var(--orange);}
   .brand .tag{font-size:.62rem; color:var(--gray); letter-spacing:.18em; text-transform:uppercase; font-weight:600;}
+
+  .theme-toggle{
+    background:var(--panel);
+    border:1.5px solid var(--border-soft);
+    color:var(--text-main);
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:.78rem;
+    display:flex; align-items:center; gap:8px;
+    transition:.2s;
+    backdrop-filter:blur(8px);
+  }
+  .theme-toggle:hover{ border-color:var(--orange); color:var(--orange); }
 
   nav.tabs{
     position:relative; z-index:1;
@@ -117,7 +179,7 @@
     box-shadow:0 0 0 1px rgba(245,130,32,0.28), 0 10px 36px -14px var(--orange-glow);
   }
   .tab .num{
-    background:var(--bg-main); color:var(--gray);
+    background:var(--card-bg); color:var(--gray);
     width:24px; height:24px; border-radius:8px;
     display:grid; place-items:center;
     font-family:'JetBrains Mono',monospace;
@@ -173,7 +235,7 @@
   @media(max-width:860px){ .grid{grid-template-columns:1fr;} }
 
   .card{
-    background:rgba(255,255,255,0.74);
+    background: rgba(255,255,255,0.74);
     border:1.5px solid var(--border-soft);
     border-radius:16px; padding:18px;
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
@@ -181,6 +243,8 @@
     display:flex; flex-direction:column;
     position:relative; overflow:hidden;
   }
+  body.dark-mode .card{ background: rgba(11,18,48,0.74); }
+
   .card::before{
     content:""; position:absolute; top:0; left:0; right:0; height:1px;
     background:linear-gradient(90deg, transparent, rgba(245,130,32,0.55), transparent);
@@ -228,8 +292,8 @@
     letter-spacing:.1em; font-weight:600;
   }
   textarea,input,select{
-    width:100%; background:#FFFFFF;
-    border:1.5px solid rgba(11,18,48,0.22); border-radius:10px;
+    width:100%; background:var(--input-bg);
+    border:1.5px solid var(--input-border); border-radius:10px;
     color:var(--text-main); padding:11px 12px;
     font-size:.86rem; font-family:'Inter',sans-serif;
     resize:vertical; outline:none; transition:.15s; font-weight:400;
@@ -271,8 +335,8 @@
   input[type="file"]{ display:none; }
 
   .out{
-    white-space:pre-wrap; background:#FFFFFF;
-    border:1.5px solid rgba(11,18,48,0.18); border-radius:12px;
+    white-space:pre-wrap; background:var(--out-bg);
+    border:1.5px solid var(--out-border); border-radius:12px;
     padding:16px; min-height:150px;
     font-size:.86rem; line-height:1.65;
     color:var(--text-main); font-weight:400; flex:1;
@@ -281,13 +345,13 @@
 
   .chat-container{
     display:flex; flex-direction:column; height:360px;
-    background:#FFFFFF;
-    border:1.5px solid rgba(11,18,48,0.18); border-radius:12px;
+    background:var(--out-bg);
+    border:1.5px solid var(--out-border); border-radius:12px;
     padding:14px; overflow-y:auto; margin-bottom:10px;
   }
   .msg{ padding:9px 13px; border-radius:12px; margin-bottom:8px; max-width:82%; font-size:.84rem; line-height:1.45; }
   .msg.client{
-    background:var(--panel-2); color:var(--text-main);
+    background:var(--msg-client-bg); color:var(--text-main);
     align-self:flex-start; border-bottom-left-radius:4px;
   }
   .msg.agent{
@@ -322,7 +386,7 @@
     position:relative; z-index:1; padding:20px 32px;
     text-align:center; color:var(--gray); font-size:.75rem;
     border-top:1.5px solid var(--border-soft);
-    background:rgba(255,255,255,0.80); margin-top:20px; font-weight:500;
+    background:var(--footer-bg); margin-top:20px; font-weight:500;
     backdrop-filter:blur(8px);
   }
   footer b{ color:var(--orange); }
@@ -347,6 +411,9 @@
       <div class="tag">Knowledge Hunter</div>
     </div>
   </div>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Basculer le thème">
+    <span id="theme-icon">🌙</span> <span id="theme-label">Mode Nuit</span>
+  </button>
 </header>
 
 <nav class="tabs">
@@ -516,6 +583,22 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentMode = 'search';
 let currentImagesBase64 = [];
 
+/* ========================= THEME (Nuit / Clair) ========================= */
+function applyTheme(isDark){
+  document.body.classList.toggle('dark-mode', isDark);
+  const icon = $('theme-icon');
+  const label = $('theme-label');
+  if(icon) icon.textContent = isDark ? '☀️' : '🌙';
+  if(label) label.textContent = isDark ? 'Mode Clair' : 'Mode Nuit';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+function toggleTheme(){
+  applyTheme(!document.body.classList.contains('dark-mode'));
+}
+// Applique le thème sauvegardé au chargement
+applyTheme(localStorage.getItem('theme') === 'dark');
+
+/* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick=()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -1039,8 +1122,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
-   - Nœuds & liaisons : ORANGE
-   - Noyau central : BLEU MARINE
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1048,11 +1129,10 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-  // Palette
   const ORANGE = '245, 130, 32';
   const ORANGE_LIGHT = '255, 200, 140';
-  const NAVY = '11, 18, 48';       // #0B1230
-  const NAVY_SOFT = '30, 42, 85';  // #1E2A55
+  const NAVY = '11, 18, 48';
+  const NAVY_SOFT = '30, 42, 85';
 
   const NODE_COUNT = 32;
   const nodes = [];
@@ -1069,16 +1149,14 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
   function buildGraph(){
     nodes.length = 0; edges.length = 0;
-    const cx = W * 0.62, cy = H * 0.395;   // remonté d'environ 1 cm (~2.5 % de H)
+    const cx = W * 0.62, cy = H * 0.395;
 
-    // Noyau central BLEU MARINE
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
       r: 18, vx: 0, vy: 0, hub: true, phase: Math.random()*Math.PI*2
     });
     hubIndex = 0;
 
-    // Anneaux de nœuds ORANGE autour du noyau
     for(let i = 0; i < NODE_COUNT; i++){
       const ring = i < 10 ? 1 : (i < 22 ? 2 : 3);
       const count = ring === 1 ? 10 : (ring === 2 ? 12 : 10);
@@ -1096,7 +1174,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       });
     }
 
-    // Relier chaque nœud aux plus proches
     for(let i = 0; i < nodes.length; i++){
       const dists = [];
       for(let j = 0; j < nodes.length; j++){
@@ -1118,7 +1195,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   function draw(t){
     ctx.clearRect(0, 0, W, H);
 
-    // 1) Liaisons
     edges.forEach(e => {
       const a = nodes[e.a], b = nodes[e.b];
       if(!a || !b) return;
@@ -1128,7 +1204,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
 
-      // Liaisons au noyau = dégradé vers bleu marine ; autres = orange
       if(isHubLink){
         const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
         g.addColorStop(0, `rgba(${NAVY}, 0.55)`);
@@ -1141,7 +1216,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       }
       ctx.stroke();
 
-      // Impulsion lumineuse
       e.pulse += e.speed;
       if(e.pulse > 1) e.pulse -= 1;
       const px = a.x + (b.x - a.x) * e.pulse;
@@ -1159,13 +1233,10 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       ctx.shadowBlur = 0;
     });
 
-    // 2) Nœuds
     nodes.forEach((n, i) => {
       const pulse = 1 + Math.sin(t*0.002 + n.phase) * 0.18;
 
       if(n.hub){
-        // === NOYAU CENTRAL BLEU MARINE ===
-        // Halo bleu marine
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 4 * pulse);
         grad.addColorStop(0, `rgba(${NAVY}, 0.95)`);
         grad.addColorStop(0.35, `rgba(${NAVY_SOFT}, 0.55)`);
@@ -1175,7 +1246,6 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Cœur bleu marine
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
         ctx.fillStyle = `rgb(${NAVY})`;
@@ -1184,20 +1254,17 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Reflet clair au centre
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 0.45 * pulse, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(232, 237, 247, 0.9)'; // --navy-light
+        ctx.fillStyle = 'rgba(232, 237, 247, 0.9)';
         ctx.fill();
 
-        // Anneau orange fin autour du noyau (raccord palette)
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 1.25 * pulse, 0, Math.PI*2);
         ctx.strokeStyle = `rgba(${ORANGE}, 0.75)`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
       } else {
-        // === NŒUDS ORANGE ===
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3 * pulse);
         grad.addColorStop(0, `rgba(${ORANGE}, 0.65)`);
         grad.addColorStop(1, `rgba(${ORANGE}, 0)`);
@@ -1214,14 +1281,12 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Petit point clair
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 0.45 * pulse, 0, Math.PI*2);
         ctx.fillStyle = `rgba(${ORANGE_LIGHT}, 0.95)`;
         ctx.fill();
       }
 
-      // Dérive douce
       n.x += n.vx;
       n.y += n.vy;
       if(Math.abs(n.x - n.baseX) > 26) n.vx *= -1;
