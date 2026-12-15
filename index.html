@@ -47,7 +47,6 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  /* ===== FOND UNIQUE : dégradés + grille ===== */
   body::before{
     content:"";
     position:fixed;
@@ -66,7 +65,6 @@
     background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
 
-  /* ===== FILIGRANE LOGO : comme avant ===== */
   body::after{
     content:"";
     position:fixed;
@@ -83,7 +81,6 @@
     opacity: 0.10;
   }
 
-  /* ===== CANVAS NEURONES À DROITE : position d'origine, opacité 0.4 ===== */
   #neural-canvas{
     position:fixed;
     right:-14vw;
@@ -300,74 +297,6 @@
     color:var(--text-main); font-weight:400; flex:1;
   }
   .out.empty{ color:var(--gray); font-style:italic; }
-
-  /* ===== MODE PREUVE (chunks envoyés à l'IA) ===== */
-  .proof-details{
-    margin-top: 12px;
-    background: var(--panel);
-    border: 1.5px dashed var(--border-strong);
-    border-radius: 12px;
-    padding: 0;
-    overflow: hidden;
-  }
-  .proof-details summary{
-    cursor: pointer;
-    padding: 11px 14px;
-    font-size: .78rem;
-    font-weight: 600;
-    color: var(--gray);
-    list-style: none;
-    user-select: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .proof-details summary::-webkit-details-marker{ display:none; }
-  .proof-details summary::before{
-    content: "▸";
-    font-size: .8rem;
-    transition: transform .2s;
-  }
-  .proof-details[open] summary::before{ transform: rotate(90deg); }
-  .proof-details summary:hover{ color: var(--orange); }
-  .proof-details .proof-content{
-    padding: 0 14px 14px;
-    border-top: 1.5px solid var(--border-soft);
-  }
-  .proof-meta{
-    font-size: .7rem;
-    color: var(--gray);
-    font-family: 'JetBrains Mono', monospace;
-    margin: 10px 0 12px;
-    line-height: 1.6;
-  }
-  .proof-chunk{
-    background: var(--card-bg);
-    border: 1px solid var(--border-soft);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .72rem;
-    line-height: 1.55;
-    color: var(--text-main);
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 160px;
-    overflow-y: auto;
-  }
-  .proof-chunk .chunk-num{
-    display: inline-block;
-    font-weight: 700;
-    color: var(--orange);
-    margin-right: 6px;
-  }
-  .proof-chunk .chunk-score{
-    float: right;
-    font-size: .66rem;
-    color: var(--gray);
-    opacity: .8;
-  }
 
   .chat-container{
     display:flex; flex-direction:column; height:360px;
@@ -589,13 +518,6 @@
           <button class="btn-copy" onclick="copyToClipboard('d3-out', this)">📋 Copier</button>
         </div>
         <div class="out empty" id="d3-out" style="min-height:100px;">Le résultat apparaîtra ici…</div>
-
-        <details class="proof-details" id="d3-proof">
-          <summary>🔍 Voir les extraits envoyés à l'IA</summary>
-          <div class="proof-content" id="d3-proof-content">
-            <div class="proof-meta">Aucun extrait — posez une question d'abord.</div>
-          </div>
-        </details>
       </div>
     </div>
   </section>
@@ -1074,54 +996,6 @@ async function handleImageUpload(event) {
   }
 }
 
-/* ===== MODE PREUVE : rendu différé ===== */
-function updateProofMeta(info){
-  const details = $('d3-proof');
-  const content = $('d3-proof-content');
-  if(!content) return;
-
-  if(!info){
-    content.innerHTML = '<div class="proof-meta">Aucun extrait — posez une question d\'abord.</div>';
-    details.dataset.pendingInfo = '';
-    return;
-  }
-  details.dataset.pendingInfo = JSON.stringify(info);
-  if(!details.open) return; // pas ouvert => on ne touche pas au DOM
-
-  renderProof(info);
-}
-
-function renderProof(info){
-  const content = $('d3-proof-content');
-  if(!content || !info) return;
-  const { totalChunks, totalChars, selectedChunks, usedChunks } = info;
-  let html = `<div class="proof-meta">
-    Document : ${totalChars.toLocaleString('fr-FR')} caractères · ${totalChunks} blocs découpés<br>
-    Envoyés à l'IA : ${usedChunks} bloc(s) sélectionné(s) par pertinence
-  </div>`;
-  selectedChunks.forEach((c, i) => {
-    html += `<div class="proof-chunk">
-      <span class="chunk-num">#${i+1}</span>
-      <span class="chunk-score">score ${c.score}</span>
-      ${c.text.replace(/</g, '&lt;')}
-    </div>`;
-  });
-  content.innerHTML = html;
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const details = $('d3-proof');
-  if(!details) return;
-  details.addEventListener('toggle', () => {
-    if(details.open){
-      const raw = details.dataset.pendingInfo;
-      if(raw){
-        try { renderProof(JSON.parse(raw)); } catch(e){}
-      }
-    }
-  });
-});
-
 function runDefi3IA(){
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
@@ -1136,7 +1010,6 @@ function runDefi3IA(){
   }
 
   let finalContent = "";
-  let proofInfo = null;
 
   if (currentMode === 'vision') {
     finalContent = question;
@@ -1146,12 +1019,6 @@ function runDefi3IA(){
 
     if (docPropre.length <= 15000) {
       finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
-      proofInfo = {
-        totalChunks: 1,
-        totalChars: docPropre.length,
-        usedChunks: 1,
-        selectedChunks: [{ text: docPropre.substring(0, 1400) + (docPropre.length > 1400 ? '…' : ''), score: 'document entier' }]
-      };
     } else {
       const chunkSize = 2500;
       const overlap = 500;
@@ -1173,33 +1040,18 @@ function runDefi3IA(){
         return { text: chunk, score: score };
       });
 
-      const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
-      let top = scoredChunks.slice(0, 6);
+      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
+
       if (scoredChunks[0].score === 0) {
-        top = chunks.slice(0, 6).map(t => ({ text: t, score: 0 }));
+        bestPassages = chunks.slice(0, 6).join(' ');
       }
 
-      let bestPassages = top.map(c => c.text).join('\n\n[... suite ...]\n\n');
       finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page.`;
-
-      proofInfo = {
-        totalChunks,
-        totalChars: docPropre.length,
-        usedChunks: top.length,
-        selectedChunks: top.map(c => ({
-          text: c.text.substring(0, 400) + (c.text.length > 400 ? '…' : ''),
-          score: c.score
-        }))
-      };
     }
   }
 
-  // ⚡ Appel IA d'abord (aucun ralentissement)
   callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision');
-
-  // Puis préparation du mode preuve (rendu différé)
-  updateProofMeta(proofInfo);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
@@ -1208,6 +1060,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
+   - Nœuds & liaisons : opacité réduite (NEURON_OPACITY)
+   - Noyau central : pleine intensité, remonté de ~5 cm
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1219,6 +1073,10 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const ORANGE_LIGHT = '255, 200, 140';
   const NAVY = '11, 18, 48';
   const NAVY_SOFT = '30, 42, 85';
+
+  // 🔸 Opacité des neurones (nœuds orange + liaisons) — réduite
+  //    Le noyau central n'est PAS concerné par ce facteur.
+  const NEURON_OPACITY = 0.55;
 
   const NODE_COUNT = 32;
   const nodes = [];
@@ -1235,7 +1093,10 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
   function buildGraph(){
     nodes.length = 0; edges.length = 0;
-    const cx = W * 0.62, cy = H * 0.395;
+
+    // 🔸 Noyau remonté de ~5 cm (≈ 190 px) : cy passe de 0.395 à 0.10
+    const cx = W * 0.62;
+    const cy = H * 0.10;
 
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
@@ -1293,11 +1154,11 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       if(isHubLink){
         const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
         g.addColorStop(0, `rgba(${NAVY}, 0.55)`);
-        g.addColorStop(1, `rgba(${ORANGE}, 0.55)`);
+        g.addColorStop(1, `rgba(${ORANGE}, ${0.55 * NEURON_OPACITY})`);
         ctx.strokeStyle = g;
         ctx.lineWidth = 2.2;
       } else {
-        ctx.strokeStyle = `rgba(${ORANGE}, 0.34)`;
+        ctx.strokeStyle = `rgba(${ORANGE}, ${0.34 * NEURON_OPACITY})`;
         ctx.lineWidth = 1.2;
       }
       ctx.stroke();
@@ -1310,10 +1171,10 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       ctx.arc(px, py, isHubLink ? 2.8 : 1.8, 0, Math.PI*2);
       ctx.fillStyle = isHubLink
         ? `rgba(${NAVY}, 0.95)`
-        : `rgba(${ORANGE}, 0.90)`;
+        : `rgba(${ORANGE}, ${0.90 * NEURON_OPACITY})`;
       ctx.shadowColor = isHubLink
         ? `rgba(${NAVY}, 1)`
-        : `rgba(${ORANGE}, 1)`;
+        : `rgba(${ORANGE}, ${NEURON_OPACITY})`;
       ctx.shadowBlur = 12;
       ctx.fill();
       ctx.shadowBlur = 0;
@@ -1323,6 +1184,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
       const pulse = 1 + Math.sin(t*0.002 + n.phase) * 0.18;
 
       if(n.hub){
+        // Noyau central bleu marine — pleine intensité
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 4 * pulse);
         grad.addColorStop(0, `rgba(${NAVY}, 0.95)`);
         grad.addColorStop(0.35, `rgba(${NAVY_SOFT}, 0.55)`);
@@ -1351,8 +1213,9 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
         ctx.lineWidth = 1.6;
         ctx.stroke();
       } else {
+        // Nœuds orange — opacité réduite
         const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3 * pulse);
-        grad.addColorStop(0, `rgba(${ORANGE}, 0.65)`);
+        grad.addColorStop(0, `rgba(${ORANGE}, ${0.65 * NEURON_OPACITY})`);
         grad.addColorStop(1, `rgba(${ORANGE}, 0)`);
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 3 * pulse, 0, Math.PI*2);
@@ -1361,15 +1224,15 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(${ORANGE}, 0.98)`;
-        ctx.shadowColor = `rgba(${ORANGE}, 1)`;
+        ctx.fillStyle = `rgba(${ORANGE}, ${0.98 * NEURON_OPACITY})`;
+        ctx.shadowColor = `rgba(${ORANGE}, ${NEURON_OPACITY})`;
         ctx.shadowBlur = 14;
         ctx.fill();
         ctx.shadowBlur = 0;
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r * 0.45 * pulse, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(${ORANGE_LIGHT}, 0.95)`;
+        ctx.fillStyle = `rgba(${ORANGE_LIGHT}, ${0.95 * NEURON_OPACITY})`;
         ctx.fill();
       }
 
