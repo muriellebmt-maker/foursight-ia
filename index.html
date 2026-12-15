@@ -1061,7 +1061,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
    - Nœuds & liaisons : opacité maximale (NEURON_OPACITY = 1.0)
-   - Noyau central : pleine intensité, descendu à cy = H * 0.34
+   - Noyau central : pleine intensité, descendu à cy = H * 0.30
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1096,7 +1096,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
     // 🔸 Noyau descendu un peu plus bas (était 0.28)
     const cx = W * 0.62;
-    const cy = H * 0.34;
+    const cy = H * 0.30;
 
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
