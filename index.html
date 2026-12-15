@@ -32,7 +32,7 @@
     --glow-top: rgba(245,130,32,0.14);
     --glow-bottom: rgba(11,18,48,0.10);
     --glow-mid: rgba(245,51,63,0.05);
-    --logo-opacity: 0.10;
+    --logo-opacity: 0.06;
   }
 
   body.dark-mode{
@@ -58,7 +58,7 @@
     --glow-top: rgba(245,130,32,0.10);
     --glow-bottom: rgba(11,18,48,0.55);
     --glow-mid: rgba(245,51,63,0.06);
-    --logo-opacity: 0.07;
+    --logo-opacity: 0.04;
   }
 
   *{box-sizing:border-box;font-family:'Inter','Segoe UI',system-ui,sans-serif; transition: background-color .25s, color .25s, border-color .25s;}
@@ -74,7 +74,7 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  /* ===== FOND UNIQUE : dégradés + grille + logo (un seul calque) ===== */
+  /* ===== FOND UNIQUE : dégradés + grille ===== */
   body::before{
     content:"";
     position:fixed;
@@ -82,19 +82,18 @@
     z-index:0;
     pointer-events:none;
     background-image:
-      url("logo-outsourcia.png"),
       radial-gradient(1100px 620px at 88% 6%, var(--glow-top), transparent 62%),
       radial-gradient(1000px 600px at 8% 96%, var(--glow-bottom), transparent 62%),
       radial-gradient(700px 450px at 70% 55%, var(--glow-mid), transparent 65%),
       linear-gradient(var(--grid-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-repeat:no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
-    background-position: 3% 92%, 0 0, 0 0, 0 0, 0 0, 0 0;
-    background-size: auto 62vh, auto, auto, auto, 48px 48px, 48px 48px;
-    background-attachment: fixed, fixed, fixed, fixed, fixed, fixed;
-    opacity:1;
+    background-repeat:no-repeat, no-repeat, no-repeat, repeat, repeat;
+    background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+    background-size: auto, auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed, fixed, fixed, fixed, fixed;
   }
-  /* Le logo utilise sa propre opacité via un calque séparé */
+
+  /* ===== FILIGRANE LOGO EN BAS À GAUCHE ===== */
   body::after{
     content:"";
     position:fixed;
@@ -583,7 +582,7 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentMode = 'search';
 let currentImagesBase64 = [];
 
-/* ========================= THEME (Nuit / Clair) ========================= */
+/* ========================= THEME ========================= */
 function applyTheme(isDark){
   document.body.classList.toggle('dark-mode', isDark);
   const icon = $('theme-icon');
@@ -595,7 +594,6 @@ function applyTheme(isDark){
 function toggleTheme(){
   applyTheme(!document.body.classList.contains('dark-mode'));
 }
-// Applique le thème sauvegardé au chargement
 applyTheme(localStorage.getItem('theme') === 'dark');
 
 /* ========================= TAB NAV ========================= */
