@@ -583,7 +583,6 @@
         </div>
         <div class="out empty" id="d3-out" style="min-height:100px;">Le résultat apparaîtra ici…</div>
 
-        <!-- AJOUT : encart "Voir l'extrait utilisé" -->
         <details class="extract-box" id="d3-extract">
           <summary>🔍 Voir l'extrait utilisé</summary>
           <div class="extract-content" id="d3-extract-content">
@@ -606,7 +605,7 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 
 let currentMode = 'search';
 let currentImagesBase64 = [];
-let lastExtract = null; // AJOUT : mémorise le meilleur chunk pour l'afficher au clic
+let lastExtract = null;
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -663,20 +662,36 @@ Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
 Tu es un Extracteur de connaissances. Tu réponds à la question en te basant UNIQUEMENT sur le texte fourni.
 
 # RÈGLES ABSOLUES
-1. **Réponse ultra-courte** : Tu dois répondre en UNE SEULE PHRASE. Interdiction de recopier le texte, de faire des listes, ou de corriger le texte.
+1. **Réponse claire et bien expliquée** : Si la question est claire et précise, tu réponds en **1 à 2 phrases maximum** (pas plus). Explique brièvement la réponse sans recopier tout l'article.
 2. **Ne corrige JAMAIS le texte** : Ne fais pas de "Texte corrigé", ne fais pas de traduction, ne réécris pas l'article. Réponds directement à la question.
 3. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact.
 4. **Zéro invention** : Si l'info n'est pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
 5. **Citation** : Termine par (Source : Article X, Page Y) si la page est connue, sinon (Source : Article X).
-6. **AMBIGUÏTÉ** : Si la question admet PLUSIEURS réponses possibles dans le document (ex: "Quel est le délai ?" alors qu'il y a rétractation, remboursement, préavis...), NE CHOISIS PAS. Liste les 2-3 réponses possibles avec leur source, et demande à l'utilisateur de préciser laquelle il souhaite.
 
-# EXEMPLE DE RÉPONSE ATTENDUE
+# RÈGLE D'AMBIGUÏTÉ (TRÈS IMPORTANTE)
+Si la question contient un mot générique (**délai**, **caution**, **prix**, **règle**, **condition**, **droit**, **remboursement**…) SANS préciser lequel, tu NE CHOISIS PAS une seule réponse.
+Tu DOIS lister TOUTES les occurrences présentes dans les extraits fournis, avec leur source, sur ce modèle EXACT :
+
+Plusieurs [sujet] existent dans le document :
+1) [Réponse 1] (Article X)
+2) [Réponse 2] (Article Y)
+3) [Réponse 3] (Article Z)
+Lequel souhaitez-vous ?
+
+**Exemple attendu :**
+Plusieurs délais existent dans le document :
+1) Délai de rétractation — 14 jours (Article 2)
+2) Délai de remboursement — 30 jours ouvrés (Article 3)
+3) Délai de préavis — 2 mois pour un contrat de 24 mois (Article 3.1)
+Lequel souhaitez-vous ?
+
+# EXEMPLE DE RÉPONSE NORMALE (question claire)
 Question : "Quel est le délai de rétractation ?"
-Bonne réponse : "Le délai de rétractation est de 14 jours (Source : Article 2, Page 1)."
+Bonne réponse : "Le délai de rétractation est de 14 jours à compter de la réception du produit (Source : Article 2, Page 1)."
 
 # FORMAT
-[Une seule phrase courte]
-(Source : [Article, Page])`,
+- Si question claire : [1 à 2 phrases maximum] (Source : [Article, Page])
+- Si question ambiguë : liste numérotée comme ci-dessus`,
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
 Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
@@ -803,7 +818,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
         model: modelToUse,
         messages: messages,
         temperature: isD1 ? 0.4 : 0.1,
-        max_tokens: 800
+        max_tokens: 1200
       })
     });
 
@@ -813,7 +828,12 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     if (!response.ok || data.error) { throw new Error(data.error?.message || "Erreur API"); }
     if (!data.choices || !data.choices[0]) { throw new Error("Format de réponse inattendu"); }
 
-    out.textContent = data.choices[0].message.content;
+    const content = data.choices[0].message.content;
+    if (!content || !content.trim()) {
+      out.textContent = "⚠️ Réponse vide de l'IA — vérifiez les extraits envoyés.";
+    } else {
+      out.textContent = content;
+    }
   } catch (error) {
     out.textContent = `❌ Erreur : ${error.message}`;
   } finally {
@@ -1149,13 +1169,13 @@ function runDefi3IA(){
       const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
       const best = scoredChunks[0];
-      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
+      // 10 chunks envoyés (au lieu de 6) pour mieux détecter les ambiguïtés
+      let bestPassages = scoredChunks.slice(0, 10).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
       if (scoredChunks[0].score === 0) {
-        bestPassages = chunks.slice(0, 6).join(' ');
+        bestPassages = chunks.slice(0, 10).join(' ');
       }
 
-      // Mémorise le meilleur extrait pour l'afficher au clic
       lastExtract = {
         totalChunks,
         totalChars: docPropre.length,
@@ -1163,7 +1183,7 @@ function runDefi3IA(){
         bestScore: best ? best.score : 0
       };
 
-      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page.`;
+      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page. Si la question est ambiguë (mot générique sans précision), liste toutes les occurrences avec leur source.`;
     }
   }
 
