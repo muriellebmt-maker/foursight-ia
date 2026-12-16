@@ -110,10 +110,21 @@
   .brand{display:flex; align-items:center; gap:14px;}
   .brand img{height:38px;}
   .brand .sep{width:1px; height:28px; background:var(--border-strong);}
-  .brand .fs{font-weight:800; font-size:1rem; letter-spacing:-.01em; line-height:1.1;}
-  .brand .fs span{color:var(--orange);}
-  .brand .tag{font-size:.62rem; color:var(--gray); letter-spacing:.18em; text-transform:uppercase; font-weight:600;}
-
+    .brand .fs{
+    font-weight:800;
+    font-size:1.55rem;        /* ⬆️ agrandi (était 1rem) */
+    letter-spacing:-.02em;
+    line-height:1.05;
+  }
+  .brand .fs span{ color:var(--orange); }
+  .brand .tag{
+    font-size:.78rem;         /* ⬆️ agrandi (était .62rem) */
+    color:var(--gray);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    font-weight:700;
+    margin-top:2px;
+  }
   nav.tabs{
     position:relative; z-index:1;
     display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
