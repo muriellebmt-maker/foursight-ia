@@ -81,6 +81,7 @@
     opacity: 0.10;
   }
 
+  /* Canvas global : opacité augmentée à 0.75 */
   #neural-canvas{
     position:fixed;
     right:-14vw;
@@ -109,15 +110,15 @@
   .brand{display:flex; align-items:center; gap:14px;}
   .brand img{height:38px;}
   .brand .sep{width:1px; height:28px; background:var(--border-strong);}
-  .brand .fs{
+    .brand .fs{
     font-weight:800;
-    font-size:1.45rem;
+    font-size:1.45rem;        /* ⬆️ agrandi (était 1rem) */
     letter-spacing:-.02em;
     line-height:1.05;
   }
   .brand .fs span{ color:var(--orange); }
   .brand .tag{
-    font-size:.78rem;
+    font-size:.78rem;         /* ⬆️ agrandi (était .62rem) */
     color:var(--gray);
     letter-spacing:.22em;
     text-transform:uppercase;
@@ -358,60 +359,6 @@
   footer b{ color:var(--orange); }
   footer .r{ color:var(--red); }
 
-  /* ===== AJOUT : encart "Voir l'extrait utilisé" ===== */
-  .extract-box{
-    margin-top:10px;
-    background:var(--panel);
-    border:1.5px dashed var(--border-strong);
-    border-radius:12px;
-    overflow:hidden;
-  }
-  .extract-box summary{
-    cursor:pointer;
-    padding:10px 14px;
-    font-size:.78rem;
-    font-weight:600;
-    color:var(--gray);
-    list-style:none;
-    user-select:none;
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .extract-box summary::-webkit-details-marker{ display:none; }
-  .extract-box summary::before{
-    content:"▸";
-    font-size:.8rem;
-    transition:transform .2s;
-  }
-  .extract-box[open] summary::before{ transform:rotate(90deg); }
-  .extract-box summary:hover{ color:var(--orange); }
-  .extract-box .extract-content{
-    padding:0 14px 14px;
-    border-top:1.5px solid var(--border-soft);
-  }
-  .extract-meta{
-    font-size:.7rem;
-    color:var(--gray);
-    font-family:'JetBrains Mono',monospace;
-    margin:10px 0 8px;
-    line-height:1.6;
-  }
-  .extract-text{
-    background:var(--card-bg);
-    border:1px solid var(--border-soft);
-    border-radius:8px;
-    padding:10px 12px;
-    font-family:'JetBrains Mono',monospace;
-    font-size:.72rem;
-    line-height:1.55;
-    color:var(--text-main);
-    white-space:pre-wrap;
-    word-break:break-word;
-    max-height:180px;
-    overflow-y:auto;
-  }
-
   ::-webkit-scrollbar{ width:8px; height:8px; }
   ::-webkit-scrollbar-track{ background:transparent; }
   ::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:4px; }
@@ -582,13 +529,6 @@
           <button class="btn-copy" onclick="copyToClipboard('d3-out', this)">📋 Copier</button>
         </div>
         <div class="out empty" id="d3-out" style="min-height:100px;">Le résultat apparaîtra ici…</div>
-
-        <details class="extract-box" id="d3-extract">
-          <summary>🔍 Voir l'extrait utilisé</summary>
-          <div class="extract-content" id="d3-extract-content">
-            <div class="extract-meta">Aucun extrait — posez une question d'abord.</div>
-          </div>
-        </details>
       </div>
     </div>
   </section>
@@ -605,7 +545,6 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 
 let currentMode = 'search';
 let currentImagesBase64 = [];
-let lastExtract = null;
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -661,45 +600,23 @@ Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
   d3_search: `# RÔLE
 Tu es un Extracteur de connaissances. Tu réponds à la question en te basant UNIQUEMENT sur le texte fourni.
 
-# ÉTAPE 1 — DÉTECTER L'AMBIGUÏTÉ (À FAIRE AVANT TOUTE RÉPONSE)
-Avant de répondre, demande-toi : la question contient-elle un mot générique
-("délai", "caution", "prix", "règle", "condition", "droit", "remboursement", "durée", "frais", "pénalité"…)
-SANS préciser lequel ?
+# RÈGLES ABSOLUES
+1. **Réponse ultra-courte** : Tu dois répondre en UNE SEULE PHRASE. Interdiction de recopier le texte, de faire des listes, ou de corriger le texte.
+2. **Ne corrige JAMAIS le texte** : Ne fais pas de "Texte corrigé", ne fais pas de traduction, ne réécris pas l'article. Réponds directement à la question.
+3. **Cherche les chiffres** : Si la question demande un âge, un délai ou un prix, tu DOIS trouver le chiffre exact.
+4. **Zéro invention** : Si l'info n'est pas là, dis : "Je ne sais pas, cette information n'est pas dans le document."
+5. **Citation** : Termine par (Source : Article X, Page Y) si la page est connue, sinon (Source : Article X).
 
-- SI OUI → tu passes en MODE AMBIGU (voir ÉTAPE 2).
-- SI NON (question claire et précise) → tu passes en MODE NORMAL (voir ÉTAPE 3).
+# EXEMPLE DE RÉPONSE ATTENDUE
+Question : "Quel est le délai de rétractation ?"
+Bonne réponse : "Le délai de rétractation est de 14 jours (Source : Article 2, Page 1)."
 
-# ÉTAPE 2 — MODE AMBIGU (format OBLIGATOIRE, à respecter à la lettre)
-Tu dois produire EXACTEMENT ce format, sur PLUSIEURS LIGNES :
-
-Plusieurs [sujet] existent dans le document :
-1) [Réponse 1] (Article X)
-2) [Réponse 2] (Article Y)
-3) [Réponse 3] (Article Z)
-Lequel souhaitez-vous ?
-
-INTERDIT en mode ambigu :
-- écrire tout sur une seule ligne
-- utiliser des ";" ou des "," pour séparer les options
-- omettre la phrase finale "Lequel souhaitez-vous ?"
-- choisir une seule réponse
-
-Exemple attendu :
-Plusieurs délais existent dans le document :
-1) 7 jours ouvrés — suspension pour dérangement (Article 6.1)
-2) 15 jours calendaires — retour du matériel (Article 6.2)
-3) 1 mois calendaire — préavis de résiliation (Article 13.2)
-Lequel souhaitez-vous ?
-
-# ÉTAPE 3 — MODE NORMAL (question claire)
-Réponds en 1 à 2 phrases maximum, avec la source.
-Exemple : "Le délai de préavis est de 2 mois pour un contrat de 24 mois (Source : Article 3.1, Page 2)."
-
-# RÈGLES COMMUNES
-- Ne corrige JAMAIS le texte (pas de "Texte corrigé", pas de traduction).
-- Cherche les chiffres exacts.
-- Zéro invention : si l'info n'est pas là, dis "Je ne sais pas, cette information n'est pas dans le document."
-- Cite la source : (Source : Article X, Page Y).`
+# FORMAT
+[Une seule phrase courte]
+(Source : [Article, Page])`,
+  d3_vision: `# RÔLE : OCR & Extracteur Visuel
+Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit). 
+Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
 };
 
 if(!localStorage.getItem('prompt_d1')) localStorage.setItem('prompt_d1', DEFAULT_PROMPTS.d1);
@@ -823,7 +740,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
         model: modelToUse,
         messages: messages,
         temperature: isD1 ? 0.4 : 0.1,
-        max_tokens: 1200
+        max_tokens: 800
       })
     });
 
@@ -833,12 +750,7 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     if (!response.ok || data.error) { throw new Error(data.error?.message || "Erreur API"); }
     if (!data.choices || !data.choices[0]) { throw new Error("Format de réponse inattendu"); }
 
-    const content = data.choices[0].message.content;
-    if (!content || !content.trim()) {
-      out.textContent = "⚠️ Réponse vide de l'IA — vérifiez les extraits envoyés.";
-    } else {
-      out.textContent = content;
-    }
+    out.textContent = data.choices[0].message.content;
   } catch (error) {
     out.textContent = `❌ Erreur : ${error.message}`;
   } finally {
@@ -1095,31 +1007,6 @@ async function handleImageUpload(event) {
   }
 }
 
-/* ===== AJOUT : rendu du bloc "Voir l'extrait utilisé" ===== */
-function renderExtract(){
-  const content = $('d3-extract-content');
-  if(!content) return;
-  if(!lastExtract){
-    content.innerHTML = '<div class="extract-meta">Aucun extrait — posez une question d\'abord.</div>';
-    return;
-  }
-  const { totalChunks, totalChars, bestChunk, bestScore } = lastExtract;
-  let html = `<div class="extract-meta">
-    Document : ${totalChars.toLocaleString('fr-FR')} caractères · ${totalChunks} blocs<br>
-    Meilleur extrait : bloc #1 · score ${bestScore}
-  </div>`;
-  html += `<div class="extract-text">${bestChunk.replace(/</g, '&lt;')}</div>`;
-  content.innerHTML = html;
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const details = $('d3-extract');
-  if(!details) return;
-  details.addEventListener('toggle', () => {
-    if(details.open) renderExtract();
-  });
-});
-
 function runDefi3IA(){
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
@@ -1137,19 +1024,12 @@ function runDefi3IA(){
 
   if (currentMode === 'vision') {
     finalContent = question;
-    lastExtract = null;
   } else {
     let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
     docPropre = docPropre.replace(/\s+/g, ' ').trim();
 
     if (docPropre.length <= 15000) {
       finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
-      lastExtract = {
-        totalChunks: 1,
-        totalChars: docPropre.length,
-        bestChunk: docPropre.substring(0, 1500) + (docPropre.length > 1500 ? '…' : ''),
-        bestScore: 'document entier'
-      };
     } else {
       const chunkSize = 2500;
       const overlap = 500;
@@ -1171,24 +1051,14 @@ function runDefi3IA(){
         return { text: chunk, score: score };
       });
 
-      const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
-      const best = scoredChunks[0];
-      // 10 chunks envoyés (au lieu de 6) pour mieux détecter les ambiguïtés
-      let bestPassages = scoredChunks.slice(0, 10).map(c => c.text).join('\n\n[... suite ...]\n\n');
+      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
       if (scoredChunks[0].score === 0) {
-        bestPassages = chunks.slice(0, 10).join(' ');
+        bestPassages = chunks.slice(0, 6).join(' ');
       }
 
-      lastExtract = {
-        totalChunks,
-        totalChars: docPropre.length,
-        bestChunk: (best ? best.text : chunks[0]).substring(0, 1500),
-        bestScore: best ? best.score : 0
-      };
-
-      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page. Si la question est ambiguë (mot générique sans précision), liste toutes les occurrences avec leur source.`;
+      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page.`;
     }
   }
 
@@ -1201,6 +1071,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
+   - Nerfs plus voyants (orange clair, épais, glow fort)
+   - Noyau moins opaque (0.55) mais MÊME emplacement (cy = H * 0.31)
    ============================================================ */
 (function initNeurons(){
   const canvas = document.getElementById('neural-canvas');
@@ -1213,8 +1085,8 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
   const NAVY = '11, 18, 48';
   const NAVY_SOFT = '30, 42, 85';
 
-  const NEURON_OPACITY = 0.75;
-  const HUB_OPACITY = 0.55;
+  const NEURON_OPACITY = 0.75;  // 🔸 réduit (était 1.0)
+  const HUB_OPACITY = 0.55;     // inchangé
 
   const NODE_COUNT = 32;
   const nodes = [];
@@ -1233,7 +1105,7 @@ loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
     nodes.length = 0; edges.length = 0;
 
     const cx = W * 0.62;
-    const cy = H * 0.31;
+    const cy = H * 0.31; // noyau inchangé
 
     nodes.push({
       x: cx, y: cy, baseX: cx, baseY: cy,
