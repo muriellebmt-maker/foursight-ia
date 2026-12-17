@@ -1143,8 +1143,8 @@ function runDefi3IA(){
         bestScore: 'document entier'
       };
     } else {
-      const chunkSize = 2500;
-      const overlap = 500;
+      const chunkSize = 1500;
+      const overlap = 300;
       let chunks = [];
       for (let i = 0; i < docPropre.length; i += (chunkSize - overlap)) {
         chunks.push(docPropre.substring(i, i + chunkSize));
@@ -1166,10 +1166,10 @@ function runDefi3IA(){
       const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
       const best = scoredChunks[0];
-      let bestPassages = scoredChunks.slice(0, 10).map(c => c.text).join('\n\n[... suite ...]\n\n');
+      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
       if (scoredChunks[0].score === 0) {
-        bestPassages = chunks.slice(0, 10).join(' ');
+        bestPassages = chunks.slice(0, 6).join(' ');
       }
 
       lastExtract = {
