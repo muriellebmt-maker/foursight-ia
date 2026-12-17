@@ -662,8 +662,14 @@ Tu réponds UNIQUEMENT à partir du texte fourni.
 
 # RÈGLES
 1. Question claire → 1-2 phrases + (Source : Article X, Page Y).
-2. Question ambiguë (délai, caution, prix, règle, condition, droit, remboursement, durée, frais, pénalité sans précision) → liste numérotée de toutes les occurrences + "Lequel souhaitez-vous ?"
-3. Zéro invention : si absent, dis "Je ne sais pas, cette information n'est pas dans le document."`,
+2. Question ambiguë (délai, caution, prix, règle, condition, droit, remboursement, durée, frais, pénalité sans précision) → réponds EXACTEMENT ce format, sur plusieurs lignes, SANS phrase d'introduction ni de conclusion :
+Plusieurs [sujet] existent dans le document :
+1) [Réponse 1] (Article X)
+2) [Réponse 2] (Article Y)
+3) [Réponse 3] (Article Z)
+Lequel souhaitez-vous ?
+3. Zéro invention : si absent, dis "Je ne sais pas, cette information n'est pas dans le document."
+4. INTERDIT : phrase d'introduction ("Voici...", "D'après le document..."), phrase de conclusion, reformulation de la question, commentaire sur ta démarche.`,
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit).
 Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
@@ -1143,8 +1149,8 @@ function runDefi3IA(){
         bestScore: 'document entier'
       };
     } else {
-      const chunkSize = 1500;
-      const overlap = 300;
+      const chunkSize = 1200;
+      const overlap = 250;
       let chunks = [];
       for (let i = 0; i < docPropre.length; i += (chunkSize - overlap)) {
         chunks.push(docPropre.substring(i, i + chunkSize));
@@ -1166,10 +1172,10 @@ function runDefi3IA(){
       const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
       const best = scoredChunks[0];
-      let bestPassages = scoredChunks.slice(0, 6).map(c => c.text).join('\n\n[... suite ...]\n\n');
+      let bestPassages = scoredChunks.slice(0, 4).map(c => c.text).join('\n\n[... suite ...]\n\n');
 
       if (scoredChunks[0].score === 0) {
-        bestPassages = chunks.slice(0, 6).join(' ');
+        bestPassages = chunks.slice(0, 4).join(' ');
       }
 
       lastExtract = {
@@ -1183,7 +1189,7 @@ function runDefi3IA(){
     }
   }
 
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision', 6000);
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision', 3000);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
