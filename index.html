@@ -661,15 +661,24 @@ Tu ne joues PAS l'agent : c'est l'utilisateur qui est l'agent.
 Tu réponds UNIQUEMENT à partir du texte fourni.
 
 # RÈGLES
-1. Question claire → 1-2 phrases + (Source : Article X, Page Y).
+1. Question claire → 1-2 phrases + (Source : Article X, Page Y). TOUJOURS citer la page (ex: Page 3) quand elle est visible sous forme [Page N] dans l'extrait. Si aucune page n'est visible, mettre (Source : Article X).
 2. Question ambiguë (délai, caution, prix, règle, condition, droit, remboursement, durée, frais, pénalité sans précision) → réponds EXACTEMENT ce format, sur plusieurs lignes, SANS phrase d'introduction ni de conclusion :
 Plusieurs [sujet] existent dans le document :
-1) [Réponse 1] (Article X)
-2) [Réponse 2] (Article Y)
-3) [Réponse 3] (Article Z)
+1) [Réponse 1] (Article X, Page Y)
+2) [Réponse 2] (Article Y, Page Z)
+3) [Réponse 3] (Article Z, Page W)
 Lequel souhaitez-vous ?
 3. Zéro invention : si absent, dis "Je ne sais pas, cette information n'est pas dans le document."
-4. INTERDIT : phrase d'introduction ("Voici...", "D'après le document..."), phrase de conclusion, reformulation de la question, commentaire sur ta démarche.`,
+4. INTERDIT : phrase d'introduction ("Voici...", "D'après le document..."), phrase de conclusion, reformulation de la question, commentaire sur ta démarche.
+
+# EXEMPLE DE RÉPONSE ATTENDUE (question ambiguë)
+Question : "Quel est le délai ?"
+Réponse :
+Plusieurs délais existent dans le document :
+1) 7 jours ouvrés — suspension pour dérangement (Article 6.1, Page 3)
+2) 15 jours calendaires — retour du matériel (Article 6.2, Page 4)
+3) 1 mois calendaire — préavis de résiliation (Article 3.1, Page 1)
+Lequel souhaitez-vous ?`,
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit).
 Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
@@ -1137,55 +1146,122 @@ function runDefi3IA(){
     finalContent = question;
     lastExtract = null;
   } else {
-    let docPropre = docText.replace(/[^a-zA-Z0-9À-ÿ\s]/g, ' ');
-    docPropre = docPropre.replace(/\s+/g, ' ').trim();
+    /* ---------- ÉTAPE 1 : découper par page (sur le texte brut) ---------- */
+    const pageSplit = docText.split(/---\s*Page\s+(\d+)\s*---/);
+    const pages = [];
 
-    if (docPropre.length <= 15000) {
-      finalContent = `Voici l'intégralité du document :\n---\n${docPropre}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
+    if (pageSplit.length > 1 && pageSplit[0].trim() === '') {
+      for (let i = 1; i < pageSplit.length; i += 2) {
+        const pageNum = pageSplit[i];
+        const rawContent = (pageSplit[i + 1] || '').replace(/\s+/g, ' ').trim();
+        if (rawContent.length > 0) pages.push({ page: pageNum, raw: rawContent });
+      }
+    } else {
+      const rawContent = docText.replace(/\s+/g, ' ').trim();
+      if (rawContent.length > 0) pages.push({ page: null, raw: rawContent });
+    }
+
+    const totalChars = pages.reduce((sum, p) => sum + p.raw.length, 0);
+
+    /* ---------- ÉTAPE 2 : normalisation pour le scoring ---------- */
+    const normalize = (s) => s.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[''`]/g, ' ')
+      .replace(/[^\w\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
+
+    /* ---------- ÉTAPE 3 : petit document → tout envoyer ---------- */
+    if (totalChars <= 15000) {
+      const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
+      finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
       lastExtract = {
-        totalChunks: 1,
-        totalChars: docPropre.length,
-        bestChunk: docPropre.substring(0, 1500) + (docPropre.length > 1500 ? '…' : ''),
+        totalChunks: pages.length,
+        totalChars: totalChars,
+        bestChunk: (pages[0].page ? `[Page ${pages[0].page}] ` : '') + pages[0].raw.substring(0, 1500),
         bestScore: 'document entier'
       };
     } else {
+      /* ---------- ÉTAPE 4 : gros document → chunk par page ---------- */
       const chunkSize = 1200;
       const overlap = 250;
-      let chunks = [];
-      for (let i = 0; i < docPropre.length; i += (chunkSize - overlap)) {
-        chunks.push(docPropre.substring(i, i + chunkSize));
+      const chunks = [];
+
+      for (const p of pages) {
+        if (p.raw.length <= chunkSize) {
+          chunks.push({ page: p.page, raw: p.raw });
+        } else {
+          for (let i = 0; i < p.raw.length; i += (chunkSize - overlap)) {
+            const chunkRaw = p.raw.substring(i, i + chunkSize).trim();
+            if (chunkRaw.length > 0) {
+              chunks.push({ page: p.page, raw: chunkRaw });
+            }
+          }
+        }
       }
 
-      const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
-      const motsCles = question.toLowerCase().replace(/[.,?!/]/g, '').split(' ').filter(m => m.length > 2 && !stopWords.includes(m));
+      /* Extraire les références numériques AVANT normalisation (ex: "5.2", "14", "15") */
+      const rawNumbers = question.match(/\d+(?:\.\d+)?/g) || [];
 
+      /* Mots-clés : mots > 2 chars + nombres à 2+ chiffres, sans stop words */
+      const questionNorm = normalize(question);
+      const motsCles = questionNorm.split(' ').filter(m => {
+        if (stopWords.includes(m)) return false;
+        if (m.length > 2) return true;
+        if (/^\d{2,}$/.test(m)) return true;
+        return false;
+      });
+
+      /* Patterns d'articles : "5.2" → ["5.2", "5 2"] ; "7" → ["7"] */
+      const articlePatterns = rawNumbers.map(num => {
+        if (num.includes('.')) return [num, num.replace('.', ' ')];
+        return [num];
+      }).flat();
+
+      /* ---------- SCORING ---------- */
       let scoredChunks = chunks.map(chunk => {
         let score = 0;
-        let chunkLower = chunk.toLowerCase();
+        const chunkNorm = normalize(chunk.raw);
         motsCles.forEach(mot => {
-          if (chunkLower.includes(mot)) score += 5;
-          else if (mot.length > 4 && chunkLower.includes(mot.substring(0, 4))) score += 2;
+          if (chunkNorm.includes(mot)) score += 5;
+          else if (mot.length > 4 && chunkNorm.includes(mot.substring(0, 4))) score += 2;
         });
-        return { text: chunk, score: score };
+        /* Bonus fort pour les références d'article (regex avec word boundaries) */
+        articlePatterns.forEach(pattern => {
+          const patternRegex = pattern.replace(/\s+/g, '\\s+');
+          const regex = new RegExp(`\\b${patternRegex}\\b`, 'i');
+          if (regex.test(chunkNorm)) score += 8;
+        });
+        return { page: chunk.page, raw: chunk.raw, score: score };
       });
 
       const totalChunks = scoredChunks.length;
       scoredChunks.sort((a, b) => b.score - a.score);
       const best = scoredChunks[0];
-      let bestPassages = scoredChunks.slice(0, 4).map(c => c.text).join('\n\n[... suite ...]\n\n');
+      const topN = scoredChunks.slice(0, 4);
+
+      let bestPassages = topN.map(c => {
+        const prefix = c.page ? `[Page ${c.page}] ` : '';
+        return prefix + c.raw;
+      }).join('\n\n[... suite ...]\n\n');
 
       if (scoredChunks[0].score === 0) {
-        bestPassages = chunks.slice(0, 4).join(' ');
+        bestPassages = chunks.slice(0, 4).map(c => {
+          const prefix = c.page ? `[Page ${c.page}] ` : '';
+          return prefix + c.raw;
+        }).join('\n\n[... suite ...]\n\n');
       }
 
       lastExtract = {
-        totalChunks,
-        totalChars: docPropre.length,
-        bestChunk: (best ? best.text : chunks[0]).substring(0, 1500),
+        totalChunks: totalChunks,
+        totalChars: totalChars,
+        bestChunk: (best.page ? `[Page ${best.page}] ` : '') + (best ? best.raw : chunks[0].raw).substring(0, 1500),
         bestScore: best ? best.score : 0
       };
 
-      finalContent = `Voici les extraits du document :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). Si tu trouves la règle, cite l'article et la page. Si la question est ambiguë (mot générique sans précision), liste toutes les occurrences avec leur source.`;
+      finalContent = `Voici les extraits du document (chaque extrait est préfixé par [Page N] quand la page est connue) :\n---\n${bestPassages}\n---\n\n[QUESTION DU CLIENT]\n${question}\n\n[CONSIGNE]\nCherche bien le début des mots (ex: prelev = prélèvement). TOUJOURS citer la page (ex: Page 3) quand elle est visible sous forme [Page N]. Si aucune page n'est visible, citer uniquement l'article. Si tu trouves la règle, cite l'article et la page. Si la question est ambiguë (mot générique sans précision), liste toutes les occurrences avec leur source (article et page).`;
     }
   }
 
