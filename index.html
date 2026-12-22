@@ -802,6 +802,22 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
       }
     } else {
       out.textContent = content;
+
+      /* ===== AJOUT : après une transcription réussie, réinjecter le texte dans #d3-doc
+         et basculer l'UI en mode Recherche pour permettre d'enchaîner.
+         Ce bloc ne s'exécute JAMAIS en mode Recherche (isVision === false). ===== */
+      if (isVision && content) {
+        $('d3-doc').value = content;
+        currentImagesBase64 = [];
+        $('image-preview').style.display = 'none';
+        $('image-preview').src = '';
+        $('image-name').textContent = "Aucun fichier";
+        loadD3PromptForSearch();
+        $('d3-title-source').textContent = "📚 Document source";
+        $('d3-title-instruction').textContent = "❓ Question";
+        $('d3-question').placeholder = "Ex: Quel est le délai de rétractation ?";
+        $('d3-doc').placeholder = "Collez ici les CGV, la facture ou le contrat...";
+      }
     }
   } catch (error) {
     out.textContent = `❌ Erreur : ${error.message}`;
@@ -1014,6 +1030,7 @@ async function handleFileUpload(event) {
   /* Passage en mode Recherche : on vide l'état Vision et on charge le prompt Recherche */
   currentImagesBase64 = [];
   $('image-preview').style.display = 'none';
+  $('image-preview').src = '';
   $('image-name').textContent = "Aucun fichier";
   loadD3PromptForSearch();
   $('d3-title-source').textContent = "📚 Document source";
