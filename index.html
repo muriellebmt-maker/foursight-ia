@@ -528,12 +528,7 @@
 
   <section class="panel" id="p3">
     <h2>Défi 3 · <span class="accent">Knowledge Hunter</span><span class="red-dot">.</span></h2>
-    <p class="lead">Posez une question sur le document. L'outil cherche l'information exacte.</p>
-
-    <div class="action-bar" id="action-bar">
-      <button class="btn-action active" onclick="setMode('search', this)">🔍 Recherche</button>
-      <button class="btn-action" onclick="setMode('vision', this)">📄 Transcription (Scan / Image)</button>
-    </div>
+    <p class="lead">Posez une question sur le document ou transcris une image. L'outil détecte automatiquement le mode selon ce que vous fournissez.</p>
 
     <div class="config-drawer">
       <div class="config-header" onclick="toggleConfig('d3')">
@@ -549,7 +544,7 @@
     <div class="grid">
       <div class="card">
         <div class="card-header">
-          <h3 id="d3-title-source">📚 Texte source</h3>
+          <h3 id="d3-title-source">📚 Document source</h3>
           <span class="chrono" id="chrono-d3">0.00s</span>
         </div>
 
@@ -559,7 +554,7 @@
           <span id="file-name" style="font-size:0.72rem; color:var(--gray);">Aucun fichier</span>
         </div>
 
-        <div class="file-upload-wrapper" id="image-upload-wrapper" style="display:none; flex-direction:column;">
+        <div class="file-upload-wrapper" id="image-upload-wrapper" style="display:flex; flex-direction:column;">
           <label class="file-upload-label" for="image-upload" style="width:100%;">📸 Importer une image ou un PDF scanné</label>
           <input type="file" id="image-upload" accept="image/*, .pdf" onchange="handleImageUpload(event)">
           <span id="image-name" style="font-size:0.72rem; color:var(--gray); margin-top:5px;">Aucun fichier</span>
@@ -602,7 +597,6 @@ const MODEL_TEXT = "openai/gpt-oss-120b";
 const $ = id => document.getElementById(id);
 const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE" };
 
-let currentMode = 'search';
 let currentImagesBase64 = [];
 let lastExtract = null;
 
@@ -686,13 +680,29 @@ Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
 
 if(!localStorage.getItem('prompt_d1')) localStorage.setItem('prompt_d1', DEFAULT_PROMPTS.d1);
 if(!localStorage.getItem('prompt_d2')) localStorage.setItem('prompt_d2', DEFAULT_PROMPTS.d2);
-if(!localStorage.getItem('prompt_d3')) localStorage.setItem('prompt_d3', DEFAULT_PROMPTS.d3_search);
+
+/* Migration prompt_d3 → prompt_d3_search */
+if (localStorage.getItem('prompt_d3') && !localStorage.getItem('prompt_d3_search')) {
+  localStorage.setItem('prompt_d3_search', localStorage.getItem('prompt_d3'));
+}
+if (!localStorage.getItem('prompt_d3_search')) {
+  localStorage.setItem('prompt_d3_search', DEFAULT_PROMPTS.d3_search);
+}
+if (!localStorage.getItem('prompt_d3_vision')) {
+  localStorage.setItem('prompt_d3_vision', DEFAULT_PROMPTS.d3_vision);
+}
 
 function loadPrompt(id, defaultVal) {
   $(`${id}-prompt`).value = localStorage.getItem(`prompt_${id}`) || defaultVal;
 }
 function savePrompt(id) {
-  localStorage.setItem(`prompt_${id}`, $(`${id}-prompt`).value);
+  if (id === 'd3') {
+    const isVision = currentImagesBase64.length > 0;
+    const key = isVision ? 'prompt_d3_vision' : 'prompt_d3_search';
+    localStorage.setItem(key, $('d3-prompt').value);
+  } else {
+    localStorage.setItem(`prompt_${id}`, $(`${id}-prompt`).value);
+  }
 }
 function toggleConfig(id) {
   const content = $(`${id}-config`);
@@ -700,44 +710,6 @@ function toggleConfig(id) {
   if(!content || !arrow) return;
   content.classList.toggle('open');
   arrow.textContent = content.classList.contains('open') ? '▲' : '▼';
-}
-
-function setMode(mode, btn) {
-  currentMode = mode;
-  document.querySelectorAll('.btn-action').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const textWrapper = $('text-upload-wrapper');
-  const imageWrapper = $('image-upload-wrapper');
-  const docTextarea = $('d3-doc');
-  const questionInput = $('d3-question');
-  const titleSource = $('d3-title-source');
-  const titleInstr = $('d3-title-instruction');
-  const btnAnalyse = $('btn-d3');
-
-  $('file-name').textContent = "Aucun fichier";
-  $('image-name').textContent = "Aucun fichier";
-  $('image-preview').style.display = 'none';
-  currentImagesBase64 = [];
-
-  if (mode === 'vision') {
-    textWrapper.style.display = 'none';
-    imageWrapper.style.display = 'flex';
-    titleSource.textContent = "📸 Image / Scan (PDF)";
-    titleInstr.textContent = "❓ Consigne de transcription";
-    docTextarea.placeholder = "Le texte transcrit apparaîtra ici...";
-    questionInput.placeholder = "Ex: Transcris tout le texte de cette image.";
-    btnAnalyse.textContent = "📄 Transcrire l'image";
-    $('d3-prompt').value = DEFAULT_PROMPTS.d3_vision;
-  } else {
-    textWrapper.style.display = 'flex';
-    imageWrapper.style.display = 'none';
-    titleSource.textContent = "📚 Texte source (Document)";
-    titleInstr.textContent = "❓ Question";
-    docTextarea.placeholder = "Collez ici les CGV, la facture ou le contrat...";
-    questionInput.placeholder = "Ex: Quel est le délai de rétractation ?";
-    btnAnalyse.textContent = "🔍 Chercher la réponse";
-    $('d3-prompt').value = DEFAULT_PROMPTS.d3_search;
-  }
 }
 
 function copyToClipboard(elementId, btn) {
@@ -1024,11 +996,30 @@ Article 3 : Remboursement. Sous 30 jours ouvrés.`;
   $('file-name').textContent = "Aucun fichier";
 }
 
+/* ========================= D3 : UPLOAD ========================= */
+
+function loadD3PromptForVision() {
+  $('d3-prompt').value = localStorage.getItem('prompt_d3_vision') || DEFAULT_PROMPTS.d3_vision;
+}
+function loadD3PromptForSearch() {
+  $('d3-prompt').value = localStorage.getItem('prompt_d3_search') || DEFAULT_PROMPTS.d3_search;
+}
+
 async function handleFileUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   $('file-name').textContent = file.name;
   $('d3-doc').value = "Chargement...";
+
+  /* Passage en mode Recherche : on vide l'état Vision et on charge le prompt Recherche */
+  currentImagesBase64 = [];
+  $('image-preview').style.display = 'none';
+  $('image-name').textContent = "Aucun fichier";
+  loadD3PromptForSearch();
+  $('d3-title-source').textContent = "📚 Document source";
+  $('d3-title-instruction').textContent = "❓ Question";
+  $('d3-question').placeholder = "Ex: Quel est le délai de rétractation ?";
+  $('d3-doc').placeholder = "Collez ici les CGV, la facture ou le contrat...";
 
   if (file.name.toLowerCase().endsWith('.txt')) {
     const reader = new FileReader();
@@ -1064,6 +1055,14 @@ async function handleImageUpload(event) {
   $('image-preview').style.display = 'none';
   $('d3-out').textContent = "Extraction du texte en cours...";
   $('d3-out').classList.remove('empty');
+
+  /* Passage en mode Vision : on vide le texte et on charge le prompt Vision */
+  $('file-name').textContent = "Aucun fichier";
+  loadD3PromptForVision();
+  $('d3-title-source').textContent = "📸 Image / Scan (PDF)";
+  $('d3-title-instruction').textContent = "❓ Consigne de transcription";
+  $('d3-question').placeholder = "Ex: Transcris tout le texte de cette image.";
+  $('d3-doc').placeholder = "Le texte transcrit apparaîtra ici...";
 
   currentImagesBase64 = [];
 
@@ -1127,22 +1126,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+/* ========================= D3 : ANALYSE (auto-détection) ========================= */
+
 function runDefi3IA(){
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
+  const hasImages = currentImagesBase64.length > 0;
+  const hasText = docText.length > 0;
 
-  if(currentMode === 'vision' && currentImagesBase64.length === 0) {
-    alert("Veuillez d'abord importer une image ou un PDF scanné.");
+  if (!hasImages && !hasText) {
+    alert("Veuillez fournir un texte, un document ou une image.");
     return;
   }
-  if(currentMode !== 'vision' && !docText) {
-    alert("Veuillez fournir un texte.");
-    return;
-  }
+
+  const isVision = hasImages;
 
   let finalContent = "";
 
-  if (currentMode === 'vision') {
+  if (isVision) {
     finalContent = question;
     lastExtract = null;
   } else {
@@ -1265,12 +1266,12 @@ function runDefi3IA(){
     }
   }
 
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, currentMode === 'vision', 3000);
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
 loadPrompt('d2', DEFAULT_PROMPTS.d2);
-loadPrompt('d3', DEFAULT_PROMPTS.d3_search);
+$('d3-prompt').value = localStorage.getItem('prompt_d3_search') || DEFAULT_PROMPTS.d3_search;
 
 /* ============================================================
    RÉSEAU DE NEURONES ANIMÉ (CANVAS DROIT)
