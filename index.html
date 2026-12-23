@@ -411,6 +411,105 @@
     overflow-y:auto;
   }
 
+  mark.d3-highlight{
+    background: rgba(245,130,32,0.38);
+    color: var(--text-main);
+    padding: 1px 3px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .d3-highlight-panel{
+    margin-top: 10px;
+    background: var(--panel);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    display: none;
+  }
+  .d3-highlight-panel.open{ display: block; }
+  .d3-highlight-header{
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(245,130,32,0.14), rgba(11,18,48,0.05));
+    border-bottom: 1.5px solid var(--border-soft);
+    font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
+  }
+  .d3-highlight-close{
+    background: transparent; border: 1.5px solid var(--border-soft);
+    border-radius: 6px; cursor: pointer; padding: 3px 9px; font-size: .7rem;
+    color: var(--gray); font-weight: 600;
+  }
+  .d3-highlight-close:hover{ border-color: var(--orange); color: var(--orange); }
+  .d3-highlight-content{
+    max-height: 320px; overflow-y: auto;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
+    color: var(--text-main);
+  }
+
+  /* ===== AJOUT : bouton micro + zone mail ===== */
+  .d3-question-row{
+    display: flex; gap: 8px; align-items: stretch;
+  }
+  .d3-question-row input{ flex: 1; }
+  .d3-mic-btn{
+    width: 46px; flex-shrink: 0;
+    background: var(--panel-2); border: 1.5px solid var(--border-soft);
+    border-radius: 10px; cursor: pointer; font-size: 1.1rem;
+    color: var(--text-main); transition: .2s;
+    display: grid; place-items: center;
+  }
+  .d3-mic-btn:hover{ border-color: var(--orange); color: var(--orange); }
+  .d3-mic-btn.recording{
+    background: var(--red); border-color: var(--red); color: #fff;
+    animation: pulse 1s infinite alternate;
+  }
+  .d3-mail-panel{
+    display: none;
+    margin-top: 10px;
+    background: var(--panel);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .d3-mail-panel.open{ display: block; }
+  .d3-mail-panel textarea{
+    width: 100%; min-height: 120px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: .84rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main);
+    resize: vertical;
+  }
+  .d3-mail-actions{
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .d3-mail-actions button{
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: .78rem;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .d3-mail-actions .primary{
+    background: linear-gradient(135deg, var(--orange), var(--orange-d));
+    color: #fff; border: none;
+  }
+  .d3-mail-actions .primary:hover{ filter: brightness(1.05); }
+  .d3-mail-actions .secondary{
+    background: transparent;
+    border: 1.5px solid var(--border-soft);
+    color: var(--gray);
+  }
+  .d3-mail-actions .secondary:hover{ border-color: var(--orange); color: var(--orange); }
+
   ::-webkit-scrollbar{ width:8px; height:8px; }
   ::-webkit-scrollbar-track{ background:transparent; }
   ::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:4px; }
@@ -568,8 +667,22 @@
         <div class="card-header">
           <h3 id="d3-title-instruction">❓ Question</h3>
         </div>
-        <input id="d3-question" placeholder="Ex: Quel est le délai de rétractation ?" style="margin-bottom:10px;">
+        <div class="d3-question-row">
+          <input id="d3-question" placeholder="Ex: Quel est le délai de rétractation ?">
+          <button class="d3-mic-btn" id="btn-d3-mic" onclick="toggleD3Mic()" title="Enregistrer une question vocale">🎤</button>
+        </div>
         <button class="cta" id="btn-d3" onclick="runDefi3IA()">🔍 Chercher la réponse</button>
+
+        <button class="ghost" id="btn-d3-mail-toggle" onclick="toggleD3Mail()" style="margin-top:8px;">📧 Analyser un mail / message</button>
+
+        <div class="d3-mail-panel" id="d3-mail-panel">
+          <label style="margin-top:0;">Collez le mail ou message client</label>
+          <textarea id="d3-mail-input" placeholder="Ex: Bonjour, je suis scandalisé..."></textarea>
+          <div class="d3-mail-actions">
+            <button class="primary" onclick="runD3MailAnalysis()">📧 Analyser et répondre</button>
+            <button class="secondary" onclick="closeD3Mail()">✕ Fermer</button>
+          </div>
+        </div>
 
         <div class="card-header" style="margin-top:20px; margin-bottom:10px; border-radius:0;">
           <h3>💡 Résultat de l'IA</h3>
@@ -583,6 +696,14 @@
             <div class="extract-meta">Aucun extrait — posez une question d'abord.</div>
           </div>
         </details>
+
+        <div class="d3-highlight-panel" id="d3-highlight-panel">
+          <div class="d3-highlight-header">
+            <span>🔦 Document avec surlignage</span>
+            <button class="d3-highlight-close" onclick="closeHighlight()">✕ Fermer</button>
+          </div>
+          <div class="d3-highlight-content" id="d3-highlight-content"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -599,6 +720,12 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 
 let currentImagesBase64 = [];
 let lastExtract = null;
+
+/* ===== AJOUT : état micro + mail ===== */
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+let recordingStream = null;
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -675,13 +802,39 @@ Plusieurs délais existent dans le document :
 Lequel souhaitez-vous ?`,
   d3_vision: `# RÔLE : OCR & Extracteur Visuel
 Analyse les images fournies. Transcris TOUT le texte visible (même manuscrit).
-Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`
+Ensuite, si une instruction est fournie, réponds-y en te basant sur ce texte.`,
+  d3_mail: `# RÔLE
+Tu es un Extracteur de connaissances qui répond à un mail ou message client.
+Tu réponds UNIQUEMENT à partir du texte fourni.
+
+# ÉTAPE 1 — ANALYSER LE MESSAGE
+Identifie silencieusement :
+- la demande principale du client,
+- le ton (calme, agacé, colérique),
+- les données sensibles à masquer ([MASQUÉ]),
+- la règle/CGV applicable si mentionnée.
+
+# ÉTAPE 2 — RÉPONDRE SELON LE FORMAT D3
+1. Si la demande est claire et précise → 1-2 phrases + (Source : Article X, Page Y). TOUJOURS citer la page quand elle est visible sous forme [Page N].
+2. Si la demande est ambiguë (mot générique : délai, caution, prix, règle, condition, droit, remboursement, durée, frais, pénalité sans précision) → réponds EXACTEMENT ce format, sur plusieurs lignes, SANS phrase d'introduction ni de conclusion :
+Plusieurs [sujet] existent dans le document :
+1) [Réponse 1] (Article X, Page Y)
+2) [Réponse 2] (Article Y, Page Z)
+3) [Réponse 3] (Article Z, Page W)
+Lequel souhaitez-vous ?
+3. Si l'information n'est pas dans le document → "Je ne sais pas, cette information n'est pas dans le document."
+
+# INTERDIT
+- phrase d'introduction ("Voici...", "D'après le document...")
+- phrase de conclusion
+- reformulation de la question
+- commentaire sur ta démarche
+- invention`
 };
 
 if(!localStorage.getItem('prompt_d1')) localStorage.setItem('prompt_d1', DEFAULT_PROMPTS.d1);
 if(!localStorage.getItem('prompt_d2')) localStorage.setItem('prompt_d2', DEFAULT_PROMPTS.d2);
 
-/* Migration prompt_d3 → prompt_d3_search */
 if (localStorage.getItem('prompt_d3') && !localStorage.getItem('prompt_d3_search')) {
   localStorage.setItem('prompt_d3_search', localStorage.getItem('prompt_d3'));
 }
@@ -739,7 +892,14 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false, maxTokens=4000) {
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ============================================================
+   callGroq : JSON classique + streaming (D3 Recherche)
+   ============================================================ */
+async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false, maxTokens=4000, useStream=false) {
   const btn = $(btnId);
   const out = $(outId);
   const chrono = startChrono(chronoId);
@@ -770,53 +930,114 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
       ];
     }
 
+    const requestBody = {
+      model: modelToUse,
+      messages: messages,
+      temperature: isD1 ? 0.4 : 0.1,
+      max_tokens: maxTokens
+    };
+    if (useStream) requestBody.stream = true;
+
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: modelToUse,
-        messages: messages,
-        temperature: isD1 ? 0.4 : 0.1,
-        max_tokens: maxTokens
-      })
+      body: JSON.stringify(requestBody)
     });
 
-    const responseText = await response.text();
-    let data;
-    try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
-    if (!response.ok || data.error) { throw new Error(data.error?.message || "Erreur API"); }
-    if (!data.choices || !data.choices[0]) { throw new Error("Format de réponse inattendu"); }
-
-    const choice = data.choices[0];
-    const content = (choice?.message?.content || "").trim();
-    const reasoning = (choice?.message?.reasoning || "").trim();
-    const finish = choice?.finish_reason || "?";
-
-    if (!content) {
-      console.warn("Réponse vide — debug:", { choice });
-      if (reasoning) {
-        const tail = reasoning.length > 1200 ? reasoning.slice(-1200) : reasoning;
-        out.textContent = tail;
-      } else {
-        out.textContent = `⚠️ Réponse vide (finish_reason: ${finish}). Réessayez ou vérifiez la console (F12).`;
+    if (!response.ok) {
+      const errorText = await response.text();
+      let errorMsg = "Erreur API";
+      try {
+        const errData = JSON.parse(errorText);
+        errorMsg = errData.error?.message || errorText;
+      } catch (e) {
+        errorMsg = errorText || "Erreur API";
       }
-    } else {
-      out.textContent = content;
+      throw new Error(errorMsg);
+    }
 
-      /* ===== AJOUT : après une transcription réussie, réinjecter le texte dans #d3-doc
-         et basculer l'UI en mode Recherche pour permettre d'enchaîner.
-         Ce bloc ne s'exécute JAMAIS en mode Recherche (isVision === false). ===== */
-      if (isVision && content) {
-        $('d3-doc').value = content;
-        currentImagesBase64 = [];
-        $('image-preview').style.display = 'none';
-        $('image-preview').src = '';
-        $('image-name').textContent = "Aucun fichier";
-        loadD3PromptForSearch();
-        $('d3-title-source').textContent = "📚 Document source";
-        $('d3-title-instruction').textContent = "❓ Question";
-        $('d3-question').placeholder = "Ex: Quel est le délai de rétractation ?";
-        $('d3-doc').placeholder = "Collez ici les CGV, la facture ou le contrat...";
+    const contentType = response.headers.get("content-type") || "";
+
+    if (useStream && contentType.includes("text/event-stream")) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let fullContent = "";
+      let reasoningAccum = "";
+
+      out.textContent = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const dataStr = line.slice(6).trim();
+          if (dataStr === "[DONE]") continue;
+          try {
+            const json = JSON.parse(dataStr);
+            const delta = json.choices?.[0]?.delta;
+            if (delta?.content) {
+              fullContent += delta.content;
+              out.textContent = fullContent + "▌";
+            }
+            if (delta?.reasoning) {
+              reasoningAccum += delta.reasoning;
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (!fullContent.trim()) {
+        if (reasoningAccum.trim()) {
+          const tail = reasoningAccum.length > 1200 ? reasoningAccum.slice(-1200) : reasoningAccum;
+          out.textContent = tail;
+        } else {
+          out.textContent = "⚠️ Réponse vide (stream sans contenu).";
+        }
+      } else {
+        out.textContent = fullContent;
+      }
+    }
+    else {
+      const responseText = await response.text();
+      let data;
+      try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
+      if (data.error) throw new Error(data.error?.message || "Erreur API");
+      if (!data.choices || !data.choices[0]) throw new Error("Format de réponse inattendu");
+
+      const choice = data.choices[0];
+      const content = (choice?.message?.content || "").trim();
+      const reasoning = (choice?.message?.reasoning || "").trim();
+      const finish = choice?.finish_reason || "?";
+
+      if (!content) {
+        console.warn("Réponse vide — debug:", { choice });
+        if (reasoning) {
+          const tail = reasoning.length > 1200 ? reasoning.slice(-1200) : reasoning;
+          out.textContent = tail;
+        } else {
+          out.textContent = `⚠️ Réponse vide (finish_reason: ${finish}). Réessayez ou vérifiez la console (F12).`;
+        }
+      } else {
+        out.textContent = content;
+
+        if (isVision && content) {
+          $('d3-doc').value = content;
+          currentImagesBase64 = [];
+          $('image-preview').style.display = 'none';
+          $('image-preview').src = '';
+          $('image-name').textContent = "Aucun fichier";
+          loadD3PromptForSearch();
+          $('d3-title-source').textContent = "📚 Document source";
+          $('d3-title-instruction').textContent = "❓ Question";
+          $('d3-question').placeholder = "Ex: Quel est le délai de rétractation ?";
+          $('d3-doc').placeholder = "Collez ici les CGV, la facture ou le contrat...";
+        }
       }
     }
   } catch (error) {
@@ -1027,7 +1248,6 @@ async function handleFileUpload(event) {
   $('file-name').textContent = file.name;
   $('d3-doc').value = "Chargement...";
 
-  /* Passage en mode Recherche : on vide l'état Vision et on charge le prompt Recherche */
   currentImagesBase64 = [];
   $('image-preview').style.display = 'none';
   $('image-preview').src = '';
@@ -1073,7 +1293,6 @@ async function handleImageUpload(event) {
   $('d3-out').textContent = "Extraction du texte en cours...";
   $('d3-out').classList.remove('empty');
 
-  /* Passage en mode Vision : on vide le texte et on charge le prompt Vision */
   $('file-name').textContent = "Aucun fichier";
   loadD3PromptForVision();
   $('d3-title-source').textContent = "📸 Image / Scan (PDF)";
@@ -1119,6 +1338,32 @@ async function handleImageUpload(event) {
   }
 }
 
+/* ========================= D3 : SURLIGNAGE ========================= */
+
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightKeywordsInHtml(htmlEscapedText, keywords) {
+  let result = htmlEscapedText;
+  keywords.forEach(kw => {
+    if (!kw || kw.length < 3) return;
+    if (/[<>&]/.test(kw)) return;
+    try {
+      const re = new RegExp(`(${escapeRegex(kw)})`, 'gi');
+      result = result.replace(re, '<mark class="d3-highlight">$1</mark>');
+    } catch (e) {}
+  });
+  return result;
+}
+
+function getQuestionKeywords() {
+  const q = ($('d3-question').value || '').toLowerCase().trim();
+  if (!q) return [];
+  const stop = new Set(["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses","quel","quelle","quels","quelles","comment","pourquoi","quand","où"]);
+  return q.replace(/[.,?!/]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !stop.has(w));
+}
+
 function renderExtract(){
   const content = $('d3-extract-content');
   if(!content) return;
@@ -1127,12 +1372,71 @@ function renderExtract(){
     return;
   }
   const { totalChunks, totalChars, bestChunk, bestScore } = lastExtract;
+  const keywords = getQuestionKeywords();
+
   let html = `<div class="extract-meta">
     Document : ${totalChars.toLocaleString('fr-FR')} caractères · ${totalChunks} blocs<br>
     Meilleur extrait : bloc #1 · score ${bestScore}
   </div>`;
-  html += `<div class="extract-text">${bestChunk.replace(/</g, '&lt;')}</div>`;
+
+  const escapedChunk = escapeHtml(bestChunk);
+  const highlightedChunk = keywords.length > 0 ? highlightKeywordsInHtml(escapedChunk, keywords) : escapedChunk;
+
+  html += `<div class="extract-text">${highlightedChunk}</div>`;
+  html += `<button class="save-prompt-btn" style="margin-top:8px; width:100%;" onclick="highlightInDocument()">🔦 Voir dans le document</button>`;
   content.innerHTML = html;
+}
+
+function renderHighlight(docText, idx, length) {
+  const content = $('d3-highlight-content');
+  const before = docText.substring(0, idx);
+  const match = docText.substring(idx, idx + length);
+  const after = docText.substring(idx + length);
+
+  content.innerHTML =
+    escapeHtml(before) +
+    '<mark class="d3-highlight">' + escapeHtml(match) + '</mark>' +
+    escapeHtml(after);
+}
+
+function highlightInDocument() {
+  const docText = $('d3-doc').value.trim();
+  if (!docText) { alert("Aucun document dans la zone source."); return; }
+  if (!lastExtract) { alert("Posez d'abord une question."); return; }
+
+  const bestChunk = lastExtract.bestChunk || '';
+  const cleanChunk = bestChunk.replace(/^\[Page \d+\]\s*/, '').trim();
+  if (!cleanChunk) { alert("Aucun extrait à surligner."); return; }
+
+  const panel = $('d3-highlight-panel');
+  const content = $('d3-highlight-content');
+
+  let idx = docText.indexOf(cleanChunk);
+  let length = cleanChunk.length;
+
+  if (idx === -1) {
+    const shortChunk = cleanChunk.substring(0, Math.min(200, cleanChunk.length));
+    const shortIdx = docText.indexOf(shortChunk);
+    if (shortIdx === -1) {
+      content.innerHTML = '<div class="extract-meta">Extrait non localisé dans le document (formattage différent ou chunk trop retravaillé).</div>';
+      panel.classList.add('open');
+      return;
+    }
+    idx = shortIdx;
+    length = shortChunk.length;
+  }
+
+  renderHighlight(docText, idx, length);
+  panel.classList.add('open');
+
+  setTimeout(() => {
+    const mark = content.querySelector('.d3-highlight');
+    if (mark) mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 120);
+}
+
+function closeHighlight() {
+  $('d3-highlight-panel').classList.remove('open');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1142,6 +1446,223 @@ document.addEventListener('DOMContentLoaded', () => {
     if(details.open) renderExtract();
   });
 });
+
+/* ============================================================
+   AJOUT 1 : ENREGISTREMENT VOCAL (D3)
+   ============================================================ */
+async function toggleD3Mic() {
+  if (isRecording) {
+    stopD3MicRecording();
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("L'enregistrement vocal n'est pas supporté par ce navigateur.");
+    return;
+  }
+
+  try {
+    recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(recordingStream);
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      const audioBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+      if (recordingStream) {
+        recordingStream.getTracks().forEach(t => t.stop());
+        recordingStream = null;
+      }
+      await transcribeAudio(audioBlob);
+    };
+
+    mediaRecorder.start();
+    isRecording = true;
+    $('btn-d3-mic').classList.add('recording');
+    $('btn-d3-mic').title = "Cliquez pour arrêter l'enregistrement";
+  } catch (err) {
+    alert("Impossible d'accéder au micro : " + err.message);
+  }
+}
+
+function stopD3MicRecording() {
+  if (!mediaRecorder || !isRecording) return;
+  try {
+    mediaRecorder.stop();
+  } catch (e) {}
+  isRecording = false;
+  $('btn-d3-mic').classList.remove('recording');
+  $('btn-d3-mic').title = "Enregistrer une question vocale";
+}
+
+async function transcribeAudio(audioBlob) {
+  /* Utilise Web Speech API si disponible (Chrome/Edge) — pas de backend requis.
+     Sinon, fallback : demande à l'utilisateur de taper la question. */
+  const out = $('d3-out');
+  out.textContent = "🎤 Transcription en cours...";
+  out.classList.remove('empty');
+
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    /* Web Speech API fonctionne en temps réel, pas sur un blob.
+       On relance donc une reconnaissance en mode "continu" pendant l'enregistrement.
+       Ici, on affiche un message pour indiquer à l'utilisateur de parler à nouveau. */
+    out.textContent = "🎤 Enregistrement terminé. La transcription automatique n'est pas disponible sur ce navigateur pour un blob audio. Veuillez taper votre question ou utiliser Chrome avec Web Speech API.";
+    return;
+  }
+
+  out.textContent = "🎤 Enregistrement terminé. La transcription automatique nécessite un backend STT (Groq Whisper, OpenAI Whisper) ou Web Speech API (Chrome). Veuillez taper votre question.";
+}
+
+/* ============================================================
+   AJOUT 2 : ANALYSE D'UN MAIL / MESSAGE (D3)
+   ============================================================ */
+function toggleD3Mail() {
+  const panel = $('d3-mail-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    $('d3-mail-input').focus();
+  }
+}
+
+function closeD3Mail() {
+  $('d3-mail-panel').classList.remove('open');
+}
+
+function runD3MailAnalysis() {
+  const mailText = $('d3-mail-input').value.trim();
+  if (!mailText) {
+    alert("Collez d'abord un mail ou message client.");
+    return;
+  }
+
+  /* On utilise le prompt d3_mail (analyse + réponse au format D3) */
+  const promptSysteme = DEFAULT_PROMPTS.d3_mail;
+  const question = mailText;
+
+  const docText = $('d3-doc').value.trim();
+  if (!docText) {
+    alert("Veuillez d'abord fournir un document source.");
+    return;
+  }
+
+  /* On réutilise exactement le pipeline D3 Recherche */
+  const pageSplit = docText.split(/---\s*Page\s+(\d+)\s*---/);
+  const pages = [];
+
+  if (pageSplit.length > 1 && pageSplit[0].trim() === '') {
+    for (let i = 1; i < pageSplit.length; i += 2) {
+      const pageNum = pageSplit[i];
+      const rawContent = (pageSplit[i + 1] || '').replace(/\s+/g, ' ').trim();
+      if (rawContent.length > 0) pages.push({ page: pageNum, raw: rawContent });
+    }
+  } else {
+    const rawContent = docText.replace(/\s+/g, ' ').trim();
+    if (rawContent.length > 0) pages.push({ page: null, raw: rawContent });
+  }
+
+  const totalChars = pages.reduce((sum, p) => sum + p.raw.length, 0);
+
+  const normalize = (s) => s.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[''`]/g, ' ')
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
+
+  let finalContent = "";
+
+  if (totalChars <= 15000) {
+    const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
+    finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[MESSAGE CLIENT]\n${question}\n\n[CONSIGNE]\nAnalyse ce message et réponds au format D3 (1-2 phrases + source, ou liste numérotée + "Lequel souhaitez-vous ?", ou "Je ne sais pas").`;
+    lastExtract = {
+      totalChunks: pages.length,
+      totalChars: totalChars,
+      bestChunk: (pages[0].page ? `[Page ${pages[0].page}] ` : '') + pages[0].raw.substring(0, 1500),
+      bestScore: 'document entier'
+    };
+  } else {
+    const chunkSize = 1200;
+    const overlap = 250;
+    const chunks = [];
+
+    for (const p of pages) {
+      if (p.raw.length <= chunkSize) {
+        chunks.push({ page: p.page, raw: p.raw });
+      } else {
+        for (let i = 0; i < p.raw.length; i += (chunkSize - overlap)) {
+          const chunkRaw = p.raw.substring(i, i + chunkSize).trim();
+          if (chunkRaw.length > 0) {
+            chunks.push({ page: p.page, raw: chunkRaw });
+          }
+        }
+      }
+    }
+
+    const rawNumbers = question.match(/\d+(?:\.\d+)?/g) || [];
+    const questionNorm = normalize(question);
+    const motsCles = questionNorm.split(' ').filter(m => {
+      if (stopWords.includes(m)) return false;
+      if (m.length > 2) return true;
+      if (/^\d{2,}$/.test(m)) return true;
+      return false;
+    });
+
+    const articlePatterns = rawNumbers.map(num => {
+      if (num.includes('.')) return [num, num.replace('.', ' ')];
+      return [num];
+    }).flat();
+
+    let scoredChunks = chunks.map(chunk => {
+      let score = 0;
+      const chunkNorm = normalize(chunk.raw);
+      motsCles.forEach(mot => {
+        if (chunkNorm.includes(mot)) score += 5;
+        else if (mot.length > 4 && chunkNorm.includes(mot.substring(0, 4))) score += 2;
+      });
+      articlePatterns.forEach(pattern => {
+        const patternRegex = pattern.replace(/\s+/g, '\\s+');
+        const regex = new RegExp(`\\b${patternRegex}\\b`, 'i');
+        if (regex.test(chunkNorm)) score += 8;
+      });
+      return { page: chunk.page, raw: chunk.raw, score: score };
+    });
+
+    const totalChunks = scoredChunks.length;
+    scoredChunks.sort((a, b) => b.score - a.score);
+    const best = scoredChunks[0];
+    const topN = scoredChunks.slice(0, 4);
+
+    let bestPassages = topN.map(c => {
+      const prefix = c.page ? `[Page ${c.page}] ` : '';
+      return prefix + c.raw;
+    }).join('\n\n[... suite ...]\n\n');
+
+    if (scoredChunks[0].score === 0) {
+      bestPassages = chunks.slice(0, 4).map(c => {
+        const prefix = c.page ? `[Page ${c.page}] ` : '';
+        return prefix + c.raw;
+      }).join('\n\n[... suite ...]\n\n');
+    }
+
+    lastExtract = {
+      totalChunks: totalChunks,
+      totalChars: totalChars,
+      bestChunk: (best.page ? `[Page ${best.page}] ` : '') + (best ? best.raw : chunks[0].raw).substring(0, 1500),
+      bestScore: best ? best.score : 0
+    };
+
+    finalContent = `Voici les extraits du document (chaque extrait est préfixé par [Page N] quand la page est connue) :\n---\n${bestPassages}\n---\n\n[MESSAGE CLIENT]\n${question}\n\n[CONSIGNE]\nAnalyse ce message et réponds au format D3. TOUJOURS citer la page quand elle est visible sous forme [Page N]. Si la demande est ambiguë, liste toutes les occurrences avec leur source.`;
+  }
+
+  /* On stocke le prompt actif pour que savePrompt('d3') sache quoi sauvegarder */
+  $('d3-prompt').value = promptSysteme;
+  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, true);
+}
 
 /* ========================= D3 : ANALYSE (auto-détection) ========================= */
 
@@ -1164,7 +1685,6 @@ function runDefi3IA(){
     finalContent = question;
     lastExtract = null;
   } else {
-    /* ---------- ÉTAPE 1 : découper par page (sur le texte brut) ---------- */
     const pageSplit = docText.split(/---\s*Page\s+(\d+)\s*---/);
     const pages = [];
 
@@ -1181,7 +1701,6 @@ function runDefi3IA(){
 
     const totalChars = pages.reduce((sum, p) => sum + p.raw.length, 0);
 
-    /* ---------- ÉTAPE 2 : normalisation pour le scoring ---------- */
     const normalize = (s) => s.toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[''`]/g, ' ')
@@ -1191,7 +1710,6 @@ function runDefi3IA(){
 
     const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
 
-    /* ---------- ÉTAPE 3 : petit document → tout envoyer ---------- */
     if (totalChars <= 15000) {
       const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
       finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
@@ -1202,7 +1720,6 @@ function runDefi3IA(){
         bestScore: 'document entier'
       };
     } else {
-      /* ---------- ÉTAPE 4 : gros document → chunk par page ---------- */
       const chunkSize = 1200;
       const overlap = 250;
       const chunks = [];
@@ -1220,10 +1737,8 @@ function runDefi3IA(){
         }
       }
 
-      /* Extraire les références numériques AVANT normalisation (ex: "5.2", "14", "15") */
       const rawNumbers = question.match(/\d+(?:\.\d+)?/g) || [];
 
-      /* Mots-clés : mots > 2 chars + nombres à 2+ chiffres, sans stop words */
       const questionNorm = normalize(question);
       const motsCles = questionNorm.split(' ').filter(m => {
         if (stopWords.includes(m)) return false;
@@ -1232,13 +1747,11 @@ function runDefi3IA(){
         return false;
       });
 
-      /* Patterns d'articles : "5.2" → ["5.2", "5 2"] ; "7" → ["7"] */
       const articlePatterns = rawNumbers.map(num => {
         if (num.includes('.')) return [num, num.replace('.', ' ')];
         return [num];
       }).flat();
 
-      /* ---------- SCORING ---------- */
       let scoredChunks = chunks.map(chunk => {
         let score = 0;
         const chunkNorm = normalize(chunk.raw);
@@ -1246,7 +1759,6 @@ function runDefi3IA(){
           if (chunkNorm.includes(mot)) score += 5;
           else if (mot.length > 4 && chunkNorm.includes(mot.substring(0, 4))) score += 2;
         });
-        /* Bonus fort pour les références d'article (regex avec word boundaries) */
         articlePatterns.forEach(pattern => {
           const patternRegex = pattern.replace(/\s+/g, '\\s+');
           const regex = new RegExp(`\\b${patternRegex}\\b`, 'i');
@@ -1283,7 +1795,7 @@ function runDefi3IA(){
     }
   }
 
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000);
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000, !isVision);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
