@@ -735,7 +735,7 @@ document.querySelectorAll('.tab').forEach(t=>{
   };
 });
 
-/* ===== CORRECTIF 1 : table de synonymes ===== */
+/* ===== CORRECTIF 1 (D3 Recherche) : table de synonymes ===== */
 const SYNONYMES = {
   'remboursement': ['remboursement', 'versement', 'paiement', 'delai', 'jours', 'ouvres', 'paypal', 'iban', 'cagnotte'],
   'remboursements': ['remboursement', 'versement', 'paiement', 'delai', 'jours', 'ouvres', 'paypal', 'iban', 'cagnotte'],
@@ -757,6 +757,9 @@ function enrichirMotsCles(motsCles) {
   });
   return Array.from(set);
 }
+
+/* ===== CORRECTIF MAIL : mots-clés génériques pour les réclamations ===== */
+const MOTS_RECLAMATION = ['remboursement', 'validation', 'ticket', 'preuve', 'achat', 'delai', 'erreur', 'application', 'demande', 'produit'];
 
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
@@ -847,6 +850,22 @@ Plusieurs [sujet] existent dans le document :
 3) [Réponse 3] (Article Z, Page W)
 Lequel souhaitez-vous ?
 3. Si l'information n'est pas dans le document → "Je ne sais pas, cette information n'est pas dans le document."
+
+# CAS PARTICULIER : MAIL DE RÉCLAMATION SANS QUESTION EXPLICITE
+Si le mail ne contient pas de question claire mais décrit un problème
+(ex: "la validation ne passe pas", "page d'erreur", "je ne suis jamais remboursée",
+"cela décourage"), identifie silencieusement les 2-3 questions implicites
+et réponds à la plus pertinente en te basant sur le document.
+Cite l'article et la page. Si aucune règle ne s'applique, dis "Je ne sais pas".
+
+# CAS PARTICULIER : MAIL AVEC PLUSIEURS QUESTIONS
+Si le mail contient plusieurs questions, réponds à TOUTES dans l'ordre.
+
+# CAS PARTICULIER : MAIL HORS SUJET
+Si le mail n'a aucun rapport avec le document fourni, dis "Ce message ne concerne pas le document fourni."
+
+# CAS PARTICULIER : MAIL EN ANGLAIS
+Si le mail est en anglais, réponds en anglais.
 
 # RÈGLE SPÉCIALE DÉLAIS
 Si le message porte sur un délai sans préciser lequel (ex: "combien de temps", "quand vais-je recevoir", "quel délai"), liste TOUS les délais chiffrés du document, même s'ils ne contiennent pas le mot "délai" dans le message.
@@ -1660,8 +1679,11 @@ function runD3MailAnalysis() {
       return false;
     });
 
-    /* CORRECTIF 1 : enrichissement par synonymes */
+    /* CORRECTIF 1 (D3 Recherche) : enrichissement par synonymes */
     motsCles = enrichirMotsCles(motsCles);
+
+    /* CORRECTIF MAIL : ajout des mots-clés génériques pour les réclamations */
+    motsCles = Array.from(new Set([...motsCles, ...MOTS_RECLAMATION]));
 
     const articlePatterns = rawNumbers.map(num => {
       if (num.includes('.')) return [num, num.replace('.', ' ')];
