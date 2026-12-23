@@ -936,7 +936,6 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     };
     if (useStream) requestBody.stream = true;
 
-    /* ===== RETRY sur Failed to fetch ===== */
     let response = null;
     let lastErr = null;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -1613,7 +1612,8 @@ function runD3MailAnalysis() {
 
   let finalContent = "";
 
-  if (totalChars <= 15000) {
+  /* CORRECTIF TPM : seuil 15000 → 8000 */
+  if (totalChars <= 8000) {
     const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
     finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[MESSAGE CLIENT]\n${question}\n\n[CONSIGNE]\nAnalyse ce message et réponds au format D3 (1-2 phrases + source, ou liste numérotée + "Lequel souhaitez-vous ?", ou "Je ne sais pas").`;
     lastExtract = {
@@ -1703,7 +1703,6 @@ function runD3MailAnalysis() {
 /* ========================= D3 : ANALYSE (auto-détection) ========================= */
 
 function runDefi3IA(){
-  /* CORRECTIF 1 : arrêter l'enregistrement vocal s'il est encore actif */
   if (isRecognizing) {
     stopD3Mic(true);
   }
@@ -1751,7 +1750,8 @@ function runDefi3IA(){
 
     const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
 
-    if (totalChars <= 15000) {
+    /* CORRECTIF TPM : seuil 15000 → 8000 */
+    if (totalChars <= 8000) {
       const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
       finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
       lastExtract = {
