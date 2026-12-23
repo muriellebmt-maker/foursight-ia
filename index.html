@@ -720,10 +720,10 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentImagesBase64 = [];
 let lastExtract = null;
 
-let mediaRecorder = null;
-let recordedChunks = [];
-let isRecording = false;
-let recordingStream = null;
+/* ===== Web Speech API : état ===== */
+let recognition = null;
+let isRecognizing = false;
+let recognitionBaseText = "";
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -1446,49 +1446,89 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ============================================================
-   ENREGISTREMENT VOCAL (D3) — placeholder
+   ENREGISTREMENT VOCAL (D3) — Web Speech API
    ============================================================ */
-async function toggleD3Mic() {
-  if (isRecording) {
-    stopD3MicRecording();
+function toggleD3Mic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert("L'enregistrement vocal n'est pas supporté par ce navigateur. Utilisez Chrome ou Edge.");
     return;
   }
 
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("L'enregistrement vocal n'est pas supporté par ce navigateur.");
+  if (isRecognizing) {
+    stopD3Mic();
     return;
   }
 
   try {
-    recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recordedChunks = [];
-    mediaRecorder = new MediaRecorder(recordingStream);
+    recognition = new SR();
+    recognition.lang = 'fr-FR';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
 
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    recognitionBaseText = ($('d3-question').value || '').trim();
+    if (recognitionBaseText && !recognitionBaseText.endsWith(' ')) {
+      recognitionBaseText += ' ';
+    }
+
+    let finalTranscript = recognitionBaseText;
+
+    recognition.onstart = () => {
+      isRecognizing = true;
+      $('btn-d3-mic').classList.add('recording');
+      $('btn-d3-mic').title = "Cliquez pour arrêter l'enregistrement";
+      $('d3-out').textContent = "🎤 Enregistrement en cours...";
+      $('d3-out').classList.remove('empty');
     };
 
-    mediaRecorder.onstop = async () => {
-      if (recordingStream) {
-        recordingStream.getTracks().forEach(t => t.stop());
-        recordingStream = null;
+    recognition.onresult = (event) => {
+      let interim = '';
+      let newFinal = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          newFinal += transcript;
+        } else {
+          interim += transcript;
+        }
       }
-      $('d3-out').textContent = "🎤 Enregistrement terminé. La transcription automatique n'est pas disponible sur ce navigateur pour un blob audio. Veuillez taper votre question ou utiliser Chrome avec Web Speech API.";
+      if (newFinal) {
+        finalTranscript += newFinal;
+        recognitionBaseText = finalTranscript;
+      }
+      $('d3-question').value = finalTranscript + interim;
     };
 
-    mediaRecorder.start();
-    isRecording = true;
-    $('btn-d3-mic').classList.add('recording');
-    $('btn-d3-mic').title = "Cliquez pour arrêter l'enregistrement";
+    recognition.onerror = (event) => {
+      console.warn("SpeechRecognition error:", event.error);
+      if (event.error === 'not-allowed') {
+        alert("Accès au micro refusé. Autorisez le micro dans les paramètres du navigateur.");
+      } else if (event.error === 'no-speech') {
+        $('d3-out').textContent = "🎤 Aucune parole détectée.";
+      } else if (event.error === 'network') {
+        $('d3-out').textContent = "🎤 Erreur réseau (Web Speech API nécessite Internet).";
+      }
+    };
+
+    recognition.onend = () => {
+      isRecognizing = false;
+      $('btn-d3-mic').classList.remove('recording');
+      $('btn-d3-mic').title = "Enregistrer une question vocale";
+      $('d3-out').textContent = "🎤 Enregistrement terminé. Cliquez sur 🔍 pour chercher la réponse.";
+    };
+
+    recognition.start();
   } catch (err) {
-    alert("Impossible d'accéder au micro : " + err.message);
+    alert("Impossible de démarrer l'enregistrement : " + err.message);
   }
 }
 
-function stopD3MicRecording() {
-  if (!mediaRecorder || !isRecording) return;
-  try { mediaRecorder.stop(); } catch (e) {}
-  isRecording = false;
+function stopD3Mic() {
+  if (recognition && isRecognizing) {
+    try { recognition.stop(); } catch (e) {}
+  }
+  isRecognizing = false;
   $('btn-d3-mic').classList.remove('recording');
   $('btn-d3-mic').title = "Enregistrer une question vocale";
 }
@@ -1635,7 +1675,6 @@ function runD3MailAnalysis() {
   }
 
   $('d3-prompt').value = promptSysteme;
-  /* Streaming désactivé (useStream = false) pour éviter le GET du proxy */
   callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, false);
 }
 
