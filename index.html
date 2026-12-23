@@ -720,10 +720,10 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentImagesBase64 = [];
 let lastExtract = null;
 
-/* ===== Web Speech API : état ===== */
 let recognition = null;
 let isRecognizing = false;
 let recognitionBaseText = "";
+let suppressOnendMessage = false;
 
 /* ========================= TAB NAV ========================= */
 document.querySelectorAll('.tab').forEach(t=>{
@@ -895,7 +895,7 @@ function escapeHtml(s) {
 }
 
 /* ============================================================
-   callGroq : JSON classique + streaming (D3 Recherche)
+   callGroq : JSON + streaming + retry sur Failed to fetch
    ============================================================ */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false, maxTokens=4000, useStream=false) {
   const btn = $(btnId);
@@ -936,11 +936,29 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     };
     if (useStream) requestBody.stream = true;
 
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody)
-    });
+    /* ===== RETRY sur Failed to fetch ===== */
+    let response = null;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody)
+        });
+        break;
+      } catch (e) {
+        lastErr = e;
+        if (e.message === 'Failed to fetch' && attempt < 2) {
+          console.warn(`Fetch échoué (tentative ${attempt + 1}), nouvelle tentative dans ${attempt === 0 ? '1.5s' : '3s'}...`);
+          out.textContent = `Analyse en cours... (nouvelle tentative ${attempt + 2}/3)`;
+          await new Promise(r => setTimeout(r, attempt === 0 ? 1500 : 3000));
+          continue;
+        }
+        throw e;
+      }
+    }
+    if (!response) throw lastErr || new Error("Aucune réponse du serveur");
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -1456,7 +1474,7 @@ function toggleD3Mic() {
   }
 
   if (isRecognizing) {
-    stopD3Mic();
+    stopD3Mic(false);
     return;
   }
 
@@ -1515,7 +1533,10 @@ function toggleD3Mic() {
       isRecognizing = false;
       $('btn-d3-mic').classList.remove('recording');
       $('btn-d3-mic').title = "Enregistrer une question vocale";
-      $('d3-out').textContent = "🎤 Enregistrement terminé. Cliquez sur 🔍 pour chercher la réponse.";
+      if (!suppressOnendMessage) {
+        $('d3-out').textContent = "🎤 Enregistrement terminé. Cliquez sur 🔍 pour chercher la réponse.";
+      }
+      suppressOnendMessage = false;
     };
 
     recognition.start();
@@ -1524,7 +1545,8 @@ function toggleD3Mic() {
   }
 }
 
-function stopD3Mic() {
+function stopD3Mic(suppress = false) {
+  suppressOnendMessage = suppress;
   if (recognition && isRecognizing) {
     try { recognition.stop(); } catch (e) {}
   }
@@ -1681,6 +1703,11 @@ function runD3MailAnalysis() {
 /* ========================= D3 : ANALYSE (auto-détection) ========================= */
 
 function runDefi3IA(){
+  /* CORRECTIF 1 : arrêter l'enregistrement vocal s'il est encore actif */
+  if (isRecognizing) {
+    stopD3Mic(true);
+  }
+
   const docText = $('d3-doc').value.trim();
   const question = $('d3-question').value.trim() || "Analyse ce document.";
   const hasImages = currentImagesBase64.length > 0;
