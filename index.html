@@ -411,45 +411,6 @@
     overflow-y:auto;
   }
 
-  /* ===== AJOUT : surlignage + panneau document ===== */
-  mark.d3-highlight{
-    background: rgba(245,130,32,0.38);
-    color: var(--text-main);
-    padding: 1px 3px;
-    border-radius: 3px;
-    font-weight: 600;
-  }
-  .d3-highlight-panel{
-    margin-top: 10px;
-    background: var(--panel);
-    border: 1.5px solid var(--border-strong);
-    border-radius: 12px;
-    overflow: hidden;
-    display: none;
-  }
-  .d3-highlight-panel.open{ display: block; }
-  .d3-highlight-header{
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 14px;
-    background: linear-gradient(90deg, rgba(245,130,32,0.14), rgba(11,18,48,0.05));
-    border-bottom: 1.5px solid var(--border-soft);
-    font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
-  }
-  .d3-highlight-close{
-    background: transparent; border: 1.5px solid var(--border-soft);
-    border-radius: 6px; cursor: pointer; padding: 3px 9px; font-size: .7rem;
-    color: var(--gray); font-weight: 600;
-  }
-  .d3-highlight-close:hover{ border-color: var(--orange); color: var(--orange); }
-  .d3-highlight-content{
-    max-height: 320px; overflow-y: auto;
-    padding: 12px 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .72rem; line-height: 1.55;
-    white-space: pre-wrap; word-break: break-word;
-    color: var(--text-main);
-  }
-
   ::-webkit-scrollbar{ width:8px; height:8px; }
   ::-webkit-scrollbar-track{ background:transparent; }
   ::-webkit-scrollbar-thumb{ background:var(--border-strong); border-radius:4px; }
@@ -622,14 +583,6 @@
             <div class="extract-meta">Aucun extrait — posez une question d'abord.</div>
           </div>
         </details>
-
-        <div class="d3-highlight-panel" id="d3-highlight-panel">
-          <div class="d3-highlight-header">
-            <span>🔦 Document avec surlignage</span>
-            <button class="d3-highlight-close" onclick="closeHighlight()">✕ Fermer</button>
-          </div>
-          <div class="d3-highlight-content" id="d3-highlight-content"></div>
-        </div>
       </div>
     </div>
   </section>
@@ -786,14 +739,7 @@ function stopChrono(chrono) {
   chrono.el.classList.remove('active');
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-/* ============================================================
-   callGroq : JSON classique (D1/D2/D3 Vision) + streaming (D3 Recherche)
-   ============================================================ */
-async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false, maxTokens=4000, useStream=false) {
+async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false, maxTokens=4000) {
   const btn = $(btnId);
   const out = $(outId);
   const chrono = startChrono(chronoId);
@@ -824,117 +770,53 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
       ];
     }
 
-    const requestBody = {
-      model: modelToUse,
-      messages: messages,
-      temperature: isD1 ? 0.4 : 0.1,
-      max_tokens: maxTokens
-    };
-    if (useStream) requestBody.stream = true;
-
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody)
+      body: JSON.stringify({
+        model: modelToUse,
+        messages: messages,
+        temperature: isD1 ? 0.4 : 0.1,
+        max_tokens: maxTokens
+      })
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorMsg = "Erreur API";
-      try {
-        const errData = JSON.parse(errorText);
-        errorMsg = errData.error?.message || errorText;
-      } catch (e) {
-        errorMsg = errorText || "Erreur API";
-      }
-      throw new Error(errorMsg);
-    }
+    const responseText = await response.text();
+    let data;
+    try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
+    if (!response.ok || data.error) { throw new Error(data.error?.message || "Erreur API"); }
+    if (!data.choices || !data.choices[0]) { throw new Error("Format de réponse inattendu"); }
 
-    const contentType = response.headers.get("content-type") || "";
+    const choice = data.choices[0];
+    const content = (choice?.message?.content || "").trim();
+    const reasoning = (choice?.message?.reasoning || "").trim();
+    const finish = choice?.finish_reason || "?";
 
-    /* ===== CAS 1 : STREAMING SSE ===== */
-    if (useStream && contentType.includes("text/event-stream")) {
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let fullContent = "";
-      let reasoningAccum = "";
-
-      out.textContent = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const dataStr = line.slice(6).trim();
-          if (dataStr === "[DONE]") continue;
-          try {
-            const json = JSON.parse(dataStr);
-            const delta = json.choices?.[0]?.delta;
-            if (delta?.content) {
-              fullContent += delta.content;
-              out.textContent = fullContent + "▌";
-            }
-            if (delta?.reasoning) {
-              reasoningAccum += delta.reasoning;
-            }
-          } catch (e) { /* ignorer */ }
-        }
-      }
-
-      if (!fullContent.trim()) {
-        if (reasoningAccum.trim()) {
-          const tail = reasoningAccum.length > 1200 ? reasoningAccum.slice(-1200) : reasoningAccum;
-          out.textContent = tail;
-        } else {
-          out.textContent = "⚠️ Réponse vide (stream sans contenu).";
-        }
+    if (!content) {
+      console.warn("Réponse vide — debug:", { choice });
+      if (reasoning) {
+        const tail = reasoning.length > 1200 ? reasoning.slice(-1200) : reasoning;
+        out.textContent = tail;
       } else {
-        out.textContent = fullContent;
+        out.textContent = `⚠️ Réponse vide (finish_reason: ${finish}). Réessayez ou vérifiez la console (F12).`;
       }
-    }
-    /* ===== CAS 2 : JSON CLASSIQUE (fallback si le proxy ne supporte pas le stream) ===== */
-    else {
-      const responseText = await response.text();
-      let data;
-      try { data = JSON.parse(responseText); } catch (e) { throw new Error("Réponse invalide du proxy"); }
-      if (data.error) throw new Error(data.error?.message || "Erreur API");
-      if (!data.choices || !data.choices[0]) throw new Error("Format de réponse inattendu");
+    } else {
+      out.textContent = content;
 
-      const choice = data.choices[0];
-      const content = (choice?.message?.content || "").trim();
-      const reasoning = (choice?.message?.reasoning || "").trim();
-      const finish = choice?.finish_reason || "?";
-
-      if (!content) {
-        console.warn("Réponse vide — debug:", { choice });
-        if (reasoning) {
-          const tail = reasoning.length > 1200 ? reasoning.slice(-1200) : reasoning;
-          out.textContent = tail;
-        } else {
-          out.textContent = `⚠️ Réponse vide (finish_reason: ${finish}). Réessayez ou vérifiez la console (F12).`;
-        }
-      } else {
-        out.textContent = content;
-
-        /* Après transcription réussie, réinjecter le texte dans #d3-doc et basculer en Recherche */
-        if (isVision && content) {
-          $('d3-doc').value = content;
-          currentImagesBase64 = [];
-          $('image-preview').style.display = 'none';
-          $('image-preview').src = '';
-          $('image-name').textContent = "Aucun fichier";
-          loadD3PromptForSearch();
-          $('d3-title-source').textContent = "📚 Document source";
-          $('d3-title-instruction').textContent = "❓ Question";
-          $('d3-question').placeholder = "Ex: Quel est le délai de rétractation ?";
-          $('d3-doc').placeholder = "Collez ici les CGV, la facture ou le contrat...";
-        }
+      /* ===== AJOUT : après une transcription réussie, réinjecter le texte dans #d3-doc
+         et basculer l'UI en mode Recherche pour permettre d'enchaîner.
+         Ce bloc ne s'exécute JAMAIS en mode Recherche (isVision === false). ===== */
+      if (isVision && content) {
+        $('d3-doc').value = content;
+        currentImagesBase64 = [];
+        $('image-preview').style.display = 'none';
+        $('image-preview').src = '';
+        $('image-name').textContent = "Aucun fichier";
+        loadD3PromptForSearch();
+        $('d3-title-source').textContent = "📚 Document source";
+        $('d3-title-instruction').textContent = "❓ Question";
+        $('d3-question').placeholder = "Ex: Quel est le délai de rétractation ?";
+        $('d3-doc').placeholder = "Collez ici les CGV, la facture ou le contrat...";
       }
     }
   } catch (error) {
@@ -1145,6 +1027,7 @@ async function handleFileUpload(event) {
   $('file-name').textContent = file.name;
   $('d3-doc').value = "Chargement...";
 
+  /* Passage en mode Recherche : on vide l'état Vision et on charge le prompt Recherche */
   currentImagesBase64 = [];
   $('image-preview').style.display = 'none';
   $('image-preview').src = '';
@@ -1190,6 +1073,7 @@ async function handleImageUpload(event) {
   $('d3-out').textContent = "Extraction du texte en cours...";
   $('d3-out').classList.remove('empty');
 
+  /* Passage en mode Vision : on vide le texte et on charge le prompt Vision */
   $('file-name').textContent = "Aucun fichier";
   loadD3PromptForVision();
   $('d3-title-source').textContent = "📸 Image / Scan (PDF)";
@@ -1235,32 +1119,6 @@ async function handleImageUpload(event) {
   }
 }
 
-/* ========================= D3 : SURLIGNAGE ========================= */
-
-function escapeRegex(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function highlightKeywordsInHtml(htmlEscapedText, keywords) {
-  let result = htmlEscapedText;
-  keywords.forEach(kw => {
-    if (!kw || kw.length < 3) return;
-    if (/[<>&]/.test(kw)) return;
-    try {
-      const re = new RegExp(`(${escapeRegex(kw)})`, 'gi');
-      result = result.replace(re, '<mark class="d3-highlight">$1</mark>');
-    } catch (e) {}
-  });
-  return result;
-}
-
-function getQuestionKeywords() {
-  const q = ($('d3-question').value || '').toLowerCase().trim();
-  if (!q) return [];
-  const stop = new Set(["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses","quel","quelle","quels","quelles","comment","pourquoi","quand","où"]);
-  return q.replace(/[.,?!/]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !stop.has(w));
-}
-
 function renderExtract(){
   const content = $('d3-extract-content');
   if(!content) return;
@@ -1269,72 +1127,12 @@ function renderExtract(){
     return;
   }
   const { totalChunks, totalChars, bestChunk, bestScore } = lastExtract;
-  const keywords = getQuestionKeywords();
-
   let html = `<div class="extract-meta">
     Document : ${totalChars.toLocaleString('fr-FR')} caractères · ${totalChunks} blocs<br>
     Meilleur extrait : bloc #1 · score ${bestScore}
   </div>`;
-
-  const escapedChunk = escapeHtml(bestChunk);
-  const highlightedChunk = keywords.length > 0 ? highlightKeywordsInHtml(escapedChunk, keywords) : escapedChunk;
-
-  html += `<div class="extract-text">${highlightedChunk}</div>`;
-  html += `<button class="save-prompt-btn" style="margin-top:8px; width:100%;" onclick="highlightInDocument()">🔦 Voir dans le document</button>`;
+  html += `<div class="extract-text">${bestChunk.replace(/</g, '&lt;')}</div>`;
   content.innerHTML = html;
-}
-
-function renderHighlight(docText, idx, length) {
-  const content = $('d3-highlight-content');
-  const before = docText.substring(0, idx);
-  const match = docText.substring(idx, idx + length);
-  const after = docText.substring(idx + length);
-
-  content.innerHTML =
-    escapeHtml(before) +
-    '<mark class="d3-highlight">' + escapeHtml(match) + '</mark>' +
-    escapeHtml(after);
-}
-
-function highlightInDocument() {
-  const docText = $('d3-doc').value.trim();
-  if (!docText) { alert("Aucun document dans la zone source."); return; }
-  if (!lastExtract) { alert("Posez d'abord une question."); return; }
-
-  const bestChunk = lastExtract.bestChunk || '';
-  const cleanChunk = bestChunk.replace(/^\[Page \d+\]\s*/, '').trim();
-  if (!cleanChunk) { alert("Aucun extrait à surligner."); return; }
-
-  const panel = $('d3-highlight-panel');
-  const content = $('d3-highlight-content');
-
-  let idx = docText.indexOf(cleanChunk);
-  let length = cleanChunk.length;
-
-  if (idx === -1) {
-    /* Essai avec un préfixe plus court */
-    const shortChunk = cleanChunk.substring(0, Math.min(200, cleanChunk.length));
-    const shortIdx = docText.indexOf(shortChunk);
-    if (shortIdx === -1) {
-      content.innerHTML = '<div class="extract-meta">Extrait non localisé dans le document (formattage différent ou chunk trop retravaillé).</div>';
-      panel.classList.add('open');
-      return;
-    }
-    idx = shortIdx;
-    length = shortChunk.length;
-  }
-
-  renderHighlight(docText, idx, length);
-  panel.classList.add('open');
-
-  setTimeout(() => {
-    const mark = content.querySelector('.d3-highlight');
-    if (mark) mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 120);
-}
-
-function closeHighlight() {
-  $('d3-highlight-panel').classList.remove('open');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1422,8 +1220,10 @@ function runDefi3IA(){
         }
       }
 
+      /* Extraire les références numériques AVANT normalisation (ex: "5.2", "14", "15") */
       const rawNumbers = question.match(/\d+(?:\.\d+)?/g) || [];
 
+      /* Mots-clés : mots > 2 chars + nombres à 2+ chiffres, sans stop words */
       const questionNorm = normalize(question);
       const motsCles = questionNorm.split(' ').filter(m => {
         if (stopWords.includes(m)) return false;
@@ -1432,6 +1232,7 @@ function runDefi3IA(){
         return false;
       });
 
+      /* Patterns d'articles : "5.2" → ["5.2", "5 2"] ; "7" → ["7"] */
       const articlePatterns = rawNumbers.map(num => {
         if (num.includes('.')) return [num, num.replace('.', ' ')];
         return [num];
@@ -1445,6 +1246,7 @@ function runDefi3IA(){
           if (chunkNorm.includes(mot)) score += 5;
           else if (mot.length > 4 && chunkNorm.includes(mot.substring(0, 4))) score += 2;
         });
+        /* Bonus fort pour les références d'article (regex avec word boundaries) */
         articlePatterns.forEach(pattern => {
           const patternRegex = pattern.replace(/\s+/g, '\\s+');
           const regex = new RegExp(`\\b${patternRegex}\\b`, 'i');
@@ -1481,8 +1283,7 @@ function runDefi3IA(){
     }
   }
 
-  /* useStream = !isVision → streaming uniquement en mode Recherche */
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000, !isVision);
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
