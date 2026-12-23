@@ -895,7 +895,7 @@ function escapeHtml(s) {
 }
 
 /* ============================================================
-   callGroq : JSON + streaming + retry sur Failed to fetch
+   callGroq : version d'origine — PAS de retry, PAS de streaming forcé
    ============================================================ */
 async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=false, isVision=false, maxTokens=4000, useStream=false) {
   const btn = $(btnId);
@@ -936,28 +936,11 @@ async function callGroq(systemPrompt, userContent, btnId, outId, chronoId, isD1=
     };
     if (useStream) requestBody.stream = true;
 
-    let response = null;
-    let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        response = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(requestBody)
-        });
-        break;
-      } catch (e) {
-        lastErr = e;
-        if (e.message === 'Failed to fetch' && attempt < 2) {
-          console.warn(`Fetch échoué (tentative ${attempt + 1}), nouvelle tentative dans ${attempt === 0 ? '1.5s' : '3s'}...`);
-          out.textContent = `Analyse en cours... (nouvelle tentative ${attempt + 2}/3)`;
-          await new Promise(r => setTimeout(r, attempt === 0 ? 1500 : 3000));
-          continue;
-        }
-        throw e;
-      }
-    }
-    if (!response) throw lastErr || new Error("Aucune réponse du serveur");
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody)
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -1612,8 +1595,7 @@ function runD3MailAnalysis() {
 
   let finalContent = "";
 
-  /* CORRECTIF TPM : seuil 15000 → 4000 */
-  if (totalChars <= 4000) {
+  if (totalChars <= 15000) {
     const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
     finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[MESSAGE CLIENT]\n${question}\n\n[CONSIGNE]\nAnalyse ce message et réponds au format D3 (1-2 phrases + source, ou liste numérotée + "Lequel souhaitez-vous ?", ou "Je ne sais pas").`;
     lastExtract = {
@@ -1697,8 +1679,8 @@ function runD3MailAnalysis() {
   }
 
   $('d3-prompt').value = promptSysteme;
-  /* CORRECTIF TPM : max_tokens 3000 → 1500 */
-  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 1500, false);
+  /* Mail : streaming désactivé (useStream = false) pour éviter le GET du proxy */
+  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, false);
 }
 
 /* ========================= D3 : ANALYSE (auto-détection) ========================= */
@@ -1751,8 +1733,7 @@ function runDefi3IA(){
 
     const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
 
-    /* CORRECTIF TPM : seuil 15000 → 4000 */
-    if (totalChars <= 4000) {
+    if (totalChars <= 15000) {
       const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
       finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
       lastExtract = {
@@ -1837,8 +1818,7 @@ function runDefi3IA(){
     }
   }
 
-  /* CORRECTIF TPM : max_tokens 3000 → 1500 */
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 1500, !isVision);
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000, !isVision);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
