@@ -1612,8 +1612,8 @@ function runD3MailAnalysis() {
 
   let finalContent = "";
 
-  /* CORRECTIF TPM : seuil 15000 → 8000 */
-  if (totalChars <= 8000) {
+  /* CORRECTIF TPM : seuil 15000 → 4000 */
+  if (totalChars <= 4000) {
     const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
     finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[MESSAGE CLIENT]\n${question}\n\n[CONSIGNE]\nAnalyse ce message et réponds au format D3 (1-2 phrases + source, ou liste numérotée + "Lequel souhaitez-vous ?", ou "Je ne sais pas").`;
     lastExtract = {
@@ -1697,7 +1697,8 @@ function runD3MailAnalysis() {
   }
 
   $('d3-prompt').value = promptSysteme;
-  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, false);
+  /* CORRECTIF TPM : max_tokens 3000 → 1500 */
+  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 1500, false);
 }
 
 /* ========================= D3 : ANALYSE (auto-détection) ========================= */
@@ -1750,8 +1751,8 @@ function runDefi3IA(){
 
     const stopWords = ["le","la","les","un","une","des","que","qui","est","sont","dans","pour","avec","sur","par","je","tu","il","elle","nous","vous","ils","elles","si","et","ou","mais","donc","or","ni","car","à","au","aux","en","du","de","ce","cet","cette","ces","mon","ma","mes","ton","ta","tes","son","sa","ses"];
 
-    /* CORRECTIF TPM : seuil 15000 → 8000 */
-    if (totalChars <= 8000) {
+    /* CORRECTIF TPM : seuil 15000 → 4000 */
+    if (totalChars <= 4000) {
       const fullText = pages.map(p => p.page ? `[Page ${p.page}] ${p.raw}` : p.raw).join('\n\n');
       finalContent = `Voici l'intégralité du document :\n---\n${fullText}\n---\n\n[QUESTION DU CLIENT]\n${question}`;
       lastExtract = {
@@ -1836,7 +1837,8 @@ function runDefi3IA(){
     }
   }
 
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000, !isVision);
+  /* CORRECTIF TPM : max_tokens 3000 → 1500 */
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 1500, !isVision);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
