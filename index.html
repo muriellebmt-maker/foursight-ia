@@ -1679,7 +1679,6 @@ function runD3MailAnalysis() {
   }
 
   $('d3-prompt').value = promptSysteme;
-  /* Mail : streaming désactivé (useStream = false) pour éviter le GET du proxy */
   callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, false);
 }
 
@@ -1818,7 +1817,7 @@ function runDefi3IA(){
     }
   }
 
-  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000, !isVision);
+  callGroq($('d3-prompt').value, finalContent, 'btn-d3', 'd3-out', 'd3', false, isVision, 3000, false);
 }
 
 loadPrompt('d1', DEFAULT_PROMPTS.d1);
