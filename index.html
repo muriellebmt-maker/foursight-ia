@@ -735,6 +735,29 @@ document.querySelectorAll('.tab').forEach(t=>{
   };
 });
 
+/* ===== CORRECTIF 1 : table de synonymes ===== */
+const SYNONYMES = {
+  'remboursement': ['remboursement', 'versement', 'paiement', 'delai', 'jours', 'ouvres', 'paypal', 'iban', 'cagnotte'],
+  'remboursements': ['remboursement', 'versement', 'paiement', 'delai', 'jours', 'ouvres', 'paypal', 'iban', 'cagnotte'],
+  'temps': ['delai', 'jours', 'ouvres', 'mois', 'heures', 'duree'],
+  'combien': ['delai', 'jours', 'ouvres', 'mois', 'montant', 'duree'],
+  'recevoir': ['versement', 'paiement', 'delai', 'jours', 'ouvres', 'remboursement'],
+  'argent': ['remboursement', 'versement', 'paiement', 'cagnotte'],
+  'duree': ['delai', 'jours', 'ouvres', 'mois', 'heures'],
+  'quand': ['delai', 'jours', 'ouvres', 'mois', 'heures'],
+  'date': ['delai', 'jours', 'ouvres', 'mois', 'heures'],
+};
+
+function enrichirMotsCles(motsCles) {
+  const set = new Set(motsCles);
+  motsCles.forEach(mot => {
+    if (SYNONYMES[mot]) {
+      SYNONYMES[mot].forEach(s => set.add(s));
+    }
+  });
+  return Array.from(set);
+}
+
 const DEFAULT_PROMPTS = {
   d1: `# RÔLE ET IDENTITÉ
 Tu es un Expert Senior en Relation Client. Tu transformes une réponse brute en réponse empathique et professionnelle.
@@ -790,6 +813,9 @@ Lequel souhaitez-vous ?
 3. Zéro invention : si absent, dis "Je ne sais pas, cette information n'est pas dans le document."
 4. INTERDIT : phrase d'introduction ("Voici...", "D'après le document..."), phrase de conclusion, reformulation de la question, commentaire sur ta démarche.
 
+# RÈGLE SPÉCIALE DÉLAIS
+Si la question porte sur un délai sans préciser lequel (ex: "combien de temps", "quand vais-je recevoir", "quel délai", "en combien de temps"), liste TOUS les délais chiffrés du document, même s'ils ne contiennent pas le mot "délai" dans la question. Par exemple : "3 jours ouvrés", "7 jours", "24 heures", "1 mois", "90 jours", "24 mois", "4 mois".
+
 # EXEMPLE DE RÉPONSE ATTENDUE (question ambiguë)
 Question : "Quel est le délai ?"
 Réponse :
@@ -821,6 +847,9 @@ Plusieurs [sujet] existent dans le document :
 3) [Réponse 3] (Article Z, Page W)
 Lequel souhaitez-vous ?
 3. Si l'information n'est pas dans le document → "Je ne sais pas, cette information n'est pas dans le document."
+
+# RÈGLE SPÉCIALE DÉLAIS
+Si le message porte sur un délai sans préciser lequel (ex: "combien de temps", "quand vais-je recevoir", "quel délai"), liste TOUS les délais chiffrés du document, même s'ils ne contiennent pas le mot "délai" dans le message.
 
 # INTERDIT
 - phrase d'introduction ("Voici...", "D'après le document...")
@@ -1624,12 +1653,15 @@ function runD3MailAnalysis() {
 
     const rawNumbers = question.match(/\d+(?:\.\d+)?/g) || [];
     const questionNorm = normalize(question);
-    const motsCles = questionNorm.split(' ').filter(m => {
+    let motsCles = questionNorm.split(' ').filter(m => {
       if (stopWords.includes(m)) return false;
       if (m.length > 2) return true;
       if (/^\d{2,}$/.test(m)) return true;
       return false;
     });
+
+    /* CORRECTIF 1 : enrichissement par synonymes */
+    motsCles = enrichirMotsCles(motsCles);
 
     const articlePatterns = rawNumbers.map(num => {
       if (num.includes('.')) return [num, num.replace('.', ' ')];
@@ -1762,12 +1794,15 @@ function runDefi3IA(){
       const rawNumbers = question.match(/\d+(?:\.\d+)?/g) || [];
 
       const questionNorm = normalize(question);
-      const motsCles = questionNorm.split(' ').filter(m => {
+      let motsCles = questionNorm.split(' ').filter(m => {
         if (stopWords.includes(m)) return false;
         if (m.length > 2) return true;
         if (/^\d{2,}$/.test(m)) return true;
         return false;
       });
+
+      /* CORRECTIF 1 : enrichissement par synonymes */
+      motsCles = enrichirMotsCles(motsCles);
 
       const articlePatterns = rawNumbers.map(num => {
         if (num.includes('.')) return [num, num.replace('.', ' ')];
