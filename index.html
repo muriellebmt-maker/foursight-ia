@@ -449,7 +449,6 @@
     color: var(--text-main);
   }
 
-  /* ===== AJOUT : bouton micro + zone mail ===== */
   .d3-question-row{
     display: flex; gap: 8px; align-items: stretch;
   }
@@ -721,7 +720,6 @@ const CANAL_LABEL = { mail: "EMAIL", chat: "CHAT", appel: "APPEL TÉLÉPHONIQUE"
 let currentImagesBase64 = [];
 let lastExtract = null;
 
-/* ===== AJOUT : état micro + mail ===== */
 let mediaRecorder = null;
 let recordedChunks = [];
 let isRecording = false;
@@ -1448,7 +1446,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ============================================================
-   AJOUT 1 : ENREGISTREMENT VOCAL (D3)
+   ENREGISTREMENT VOCAL (D3) — placeholder
    ============================================================ */
 async function toggleD3Mic() {
   if (isRecording) {
@@ -1471,12 +1469,11 @@ async function toggleD3Mic() {
     };
 
     mediaRecorder.onstop = async () => {
-      const audioBlob = new Blob(recordedChunks, { type: 'audio/webm' });
       if (recordingStream) {
         recordingStream.getTracks().forEach(t => t.stop());
         recordingStream = null;
       }
-      await transcribeAudio(audioBlob);
+      $('d3-out').textContent = "🎤 Enregistrement terminé. La transcription automatique n'est pas disponible sur ce navigateur pour un blob audio. Veuillez taper votre question ou utiliser Chrome avec Web Speech API.";
     };
 
     mediaRecorder.start();
@@ -1490,34 +1487,14 @@ async function toggleD3Mic() {
 
 function stopD3MicRecording() {
   if (!mediaRecorder || !isRecording) return;
-  try {
-    mediaRecorder.stop();
-  } catch (e) {}
+  try { mediaRecorder.stop(); } catch (e) {}
   isRecording = false;
   $('btn-d3-mic').classList.remove('recording');
   $('btn-d3-mic').title = "Enregistrer une question vocale";
 }
 
-async function transcribeAudio(audioBlob) {
-  /* Utilise Web Speech API si disponible (Chrome/Edge) — pas de backend requis.
-     Sinon, fallback : demande à l'utilisateur de taper la question. */
-  const out = $('d3-out');
-  out.textContent = "🎤 Transcription en cours...";
-  out.classList.remove('empty');
-
-  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-    /* Web Speech API fonctionne en temps réel, pas sur un blob.
-       On relance donc une reconnaissance en mode "continu" pendant l'enregistrement.
-       Ici, on affiche un message pour indiquer à l'utilisateur de parler à nouveau. */
-    out.textContent = "🎤 Enregistrement terminé. La transcription automatique n'est pas disponible sur ce navigateur pour un blob audio. Veuillez taper votre question ou utiliser Chrome avec Web Speech API.";
-    return;
-  }
-
-  out.textContent = "🎤 Enregistrement terminé. La transcription automatique nécessite un backend STT (Groq Whisper, OpenAI Whisper) ou Web Speech API (Chrome). Veuillez taper votre question.";
-}
-
 /* ============================================================
-   AJOUT 2 : ANALYSE D'UN MAIL / MESSAGE (D3)
+   ANALYSE D'UN MAIL / MESSAGE (D3)
    ============================================================ */
 function toggleD3Mail() {
   const panel = $('d3-mail-panel');
@@ -1538,17 +1515,15 @@ function runD3MailAnalysis() {
     return;
   }
 
-  /* On utilise le prompt d3_mail (analyse + réponse au format D3) */
-  const promptSysteme = DEFAULT_PROMPTS.d3_mail;
-  const question = mailText;
-
   const docText = $('d3-doc').value.trim();
   if (!docText) {
     alert("Veuillez d'abord fournir un document source.");
     return;
   }
 
-  /* On réutilise exactement le pipeline D3 Recherche */
+  const promptSysteme = DEFAULT_PROMPTS.d3_mail;
+  const question = mailText;
+
   const pageSplit = docText.split(/---\s*Page\s+(\d+)\s*---/);
   const pages = [];
 
@@ -1659,9 +1634,9 @@ function runD3MailAnalysis() {
     finalContent = `Voici les extraits du document (chaque extrait est préfixé par [Page N] quand la page est connue) :\n---\n${bestPassages}\n---\n\n[MESSAGE CLIENT]\n${question}\n\n[CONSIGNE]\nAnalyse ce message et réponds au format D3. TOUJOURS citer la page quand elle est visible sous forme [Page N]. Si la demande est ambiguë, liste toutes les occurrences avec leur source.`;
   }
 
-  /* On stocke le prompt actif pour que savePrompt('d3') sache quoi sauvegarder */
   $('d3-prompt').value = promptSysteme;
-  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, true);
+  /* Streaming désactivé (useStream = false) pour éviter le GET du proxy */
+  callGroq(promptSysteme, finalContent, 'btn-d3-mail-toggle', 'd3-out', 'd3', false, false, 3000, false);
 }
 
 /* ========================= D3 : ANALYSE (auto-détection) ========================= */
